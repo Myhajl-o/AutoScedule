@@ -17,10 +17,20 @@ phases:
           --sdk_root="$ANDROID_HOME" --licenses
 
         "$SDKMANAGER" --sdk_root="$ANDROID_HOME" \
-        "tools" \
-        "platforms;android-30" \
-        "build-tools;30.0.3" \
-        "platform-tools"
+          "platforms;android-30" \
+          "build-tools;30.0.3" \
+          "platform-tools"
+
+        # Старі SDK Tools, потрібні android-maven-plugin 4.6.0.
+        curl --fail --location --retry 3 \
+          https://dl.google.com/android/repository/sdk-tools-linux-4333796.zip \
+          --output /tmp/legacy-sdk-tools.zip
+
+        echo "92ffee5a1d98d856634e8b71132e8a95d96c83a63fde1099be3d86df3106def9  /tmp/legacy-sdk-tools.zip" \
+          | sha256sum --check -
+
+        unzip -q -o /tmp/legacy-sdk-tools.zip -d "$ANDROID_HOME"
+        rm /tmp/legacy-sdk-tools.zip
 
         test -r "$ANDROID_HOME/tools/source.properties"
 
@@ -32,4 +42,3 @@ phases:
 artifacts:
   files:
     - app-signed.apk
-
