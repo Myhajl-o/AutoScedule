@@ -17,9 +17,12 @@ phases:
           --sdk_root="$ANDROID_HOME" --licenses
 
         "$SDKMANAGER" --sdk_root="$ANDROID_HOME" \
-          "platforms;android-30" \
-          "build-tools;30.0.3" \
-          "platform-tools"
+        "tools" \
+        "platforms;android-30" \
+        "build-tools;30.0.3" \
+        "platform-tools"
+
+        test -r "$ANDROID_HOME/tools/source.properties"
 
   build:
     commands:
