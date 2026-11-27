@@ -10,7 +10,6 @@ import android.util.Log;
 import com.auto.schedule.data.GetStudySchedule;
 import com.auto.schedule.data.RetrieveSchedule;
 import com.auto.schedule.data.Storage;
-import com.auto.schedule.model.Lesson;
 import com.auto.schedule.model.Massage;
 import com.auto.schedule.model.Schedule;
 import com.auto.schedule.model.Student;
@@ -18,7 +17,6 @@ import com.auto.schedule.model.UserData;
 
 import java.time.Instant;
 import java.time.LocalDate;
-import java.time.LocalTime;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.List;
@@ -30,18 +28,21 @@ import java.util.List;
  * <ul>
  *   <li><b>О 7:30</b> — щоденна перевірка. Розклад завантажується завжди,
  *       незалежно від того, чи він уже є у сховищі, і для кожної пари
- *       створюється нагадування за 10 хвилин до початку.</li>
+ *       створюється нагадування за 10 хвилин до початку. Якщо мережа
+ *       недоступна, використовується збережений розклад на сьогодні або
+ *       перевірка повторюється пізніше.</li>
  *   <li><b>Після останньої пари</b> — тихе оновлення. Розклад
  *       перезавантажується на наступний день, щоб увечері було видно
- *       заняття на завтра. Нагадування при цьому <b>не</b> створюються.</li>
+ *       заняття на завтра, і одразу плануються нагадування на цей день.</li>
  * </ul>
  *
- * <p>Якщо на сьогодні пар немає (вихідний), тихе оновлення виконується
- * о 16:00. Якщо оновити розклад о 7:30 не вдалося, нагадування не
- * створюються — щоб не показувати застарілі дані.</p>
+ * <p>Мережева робота виконується у {@link ReminderJobService}, а не в
+ * {@link BroadcastReceiver}: бродкаст має обмежений час, а завантаження
+ * розкладу може тривати довше.</p>
  *
- * <p>Після перезавантаження пристрою щоденний будильник відновлюється,
- * а перевірка виконується одразу, якщо зараз уже після 7:30.</p>
+ * <p>Якщо на сьогодні пар немає (вихідний), тихе оновлення виконується
+ * о 16:00. Після перезавантаження пристрою, оновлення застосунку або
+ * зміни часу будильники відновлюються.</p>
  */
 public class ReminderReceiver extends BroadcastReceiver {
 
@@ -64,12 +65,6 @@ public class ReminderReceiver extends BroadcastReceiver {
   private static final int CHECK_HOUR = 7;
   private static final int CHECK_MINUTE = 30;
 
-  /** Час тихого оновлення, якщо на сьогодні пар немає. */
-  private static final int NO_LESSONS_HOUR = 16;
-
-  /** Пауза після останньої пари: сервер має встигнути оновити розклад. */
-  private static final int AFTER_LESSONS_DELAY_MINUTES = 5;
-
   /** Код запиту щоденного будильника (має бути стабільним для скасування). */
   private static final int REQUEST_DAILY = 1;
 
@@ -82,58 +77,68 @@ public class ReminderReceiver extends BroadcastReceiver {
    */
   private static final long STALE_REMINDER_MS = 30L * 60L * 1000L;
 
-  /** Контекст поточного виклику {@link #onReceive}. */
-  private Context context;
-
-  /** Адреса сервера, дані користувача й розклад зі сховища. */
-  private String domen;
-  private UserData data;
-  private Schedule schedule;
-
   @Override
   public void onReceive(Context context, Intent intent) {
-    this.context = context.getApplicationContext();
-
+    Context app = context.getApplicationContext();
     String action = intent == null ? null : intent.getAction();
 
     if (ACTION_SHOW_REMINDER.equals(action)) {
-      showReminder(intent);
+      showReminder(app, intent);
       return;
     }
 
     if (ACTION_DAILY_CHECK.equals(action)) {
       // Наступний будильник ставимо одразу, навіть якщо перевірка впаде.
-      scheduleDaily(this.context);
-      runAsync(new Runnable() {
-        @Override
-        public void run() {
-          dailyCheck();
-        }
-      });
+      scheduleDaily(app);
+      // Нагадування зі сховища відновлюємо негайно: вони не мають
+      // залежати від того, коли JobScheduler виділить мережу.
+      restoreReminders(app);
+      enqueue(app, ReminderJobService.JOB_DAILY);
       return;
     }
 
     if (ACTION_REFRESH_AFTER_LESSONS.equals(action)) {
-      runAsync(new Runnable() {
-        @Override
-        public void run() {
-          silentRefresh();
-        }
-      });
+      enqueue(app, ReminderJobService.JOB_SILENT);
       return;
     }
 
-    if (Intent.ACTION_BOOT_COMPLETED.equals(action)) {
-      scheduleDaily(this.context);
-      if (!LocalTime.now().isBefore(LocalTime.of(CHECK_HOUR, CHECK_MINUTE))) {
-        // Після перезавантаження вже після 7:30 — наздоганяємо сьогоднішній стан.
-        runAsync(new Runnable() {
-          @Override
-          public void run() {
-            bootCheck();
-          }
-        });
-      }
+    if (Intent.ACTION_BOOT_COMPLETED.equals(action)
+        || Intent.ACTION_MY_PACKAGE_REPLACED.equals(action)
+        || Intent.ACTION_TIME_CHANGED.equals(action)
+        || Intent.ACTION_TIMEZONE_CHANGED.equals(action)) {
+      // Після перезавантаження/оновлення/зміни часу всі будильники
+      // втрачаються або зсуваються — відновлюємо їх.
+      scheduleDaily(app);
+      restoreReminders(app);
+      enqueue(app, ReminderJobService.JOB_BOOT);
+    }
+  }
+
+  /**
+   * Швидко відновлює нагадування й вечірнє оновлення зі збереженого
+   * розкладу, не звертаючись до мережі.
+   *
+   * <p>Викликається після перезавантаження, оновлення застосунку, зміни
+   * часу та разом із щоденним будильником. Так нагадування з'являються
+   * навіть тоді, коли фонова job відкладена системою (Doze).</p>
+   */
+  static void restoreReminders(Context context) {
+    Context app = context.getApplicationContext();
+    Schedule stored = Storage.loadSchedule(app);
+    LocalDate target = ReminderRules.targetDay(stored);
+
+    int count = scheduleReminders(app, stored, target);
+    if (target.equals(LocalDate.now())) {
+      // Вечірнє оновлення теж має існувати навіть без мережі вранці.
+      scheduleAfterLessons(app, stored);
+    }
+    Log.i(TAG, "Нагадування зі сховища на " + target + ": " + count);
+  }
+
+  /** Ставить фонову job; якщо це не вдалося, пише причину в лог. */
+  private static void enqueue(Context context, int jobId) {
+    if (!ReminderJobService.enqueue(context, jobId)) {
+      Log.w(TAG, "Не вдалося поставити фонову job " + jobId);
     }
   }
 
@@ -141,121 +146,80 @@ public class ReminderReceiver extends BroadcastReceiver {
   // Щоденна перевірка (7:30)
   // ------------------------------------------------------------------
 
-  /** Виконує мережеву роботу у фоні, бо onReceive має обмежений час. */
-  private void runAsync(final Runnable task) {
-    final PendingResult pendingResult = goAsync();
-    new Thread(new Runnable() {
-      @Override
-      public void run() {
-        try {
-          task.run();
-        } finally {
-          pendingResult.finish();
-        }
-      }
-    }, "reminder-worker").start();
-  }
-
   /**
-   * Щоденна перевірка: сховище → завантаження свіжого розкладу →
-   * нагадування за 10 хвилин до кожної пари.
+   * Щоденна перевірка: свіжий розклад на сьогодні → нагадування.
    *
-   * <p>Розклад завантажується завжди, навіть якщо сьогодні вже
-   * оновлювався.</p>
+   * <p>Якщо завантажити не вдалося, використовується збережений розклад
+   * на сьогодні. Якщо його немає — повертається {@code false}, і
+   * {@link ReminderJobService} повторить перевірку після backoff. Повтор
+   * також призначається, коли довелося взяти збережений розклад: тоді
+   * нагадування вже стоять, але свіжі дані все одно варто дочекатися.</p>
+   *
+   * @return {@code true}, якщо перевірку завершено; {@code false} — треба повторити
    */
-  private void dailyCheck() {
-    loader();
+  static boolean dailyCheck(Context context) {
+    Context app = context.getApplicationContext();
+    String domen = Storage.loadDomen(app);
+    UserData data = Student.fromValues(Storage.loadUserData(app));
     if (isEmpty(domen) || data == null) {
       Log.w(TAG, "Не задано адресу сервера або дані користувача");
-      return;
+      return true;
     }
 
-    Schedule fetched = updatorSchedule();
+    LocalDate today = LocalDate.now();
+    Schedule stored = Storage.loadSchedule(app);
+    Schedule fetched = fetch(app, domen, data, today);
+
+    // Чи варто повторити запит, щоб отримати свіжіший розклад.
+    boolean stale = false;
     if (fetched == null) {
-      // Без свіжого розкладу нагадування не складаємо.
-      Log.w(TAG, "Розклад не оновлено — нагадування не плануються");
-      return;
+      if (ReminderRules.usableAsFallback(stored, today)) {
+        Log.w(TAG, "Розклад не оновлено — використовуємо збережений на " + today);
+        fetched = stored;
+        stale = !ReminderRules.isEmpty(stored);
+      } else {
+        Log.w(TAG, "Розклад не оновлено — нагадування не плануються, буде повтор");
+        return false;
+      }
+    } else if (ReminderRules.isEmpty(fetched)
+        && !ReminderRules.isEmpty(stored)
+        && ReminderRules.usableAsFallback(stored, today)) {
+      // Порожня відповідь може бути тимчасовим збоєм сервера. Не втрачаємо
+      // вже відомі пари на сьогодні: плануємо нагадування за збереженим
+      // розкладом і повторимо запит пізніше.
+      Log.w(TAG, "Сервер повернув порожній розклад — використовуємо збережений на " + today);
+      Storage.saveSchedule(app, stored);
+      fetched = stored;
+      stale = true;
     }
-    schedule = fetched;
 
-    scheduleReminders(context, schedule);
+    int count = scheduleReminders(app, fetched, today);
+    Log.i(TAG, "Щоденна перевірка " + today + ": нагадувань — " + count);
+
+    scheduleAfterLessons(app, fetched);
 
     // Час тихого оновлення вже минув (наприклад, пристрій був вимкнений) —
-    // одразу підтягуємо наступний день.
-    if (afterLessonsMillis(schedule) <= System.currentTimeMillis()) {
-      silentRefresh();
+    // одразу підтягуємо наступний день. Повторювати запит за сьогодні вже
+    // немає сенсу.
+    if (ReminderRules.afterLessonsMillis(fetched) <= System.currentTimeMillis()) {
+      return silentRefresh(app);
     }
+    return !stale;
   }
 
   /**
    * Стан після перезавантаження: якщо пари вже закінчилися — тихе
    * оновлення на наступний день, інакше звичайна щоденна перевірка.
+   *
+   * @return {@code true}, якщо перевірку завершено; {@code false} — треба повторити
    */
-  private void bootCheck() {
-    loader();
-    if (isEmpty(domen) || data == null) {
-      return;
+  static boolean bootCheck(Context context) {
+    Context app = context.getApplicationContext();
+    LocalDate target = ReminderRules.targetDay(Storage.loadSchedule(app));
+    if (target.equals(LocalDate.now())) {
+      return dailyCheck(app);
     }
-
-    if (needsSilentRefresh()) {
-      silentRefresh();
-    } else {
-      dailyCheck();
-    }
-  }
-
-  /** @return {@code true}, якщо вже час підтягувати наступний день */
-  private boolean needsSilentRefresh() {
-    return !targetDay(schedule).equals(LocalDate.now());
-  }
-
-  /**
-   * Визначає день, за який треба завантажити розклад.
-   *
-   * <p>Поки пари на сьогодні не закінчилися — сьогодні. Після останньої
-   * пари (або після 16:00, якщо пар сьогодні немає) — наступний день.
-   * Якщо у сховищі вже лежить наступний день, повертається саме він, щоб
-   * повторне оновлення не поверталося до сьогодні.</p>
-   *
-   * <p>Використовується і тихим оновленням у {@link ReminderReceiver},
-   * і кнопкою «Update Schedule» у {@code MainActivity}.</p>
-   *
-   * @param known поточний розклад зі сховища; може бути {@code null}
-   * @return день, за який треба завантажити розклад
-   */
-  public static LocalDate targetDay(Schedule known) {
-    LocalDate today = LocalDate.now();
-
-    // У сховищі вже наступний день — оновлюємо саме його.
-    LocalDate storedDay = firstLessonDay(known);
-    if (storedDay != null && storedDay.isAfter(today)) {
-      return storedDay;
-    }
-
-    ZonedDateTime lastEnd = lastLessonEndToday(known, today);
-    boolean finished = lastEnd != null
-        ? ZonedDateTime.now().isAfter(lastEnd)
-        : LocalTime.now().isAfter(LocalTime.of(NO_LESSONS_HOUR, 0));
-    return finished ? today.plusDays(1) : today;
-  }
-
-  /** @return найперший день із занять розкладу або {@code null} */
-  private static LocalDate firstLessonDay(Schedule schedule) {
-    if (schedule == null || schedule.sched == null) {
-      return null;
-    }
-
-    LocalDate first = null;
-    for (Lesson lesson : schedule.sched) {
-      if (lesson == null || lesson.startsAt == null) {
-        continue;
-      }
-      LocalDate day = lesson.startsAt.toLocalDate();
-      if (first == null || day.isBefore(first)) {
-        first = day;
-      }
-    }
-    return first;
+    return silentRefresh(app);
   }
 
   // ------------------------------------------------------------------
@@ -263,70 +227,65 @@ public class ReminderReceiver extends BroadcastReceiver {
   // ------------------------------------------------------------------
 
   /**
-   * Завантажує розклад на наступний день і зберігає його.
+   * Завантажує розклад на потрібний день (зазвичай наступний),
+   * зберігає його і планує нагадування на цей день.
    *
-   * <p>Нагадування не створюються: оновлення потрібне лише для того, щоб
-   * увечері було видно заняття на завтра.</p>
+   * <p>Саме це створює нагадування на завтра одразу після занять, не
+   * чекаючи перевірки о 7:30.</p>
+   *
+   * @return {@code true}, якщо оновлення вдалося; {@code false} — треба повторити
    */
-  private void silentRefresh() {
-    loader();
+  static boolean silentRefresh(Context context) {
+    Context app = context.getApplicationContext();
+    String domen = Storage.loadDomen(app);
+    UserData data = Student.fromValues(Storage.loadUserData(app));
     if (isEmpty(domen) || data == null) {
       Log.w(TAG, "Тихе оновлення: не задано адресу сервера або дані користувача");
-      return;
+      return true;
     }
 
-    LocalDate nextDay = LocalDate.now().plusDays(1);
-    Schedule fetched = fetch(nextDay);
+    LocalDate day = ReminderRules.targetDay(Storage.loadSchedule(app));
+    LocalDate today = LocalDate.now();
+    if (day.isBefore(today)) {
+      day = today;
+    }
+
+    Schedule fetched = fetch(app, domen, data, day);
     if (fetched == null) {
-      Log.w(TAG, "Тихе оновлення не вдалося");
-      return;
+      Log.w(TAG, "Тихе оновлення не вдалося: " + day);
+      return false;
     }
 
-    int count = fetched.sched == null ? 0 : fetched.sched.size();
-    Log.i(TAG, "Тихе оновлення: " + nextDay + " — занять " + count);
+    int count = scheduleReminders(app, fetched, day);
+    Log.i(TAG, "Тихе оновлення " + day + ": занять — "
+        + (fetched.sched == null ? 0 : fetched.sched.size())
+        + ", нагадувань — " + count);
+
+    // Наступний щоденний будильник має існувати навіть якщо ланцюжок
+    // о 7:30 з якоїсь причини обірвався.
+    scheduleDaily(app);
+    return true;
   }
 
   // ------------------------------------------------------------------
   // Сховище та сервер
   // ------------------------------------------------------------------
 
-  /** Підтягує дані зі сховища. */
-  private void loader() {
-    domen = Storage.loadDomen(context);
-    data = Student.fromValues(Storage.loadUserData(context));
-    schedule = Storage.loadSchedule(context);
-  }
-
   /**
-   * Завантажує розклад на сьогодні (з запасним варіантом найближчого дня).
+   * Завантажує розклад на конкретний день і зберігає його.
    *
    * @return свіжий розклад або {@code null}, якщо оновлення не вдалося
    */
-  private Schedule updatorSchedule() {
-    return fetch(null);
-  }
-
-  /**
-   * Завантажує розклад і зберігає його у сховищі.
-   *
-   * @param day конкретний день або {@code null} для сьогодні
-   * @return свіжий розклад або {@code null}, якщо оновлення не вдалося
-   */
-  private Schedule fetch(LocalDate day) {
-    if (isEmpty(domen) || data == null) {
-      return null;
-    }
-
+  private static Schedule fetch(Context context, String domen, UserData data,
+      LocalDate day) {
     try {
       RetrieveSchedule retriever = new RetrieveSchedule();
       GetStudySchedule source = new GetStudySchedule(data);
-      Schedule fetched = day == null
-          ? retriever.retrieve(domen, source)
-          : retriever.retrieve(domen, source, day);
+      Schedule fetched = retriever.retrieve(domen, source, day);
       Storage.saveSchedule(context, fetched);
       return fetched;
     } catch (RuntimeException e) {
-      Log.e(TAG, "Не вдалося оновити розклад", e);
+      Log.e(TAG, "Не вдалося оновити розклад на " + day, e);
       return null;
     }
   }
@@ -336,20 +295,21 @@ public class ReminderReceiver extends BroadcastReceiver {
   // ------------------------------------------------------------------
 
   /**
-   * Формує й планує нагадування для розкладу та ставить тихе оновлення
-   * після останньої пари.
+   * Формує й планує нагадування для вказаного дня.
    *
-   * <p>Використовується і щоденною перевіркою, і ручним оновленням
-   * розкладу в {@code MainActivity}.</p>
+   * <p>Використовується щоденною перевіркою, тихим оновленням і ручним
+   * оновленням розкладу в {@code MainActivity}.</p>
+   *
+   * @return кількість запланованих нагадувань
    */
-  public static void scheduleReminders(Context context, Schedule schedule) {
-    List<Massage> messages = new FormingMassange().forming(schedule);
+  public static int scheduleReminders(Context context, Schedule schedule, LocalDate day) {
+    List<Massage> messages = new FormingMassange().forming(schedule, day);
     new ReminderFactory(context).run(messages);
-    scheduleAfterLessons(context, schedule);
+    return messages.size();
   }
 
   /** Показує нагадування, яке спрацювало. */
-  private void showReminder(Intent intent) {
+  private static void showReminder(Context context, Intent intent) {
     String message = intent.getStringExtra(EXTRA_MESSAGE);
     long time = intent.getLongExtra(EXTRA_TIME, 0L);
     if (message == null || message.trim().isEmpty()) {
@@ -376,7 +336,7 @@ public class ReminderReceiver extends BroadcastReceiver {
    * сьогодні немає).
    *
    * <p>Попередній будильник скасовується, тому повторний виклик не
-   * створює дублікатів.</p>
+   * створює дублікатів. Викликати треба з розкладом на сьогодні.</p>
    */
   public static void scheduleAfterLessons(Context context, Schedule schedule) {
     Context app = context.getApplicationContext();
@@ -388,48 +348,14 @@ public class ReminderReceiver extends BroadcastReceiver {
     PendingIntent pendingIntent = afterLessonsIntent(app);
     alarmManager.cancel(pendingIntent);
 
-    long triggerAt = afterLessonsMillis(schedule);
+    long triggerAt = ReminderRules.afterLessonsMillis(schedule);
     if (triggerAt <= System.currentTimeMillis()) {
+      Log.i(TAG, "Час тихого оновлення вже минув");
       return;
     }
 
-    alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pendingIntent);
+    ReminderFactory.setAlarm(alarmManager, triggerAt, pendingIntent);
     Log.i(TAG, "Тихе оновлення заплановано на " + triggerAt);
-  }
-
-  /**
-   * @return момент, коли всі пари на сьогодні вже закінчилися
-   *         (або 16:00, якщо пар немає)
-   */
-  private static long afterLessonsMillis(Schedule schedule) {
-    ZonedDateTime now = ZonedDateTime.now();
-    ZonedDateTime lastEnd = lastLessonEndToday(schedule, now.toLocalDate());
-
-    ZonedDateTime at = lastEnd != null
-        ? lastEnd.plusMinutes(AFTER_LESSONS_DELAY_MINUTES)
-        : now.toLocalDate().atTime(NO_LESSONS_HOUR, 0).atZone(now.getZone());
-    return at.toInstant().toEpochMilli();
-  }
-
-  /** @return час закінчення останньої пари на вказаний день або {@code null} */
-  private static ZonedDateTime lastLessonEndToday(Schedule schedule, LocalDate day) {
-    if (schedule == null || schedule.sched == null) {
-      return null;
-    }
-
-    ZonedDateTime last = null;
-    for (Lesson lesson : schedule.sched) {
-      if (lesson == null || lesson.endsAt == null) {
-        continue;
-      }
-      if (!day.equals(lesson.endsAt.toLocalDate())) {
-        continue;
-      }
-      if (last == null || lesson.endsAt.isAfter(last)) {
-        last = lesson.endsAt;
-      }
-    }
-    return last;
   }
 
   private static PendingIntent afterLessonsIntent(Context app) {
@@ -442,8 +368,8 @@ public class ReminderReceiver extends BroadcastReceiver {
   /**
    * Ставить наступний щоденний будильник на 7:30.
    *
-   * <p>Викликається з {@code MainActivity}, після спрацювання будильника
-   * та після перезавантаження пристрою.</p>
+   * <p>Викликається з {@code MainActivity}, після спрацювання будильника,
+   * після перезавантаження пристрою та після тихого оновлення.</p>
    */
   public static void scheduleDaily(Context context) {
     Context app = context.getApplicationContext();
@@ -458,8 +384,9 @@ public class ReminderReceiver extends BroadcastReceiver {
         PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
     alarmManager.cancel(pendingIntent);
-    alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, nextDailyCheckMillis(),
-        pendingIntent);
+    long triggerAt = nextDailyCheckMillis();
+    ReminderFactory.setAlarm(alarmManager, triggerAt, pendingIntent);
+    Log.i(TAG, "Щоденна перевірка запланована на " + triggerAt);
   }
 
   /** @return найближчі 7:30 у поточному часовому поясі */
@@ -473,6 +400,11 @@ public class ReminderReceiver extends BroadcastReceiver {
       next = next.plusDays(1);
     }
     return next.toInstant().toEpochMilli();
+  }
+
+  /** День, за який треба завантажити розклад (для кнопки ручного оновлення). */
+  public static LocalDate targetDay(Schedule known) {
+    return ReminderRules.targetDay(known);
   }
 
   private static boolean isEmpty(String value) {

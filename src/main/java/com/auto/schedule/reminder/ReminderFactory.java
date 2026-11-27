@@ -5,6 +5,7 @@ import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.util.Log;
 
 import com.auto.schedule.model.Massage;
 
@@ -16,17 +17,27 @@ import java.util.Set;
 /**
  * Планує нагадування на конкретний час через {@link AlarmManager}.
  *
- * <p>Використовуються звичайні (неточні) будильники
- * {@link AlarmManager#setAndAllowWhileIdle}: вони працюють і в режимі Doze,
- * але Android може доставити їх із невеликою затримкою.</p>
+ * <p>Використовуються точні будильники
+ * {@link AlarmManager#setExactAndAllowWhileIdle}: вони працюють і в режимі
+ * Doze. Якщо система не дозволяє точні будильники (Android 12+ без
+ * відповідного дозволу), автоматично використовується неточний
+ * {@link AlarmManager#setAndAllowWhileIdle}.</p>
  *
  * <p>Перед новим плануванням усі раніше створені нагадування скасовуються,
  * тому повторний виклик не створює дублікатів.</p>
  */
 public class ReminderFactory {
 
+  private static final String TAG = "ReminderFactory";
+
   private static final String PREFS_NAME = "auto_schedule_reminders";
   private static final String KEY_CODES = "scheduled_codes";
+
+  /**
+   * Зсув кодів запитів нагадувань, щоб вони не збігалися з кодами
+   * щоденного будильника (1) і тихого оновлення (2).
+   */
+  private static final int REQUEST_CODE_BASE = 1000000;
 
   private final Context context;
 
@@ -50,6 +61,7 @@ public class ReminderFactory {
 
     Set<String> codes = new HashSet<>();
     long now = System.currentTimeMillis();
+    int scheduled = 0;
 
     if (messages != null) {
       for (Massage msg : messages) {
@@ -66,12 +78,35 @@ public class ReminderFactory {
 
         int requestCode = requestCode(msg);
         PendingIntent pendingIntent = pendingIntent(requestCode, msg);
-        alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pendingIntent);
+        setAlarm(alarmManager, triggerAt, pendingIntent);
         codes.add(String.valueOf(requestCode));
+        scheduled++;
+
+        Log.d(TAG, "Нагадування на " + triggerAt + ": " + msg.msg);
       }
     }
 
     saveCodes(codes);
+    Log.i(TAG, "Заплановано нагадувань: " + scheduled);
+  }
+
+  /**
+   * Ставить точний будильник, а якщо система не дозволяє — неточний.
+   *
+   * <p>На Android 12+ точні будильники потребують дозволу
+   * {@code SCHEDULE_EXACT_ALARM}/{@code USE_EXACT_ALARM}. Його може не
+   * бути, тому {@link SecurityException} не повинен зривати планування.</p>
+   */
+  static void setAlarm(AlarmManager alarmManager, long triggerAt,
+      PendingIntent pendingIntent) {
+    try {
+      alarmManager.setExactAndAllowWhileIdle(
+          AlarmManager.RTC_WAKEUP, triggerAt, pendingIntent);
+    } catch (SecurityException e) {
+      Log.w(TAG, "Точні будильники недоступні — використовуємо неточний", e);
+      alarmManager.setAndAllowWhileIdle(
+          AlarmManager.RTC_WAKEUP, triggerAt, pendingIntent);
+    }
   }
 
   /** Скасовує нагадування, заплановані попереднім викликом {@link #run}. */
@@ -115,7 +150,7 @@ public class ReminderFactory {
   /** Стабільний код запиту для пари «текст + час». */
   private int requestCode(Massage msg) {
     int hash = (msg.msg + "|" + msg.time).hashCode();
-    return hash & 0x7fffffff;
+    return REQUEST_CODE_BASE + (hash & 0x7fffffff) % 1000000000;
   }
 
   private Set<String> loadCodes() {

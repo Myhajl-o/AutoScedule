@@ -9,13 +9,15 @@ import java.time.LocalDate;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 
 /**
  * Формує нагадування за 10 хвилин до початку кожної пари.
  *
- * <p>Бере лише заняття на сьогодні, які ще не почалися. Якщо до початку
- * пари залишилося менш ніж 10 хвилин, нагадування створюється на
+ * <p>Бере лише заняття за вказаний день, які ще не почалися. Якщо до
+ * початку пари залишилося менш ніж 10 хвилин, нагадування створюється на
  * поточний момент — щоб воно прийшло одразу, а не загубилося.</p>
  */
 public class FormingMassange {
@@ -28,26 +30,39 @@ public class FormingMassange {
       DateTimeFormatter.ofPattern("HH:mm");
 
   /**
-   * Створює список нагадувань для розкладу.
+   * Створює нагадування на сьогодні.
    *
    * @param sched розклад на один день; {@code null} ігнорується
    * @return нагадування, відсортовані за часом; ніколи не {@code null}
    */
   public List<Massage> forming(Schedule sched) {
+    return forming(sched, LocalDate.now());
+  }
+
+  /**
+   * Створює нагадування на вказаний день.
+   *
+   * @param sched розклад на один день; {@code null} ігнорується
+   * @param day   день, для якого потрібні нагадування
+   * @return нагадування, відсортовані за часом; ніколи не {@code null}
+   */
+  public List<Massage> forming(Schedule sched, LocalDate day) {
+    return forming(sched, day, ZonedDateTime.now());
+  }
+
+  /** Тестовий варіант {@link #forming(Schedule, LocalDate)} із явним «зараз». */
+  List<Massage> forming(Schedule sched, LocalDate day, ZonedDateTime now) {
     List<Massage> messages = new ArrayList<>();
-    if (sched == null || sched.sched == null) {
+    if (sched == null || sched.sched == null || day == null || now == null) {
       return messages;
     }
-
-    ZonedDateTime now = ZonedDateTime.now();
-    LocalDate today = now.toLocalDate();
 
     for (Lesson lesson : sched.sched) {
       if (lesson == null || lesson.startsAt == null) {
         continue;
       }
-      if (!today.equals(lesson.startsAt.toLocalDate())) {
-        // Розклад може містити наступний день, якщо сьогодні пар немає.
+      if (!day.equals(lesson.startsAt.toLocalDate())) {
+        // Розклад може містити інший день, якщо він завантажений наперед.
         continue;
       }
 
@@ -68,6 +83,13 @@ public class FormingMassange {
           : REMIND_BEFORE_MINUTES;
       messages.add(new Massage(text(lesson, minutesBefore), remindAt));
     }
+
+    Collections.sort(messages, new Comparator<Massage>() {
+      @Override
+      public int compare(Massage first, Massage second) {
+        return first.time.compareTo(second.time);
+      }
+    });
     return messages;
   }
 

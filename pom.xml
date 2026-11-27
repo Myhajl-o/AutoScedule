@@ -27,7 +27,6 @@
   </properties>
 
   <dependencies>
-    <!-- android.jar зі встановленої платформи SDK: дає android.* для компіляції -->
     <dependency>
       <groupId>com.google.android</groupId>
       <artifactId>android</artifactId>
@@ -67,24 +66,13 @@
             <platform>${android.platform.version}</platform>
             <buildTools>${android.buildtools.version}</buildTools>
           </sdk>
-          <!-- android.jar з SDK — лише для компіляції, у dex він не потрапляє -->
           <skipDependencies>true</skipDependencies>
-          <!--
-            Релізна збірка: без android:debuggable="true" у маніфесті
-            (за замовчуванням плагін збирає debug-варіант).
-          -->
           <release>true</release>
-          <!--
-            Підпис від debug-keystore вимкнено: у android-maven-plugin 4.x він
-            використовує sun.misc.BASE64Encoder, якого немає в JDK 11+.
-            Готовий APK підписується окремо apksigner-ом (build-tools 30+).
-          -->
           <sign>
             <debug>false</debug>
           </sign>
         </configuration>
         <dependencies>
-          <!-- android-maven-plugin 4.x використовує JAXB, якого немає в JDK 11+ -->
           <dependency>
             <groupId>javax.xml.bind</groupId>
             <artifactId>jaxb-api</artifactId>
@@ -102,13 +90,6 @@
           </dependency>
         </dependencies>
         <executions>
-          <!--
-            Вирівнювання APK по 4 байти після пакування: без цього
-            resources.arsc лежить не на межі 4 байт, і частина
-            інсталяторів відмовляється розбирати пакет («під час аналізу
-            пакета виникла помилка»). Підписувати треба вже вирівняний
-            файл.
-          -->
           <execution>
             <id>zipalign-apk</id>
             <phase>package</phase>
@@ -116,7 +97,6 @@
               <goal>zipalign</goal>
             </goals>
             <configuration>
-              <!-- у standalone-мохо zipalign пропуск увімкнено за замовчуванням -->
               <zipalignSkip>false</zipalignSkip>
               <zipalignVerbose>true</zipalignVerbose>
             </configuration>

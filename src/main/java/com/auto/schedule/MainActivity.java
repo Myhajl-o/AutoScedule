@@ -225,7 +225,10 @@ public class MainActivity extends Activity {
             public void run() {
               schedule = fetched;
               Storage.saveSchedule(MainActivity.this, schedule);
-              ReminderReceiver.scheduleReminders(MainActivity.this, schedule);
+              ReminderReceiver.scheduleReminders(MainActivity.this, schedule, targetDay);
+              if (targetDay.equals(LocalDate.now())) {
+                ReminderReceiver.scheduleAfterLessons(MainActivity.this, schedule);
+              }
               updateButton.setEnabled(true);
               draving();
               int count = schedule.sched == null ? 0 : schedule.sched.size();
