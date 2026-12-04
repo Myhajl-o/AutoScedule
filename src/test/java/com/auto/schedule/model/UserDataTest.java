@@ -38,6 +38,15 @@ public class UserDataTest {
   }
 
   @Test
+  public void studentGroupIsUppercased() {
+    Student student = new Student("1015", "2", " іп-21 ");
+
+    assertEquals("ІП-21", student.group);
+    assertEquals("ІП-21", student.scheduleParams().get("group"));
+    assertEquals("ІП-21", student.toValues().get(3));
+  }
+
+  @Test
   public void studentScheduleParamsMatchServerForm() {
     Map<String, String> params = new Student("1015", "2", "ІП-21").scheduleParams();
 

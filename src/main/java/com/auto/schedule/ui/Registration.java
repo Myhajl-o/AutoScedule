@@ -47,12 +47,30 @@ public class Registration implements Inputinfo<UserData> {
    * @return дані користувача або {@code null}, якщо реєстрацію скасовано
    */
   public UserData regist() {
+    return regist(null, R.string.dialog_registration_title);
+  }
+
+  /**
+   * Показує зміну ролі з уже вибраним поточним статусом.
+   *
+   * <p>Використовується кнопкою «Змінити статус» у профілі: користувач
+   * бачить свою поточну роль, може вибрати іншу й одразу заповнити
+   * відповідні поля.</p>
+   *
+   * @param preselected поточна роль або {@code null}, якщо даних ще немає
+   * @return нові дані користувача або {@code null}, якщо зміну скасовано
+   */
+  public UserData regist(UserRole preselected) {
+    return regist(preselected, R.string.dialog_change_status_title);
+  }
+
+  private UserData regist(UserRole preselected, int titleRes) {
     if (Looper.myLooper() == Looper.getMainLooper()) {
       throw new IllegalStateException(
           "Registration.regist() не можна викликати з UI-потоку: діалог його заблокує");
     }
 
-    UserRole role = chooseRole();
+    UserRole role = chooseRole(preselected, titleRes);
     if (role == null) {
       return null;
     }
@@ -64,14 +82,14 @@ public class Registration implements Inputinfo<UserData> {
   }
 
   /** Перший крок: вибір ролі. */
-  private UserRole chooseRole() {
+  private UserRole chooseRole(UserRole preselected, int titleRes) {
     final UserRole[] result = new UserRole[1];
     final CountDownLatch latch = new CountDownLatch(1);
 
     activity.runOnUiThread(new Runnable() {
       @Override
       public void run() {
-        showRoleDialog(result, latch);
+        showRoleDialog(result, latch, preselected, titleRes);
       }
     });
 
@@ -86,7 +104,8 @@ public class Registration implements Inputinfo<UserData> {
     return result[0];
   }
 
-  private void showRoleDialog(final UserRole[] result, final CountDownLatch latch) {
+  private void showRoleDialog(final UserRole[] result, final CountDownLatch latch,
+      UserRole preselected, int titleRes) {
     if (activity.isFinishing()) {
       latch.countDown();
       return;
@@ -96,9 +115,15 @@ public class Registration implements Inputinfo<UserData> {
         .inflate(R.layout.dialog_registration_role, null);
     final RadioGroup roles = content.findViewById(R.id.role_group);
 
+    if (preselected == UserRole.STUDENT) {
+      roles.check(R.id.role_student);
+    } else if (preselected == UserRole.TEACHER) {
+      roles.check(R.id.role_teacher);
+    }
+
     final AlertDialog dialog = new AlertDialog.Builder(activity,
         R.style.AutoSchedule_DialogTheme)
-        .setTitle(R.string.dialog_registration_title)
+        .setTitle(titleRes)
         .setView(content)
         .setPositiveButton(R.string.action_continue, null)
         .setNegativeButton(R.string.action_cancel, null)

@@ -112,15 +112,15 @@ public class InputUserData implements Inputinfo<UserData> {
                 String groupText = group.getText().toString().trim();
 
                 if (facultyText.isEmpty()) {
-                  message("Faculty is required");
+                  message("Вкажіть факультет");
                   return;
                 }
                 if (!isValidCourse(courseText)) {
-                  message("Course must be a number from 1 to 6");
+                  message("Курс має бути числом від 1 до 6");
                   return;
                 }
                 if (groupText.isEmpty()) {
-                  message("Group is required");
+                  message("Вкажіть групу");
                   return;
                 }
 

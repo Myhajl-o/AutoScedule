@@ -1,11 +1,15 @@
 package com.auto.schedule;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.app.NotificationManager;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
+import android.util.DisplayMetrics;
 import android.view.View;
+import android.view.Window;
+import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -14,11 +18,15 @@ import com.auto.schedule.data.RetrieveSchedule;
 import com.auto.schedule.data.Storage;
 import com.auto.schedule.model.Schedule;
 import com.auto.schedule.model.UserData;
+import com.auto.schedule.model.UserRole;
 import com.auto.schedule.reminder.ReminderReceiver;
+import com.auto.schedule.ui.InputTeacherData;
+import com.auto.schedule.ui.InputUserData;
 import com.auto.schedule.ui.Registration;
 import com.auto.schedule.ui.ShowScheduleForDay;
 import com.auto.schedule.ui.ShowScheduleForWeek;
 
+import java.time.LocalDate;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -26,9 +34,10 @@ import java.util.List;
 /**
  * Головний екран застосунку.
  *
- * <p>Містить три дії: показати розклад на поточний день, показати весь
- * тиждень і оновити розклад. При першому запуску автоматично відкривається
- * реєстрація, де користувач вибирає роль — студента або викладача.</p>
+ * <p>Зверху — логотип, назва університету та кнопка профілю, знизу — три
+ * дії: показати розклад на поточний день, показати весь тиждень і оновити
+ * розклад. При першому запуску автоматично відкривається реєстрація, де
+ * користувач вибирає роль — студента або викладача.</p>
  *
  * <p>Інтерфейс працює з тижневим розкладом ({@code List<Schedule>}), а
  * нагадування — лише з денним ({@code Schedule}). Після кожного оновлення
@@ -48,7 +57,9 @@ public class MainActivity extends Activity {
   /** Останній завантажений тижневий розклад. */
   private List<Schedule> week;
 
-  private TextView status;
+  /** Текст, який показується у профілі користувача. */
+  private String statusText = "";
+
   private Button updateButton;
 
   /** Захищає від паралельних мережевих оновлень. */
@@ -59,8 +70,14 @@ public class MainActivity extends Activity {
     super.onCreate(savedInstanceState);
     setContentView(R.layout.activity_main);
 
-    status = findViewById(R.id.status);
     updateButton = findViewById(R.id.btn_update_schedule);
+
+    findViewById(R.id.btn_profile).setOnClickListener(new View.OnClickListener() {
+      @Override
+      public void onClick(View view) {
+        showProfile();
+      }
+    });
 
     findViewById(R.id.btn_show_day).setOnClickListener(new View.OnClickListener() {
       @Override
@@ -108,7 +125,7 @@ public class MainActivity extends Activity {
     week = Storage.loadScheduleFW(this);
   }
 
-  /** Перемальовує рядок стану під кнопками. */
+  /** Оновлює текст, який показується у вікні профілю. */
   private void draving() {
     StringBuilder text = new StringBuilder();
     if (data == null) {
@@ -118,7 +135,9 @@ public class MainActivity extends Activity {
     }
 
     text.append('\n');
-    if (week == null) {
+    if (loading) {
+      text.append("Завантаження розкладу...");
+    } else if (week == null) {
       text.append("Розклад: не завантажено");
     } else {
       int days = week.size();
@@ -144,7 +163,127 @@ public class MainActivity extends Activity {
       }
     }
 
-    status.setText(text.toString());
+    statusText = text.toString();
+  }
+
+  // ------------------------------------------------------------------
+  // Профіль користувача
+  // ------------------------------------------------------------------
+
+  /** Відкриває вікно профілю з даними користувача та двома діями. */
+  private void showProfile() {
+    draving();
+
+    View content = getLayoutInflater().inflate(R.layout.dialog_profile, null);
+    TextView info = content.findViewById(R.id.profile_info);
+    info.setText(statusText);
+
+    final AlertDialog dialog = new AlertDialog.Builder(this, R.style.AutoSchedule_DialogTheme)
+        .setTitle(R.string.dialog_profile_title)
+        .setView(content)
+        .create();
+
+    content.findViewById(R.id.btn_change_status).setOnClickListener(new View.OnClickListener() {
+      @Override
+      public void onClick(View view) {
+        dialog.dismiss();
+        changeStatus();
+      }
+    });
+
+    content.findViewById(R.id.btn_change_data).setOnClickListener(new View.OnClickListener() {
+      @Override
+      public void onClick(View view) {
+        dialog.dismiss();
+        changeData();
+      }
+    });
+
+    dialog.show();
+
+    Window window = dialog.getWindow();
+    if (window != null) {
+      DisplayMetrics metrics = getResources().getDisplayMetrics();
+      window.setLayout((int) (metrics.widthPixels * 0.92f),
+          WindowManager.LayoutParams.WRAP_CONTENT);
+    }
+  }
+
+  /** Змінює роль користувача (студент/викладач) і його дані. */
+  private void changeStatus() {
+    if (data == null) {
+      startRegistration();
+      return;
+    }
+
+    final UserRole currentRole = data.role;
+    new Thread(new Runnable() {
+      @Override
+      public void run() {
+        final UserData entered = new Registration(MainActivity.this).regist(currentRole);
+        runOnUiThread(new Runnable() {
+          @Override
+          public void run() {
+            applyUserData(entered);
+          }
+        });
+      }
+    }, "change-status").start();
+  }
+
+  /** Редагує дані поточної ролі, не змінюючи її. */
+  private void changeData() {
+    if (data == null) {
+      startRegistration();
+      return;
+    }
+
+    final UserRole role = data.role;
+    new Thread(new Runnable() {
+      @Override
+      public void run() {
+        final UserData entered;
+        if (role == UserRole.TEACHER) {
+          entered = new InputTeacherData(MainActivity.this).input();
+        } else {
+          entered = new InputUserData(MainActivity.this).input();
+        }
+        runOnUiThread(new Runnable() {
+          @Override
+          public void run() {
+            applyUserData(entered);
+          }
+        });
+      }
+    }, "change-data").start();
+  }
+
+  /**
+   * Зберігає нові дані користувача і перезавантажує розклад.
+   *
+   * <p>Старий тиждень і денний розклад належать попереднім даним, тому
+   * очищаються: інакше після зміни групи чи ролі можна побачити чужий
+   * розклад.</p>
+   */
+  private void applyUserData(UserData entered) {
+    if (entered == null) {
+      toast(getString(R.string.msg_changes_cancelled));
+      return;
+    }
+
+    data = entered;
+    Storage.saveUserData(this, entered.toValues());
+
+    // Нагадування попередніх даних більше не актуальні.
+    ReminderReceiver.scheduleReminders(this, null, LocalDate.now());
+
+    week = null;
+    Storage.saveScheduleFW(this, null);
+    Storage.saveScheduleFD(this, null);
+
+    draving();
+    toast("Дані збережено");
+    refreshWeek(false);
   }
 
   // ------------------------------------------------------------------
@@ -189,11 +328,7 @@ public class MainActivity extends Activity {
               draving();
               return;
             }
-            data = entered;
-            Storage.saveUserData(MainActivity.this, entered.toValues());
-            draving();
-            toast("Дані збережено");
-            refreshWeek(true);
+            applyUserData(entered);
           }
         });
       }
@@ -215,7 +350,7 @@ public class MainActivity extends Activity {
     loading = true;
     updateButton.setEnabled(false);
     if (!silent) {
-      status.setText("Завантаження розкладу...");
+      draving();
     }
 
     new Thread(new Runnable() {
@@ -226,6 +361,13 @@ public class MainActivity extends Activity {
           runOnUiThread(new Runnable() {
             @Override
             public void run() {
+              if (requestData != data) {
+                // Дані змінилися, поки тривав запит — результат уже неактуальний.
+                loading = false;
+                updateButton.setEnabled(true);
+                refreshWeek(true);
+                return;
+              }
               week = fetched;
               Storage.saveScheduleFW(MainActivity.this, week);
               ReminderReceiver.scheduleFromWeek(MainActivity.this, week);
@@ -244,6 +386,10 @@ public class MainActivity extends Activity {
             public void run() {
               loading = false;
               updateButton.setEnabled(true);
+              if (requestData != data) {
+                refreshWeek(true);
+                return;
+              }
               draving();
               if (!silent) {
                 toast("Не вдалося оновити розклад: " + e.getMessage());

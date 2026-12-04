@@ -2,6 +2,16 @@
 <resources>
   <string name="app_name">AutoSchedule</string>
 
+  <string name="header_title">Неофіційний розклад\nІвано-Франківського національного\nтехнічного університету\nнафти та газу</string>
+  <string name="header_logo_description">Логотип ІФНТУНГ</string>
+  <string name="profile_content_description">Дані користувача</string>
+
+  <string name="dialog_profile_title">Дані користувача</string>
+  <string name="dialog_change_status_title">Змінити статус</string>
+  <string name="btn_change_status">Змінити статус</string>
+  <string name="btn_change_data">Змінити дані</string>
+  <string name="msg_changes_cancelled">Зміни скасовано</string>
+
   <string name="btn_show_day">Розклад на День</string>
   <string name="btn_show_week">Весь Розклад</string>
   <string name="btn_update_schedule">Оновити Розклад</string>
