@@ -46,29 +46,34 @@
             android:focusable="true"
             android:padding="2dp"
             android:scaleType="fitCenter"
-            android:src="@drawable/profile" />
+            android:src="@drawable/profile"
+            android:translationY="-4dp" />
 
     </LinearLayout>
 
-    <!-- Порожній простір, що притискає кнопки донизу екрана. -->
-    <Space
+    <!-- Кнопки по центру вертикалі у просторі під шапкою. -->
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1" />
+        android:layout_weight="1"
+        android:gravity="center_vertical"
+        android:orientation="vertical">
 
-    <com.auto.schedule.ui.TerminalButton
-        android:id="@+id/btn_show_day"
-        style="@style/Widget.AutoSchedule.Button"
-        android:text="@string/btn_show_day" />
+        <com.auto.schedule.ui.TerminalButton
+            android:id="@+id/btn_show_day"
+            style="@style/Widget.AutoSchedule.Button"
+            android:text="@string/btn_show_day" />
 
-    <com.auto.schedule.ui.TerminalButton
-        android:id="@+id/btn_show_week"
-        style="@style/Widget.AutoSchedule.Button"
-        android:text="@string/btn_show_week" />
+        <com.auto.schedule.ui.TerminalButton
+            android:id="@+id/btn_show_week"
+            style="@style/Widget.AutoSchedule.Button"
+            android:text="@string/btn_show_week" />
 
-    <com.auto.schedule.ui.TerminalButton
-        android:id="@+id/btn_update_schedule"
-        style="@style/Widget.AutoSchedule.Button"
-        android:text="@string/btn_update_schedule" />
+        <com.auto.schedule.ui.TerminalButton
+            android:id="@+id/btn_update_schedule"
+            style="@style/Widget.AutoSchedule.Button"
+            android:text="@string/btn_update_schedule" />
+
+    </LinearLayout>
 
 </LinearLayout>
