@@ -2,16 +2,16 @@ package com.auto.schedule.model;
 
 import java.time.ZonedDateTime;
 
-public class Massage {
+public class Message {
 
   public String msg;
   public ZonedDateTime time;
 
-  public Massage() {
+  public Message() {
     this(null, null);
   }
 
-  public Massage(String msg, ZonedDateTime time) {
+  public Message(String msg, ZonedDateTime time) {
     this.msg = msg;
     this.time = time;
   }

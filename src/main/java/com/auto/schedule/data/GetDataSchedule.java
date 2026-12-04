@@ -1,20 +1,22 @@
 package com.auto.schedule.data;
 
+import com.auto.schedule.model.UserData;
+
 /**
  * Джерело HTML-сторінки розкладу.
  *
  * <p>Інтерфейс відв'язує {@link RetrieveSchedule} від конкретного способу
- * отримання даних: зараз це {@link GetStudySchedule} (HTTP-запит до сервера
- * «ПС-Розклад»), але можна підставити будь-яку іншу реалізацію — наприклад,
- * читання з кешу або тестову заглушку.</p>
+ * отримання даних: зараз це {@link GetStudySchedule} для студента та
+ * {@link GetTeacherSchedule} для викладача. Обидві реалізації самі знають
+ * адресу сервера, тому викликачеві достатньо передати {@link UserData}.</p>
  */
 public interface GetDataSchedule {
 
   /**
    * Повертає HTML-сторінку з розкладом.
    *
-   * @param domen адреса сервера з розкладом
+   * @param data дані користувача, для якого потрібен розклад
    * @return HTML-сторінка у вигляді рядка
    */
-  String get(String domen);
+  String get(UserData data);
 }

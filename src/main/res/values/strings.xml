@@ -2,27 +2,34 @@
 <resources>
   <string name="app_name">AutoSchedule</string>
 
-  <string name="btn_show_schedule">Show Schedule</string>
-  <string name="btn_input_user_data">Input User Data</string>
-  <string name="btn_input_url">Input Url</string>
-  <string name="btn_update_schedule">Update Schedule</string>
-  <string name="btn_exit">Exit</string>
+  <string name="btn_show_day">Розклад на День</string>
+  <string name="btn_show_week">Весь Розклад</string>
+  <string name="btn_update_schedule">Оновити Розклад</string>
 
-  <string name="dialog_user_data_title">User Data</string>
-  <string name="label_faculty">Faculty</string>
-  <string name="label_course">Course</string>
-  <string name="label_group">Group</string>
+  <string name="dialog_registration_title">Реєстрація</string>
+  <string name="registration_role_prompt">Хто ви?</string>
+  <string name="role_student">Студент</string>
+  <string name="role_teacher">Викладач</string>
+  <string name="msg_choose_role">Виберіть роль</string>
 
-  <string name="dialog_url_title">Server URL</string>
+  <string name="dialog_user_data_title">Дані студента</string>
+  <string name="label_faculty">Факультет</string>
+  <string name="label_course">Курс</string>
+  <string name="label_group">Група</string>
 
-  <string name="dialog_schedule_title">Schedule</string>
-  <string name="msg_no_lessons">No lessons</string>
+  <string name="dialog_teacher_data_title">Дані викладача</string>
+  <string name="label_teacher_name">ПІБ викладача</string>
+  <string name="msg_teacher_name_required">Введіть ім\'я викладача</string>
 
-  <string name="action_save">Save</string>
-  <string name="action_cancel">Cancel</string>
-  <string name="action_close">Close</string>
+  <string name="dialog_schedule_title">Розклад</string>
+  <string name="msg_no_lessons">Занять немає</string>
 
-  <string name="notification_channel_name">Lesson reminders</string>
-  <string name="notification_channel_description">Notifications 10 minutes before a lesson</string>
-  <string name="notification_title">Lesson reminder</string>
+  <string name="action_continue">Продовжити</string>
+  <string name="action_save">Зберегти</string>
+  <string name="action_cancel">Скасувати</string>
+  <string name="action_close">Закрити</string>
+
+  <string name="notification_channel_name">Нагадування про пари</string>
+  <string name="notification_channel_description">Повідомлення за 10 хвилин до початку пари</string>
+  <string name="notification_title">Нагадування про пару</string>
 </resources>

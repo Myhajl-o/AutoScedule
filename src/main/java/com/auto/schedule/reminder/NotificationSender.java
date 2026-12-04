@@ -15,7 +15,7 @@ import android.util.Log;
 
 import com.auto.schedule.MainActivity;
 import com.auto.schedule.R;
-import com.auto.schedule.model.Massage;
+import com.auto.schedule.model.Message;
 
 /**
  * Показує нагадування про пару в системному лотку повідомлень.
@@ -54,7 +54,7 @@ public class NotificationSender {
    *
    * @param msg нагадування; {@code null} або без тексту ігнорується
    */
-  public void send(Massage msg) {
+  public void send(Message msg) {
     if (msg == null || msg.msg == null || msg.msg.trim().isEmpty()) {
       return;
     }
@@ -133,7 +133,7 @@ public class NotificationSender {
   }
 
   /** Стабільний id: повторне нагадування замінює попереднє, а не дублюється. */
-  private int notificationId(Massage msg) {
+  private int notificationId(Message msg) {
     int hash = (msg.msg + "|" + msg.time).hashCode();
     return NOTIFICATION_ID_BASE + (hash & 0x7fffffff) % 100000;
   }

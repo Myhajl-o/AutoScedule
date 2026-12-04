@@ -1,62 +1,77 @@
 package com.auto.schedule.data;
 
 import com.auto.schedule.model.Schedule;
+import com.auto.schedule.model.UserData;
+import com.auto.schedule.model.UserRole;
 
 import java.time.LocalDate;
+import java.util.Collections;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
 
 /**
- * Отримує розклад із сервера: бере HTML-сторінку через {@link GetDataSchedule}
- * і передає її на розбір у {@link CreateSchedule}.
+ * Отримує розклад із сервера: вибирає джерело за роллю користувача,
+ * бере HTML-сторінку через {@link GetDataSchedule} і передає її на розбір
+ * у {@link CreateSchedule}.
  *
- * <p>Клас не залежить від конкретного способу отримання даних: джерело
- * передається параметром {@code getSched}, тому замість {@link GetStudySchedule}
- * можна підставити кеш або тестову заглушку.</p>
+ * <p>Відповідність «роль → джерело» зберігається в {@link EnumMap}, тому
+ * додавання нової ролі не потребує ланцюжка {@code if/else}.</p>
  *
- * <p>Мережевий запит блокує потік — викликайте {@link #retrieve(String,
- * GetDataSchedule)} з фонового потоку (наприклад, через {@code Executor}),
- * а не з UI-потоку.</p>
+ * <p>Мережевий запит блокує потік — викликайте {@link #retrieve(UserData)}
+ * з фонового потоку (наприклад, через {@code Executor}), а не з UI-потоку.</p>
  */
 public class RetrieveSchedule {
 
+  /** Джерела HTML-сторінки розкладу, ключ — роль користувача. */
+  private final Map<UserRole, GetDataSchedule> getterSched;
+
+  public RetrieveSchedule() {
+    Map<UserRole, GetDataSchedule> sources = new EnumMap<>(UserRole.class);
+    sources.put(UserRole.STUDENT, new GetStudySchedule());
+    sources.put(UserRole.TEACHER, new GetTeacherSchedule());
+    this.getterSched = Collections.unmodifiableMap(sources);
+  }
+
   /**
-   * Завантажує розклад для вказаної групи.
+   * Завантажує тижневий розклад для користувача.
    *
-   * @param domen    адреса сервера розкладу (наприклад {@code https://asu.ifntung.edu.ua})
-   * @param getSched джерело HTML-сторінки розкладу; не може бути {@code null}
-   * @return готовий {@link Schedule} зі списком занять на один день
-   * @throws IllegalArgumentException якщо домен або джерело не задані
+   * @param user дані користувача; не можуть бути {@code null}
+   * @return список днів; кожен {@link Schedule} містить заняття за один день
+   * @throws IllegalArgumentException якщо дані або роль не задані
    * @throws IllegalStateException    якщо сервер недоступний або HTML не вдалося розібрати
    */
-  public Schedule retrieve(String domen, GetDataSchedule getSched) {
-    return retrieve(domen, getSched, null);
+  public List<Schedule> retrieve(UserData user) {
+    if (user == null) {
+      throw new IllegalArgumentException("Дані користувача не задані");
+    }
+    if (user.role == null) {
+      throw new IllegalArgumentException("Роль користувача не задана");
+    }
+
+    GetDataSchedule source = getterSched.get(user.role);
+    if (source == null) {
+      throw new IllegalStateException("Немає джерела розкладу для ролі " + user.role);
+    }
+
+    String html = source.get(user);
+    return new CreateSchedule().creating(html);
   }
 
   /**
    * Завантажує розклад на конкретний день.
    *
-   * <p>Потрібно для тихого оновлення ввечері: після занять треба отримати
-   * саме наступний день, а не поточний.</p>
+   * <p>Сервер усе одно повертає тиждень, тому спочатку завантажується
+   * тижневий розклад, а потім із нього вибирається потрібний день.</p>
    *
-   * @param domen    адреса сервера розкладу
-   * @param getSched джерело HTML-сторінки розкладу; не може бути {@code null}
-   * @param day      потрібний день або {@code null}, щоб узяти сьогодні
-   * @return готовий {@link Schedule} зі списком занять за вказаний день
-   * @throws IllegalArgumentException якщо домен або джерело не задані
-   * @throws IllegalStateException    якщо сервер недоступний або HTML не вдалося розібрати
+   * @param user дані користувача
+   * @param day  потрібний день; не може бути {@code null}
+   * @return розклад за вказаний день; порожній, якщо цього дня занять немає
    */
-  public Schedule retrieve(String domen, GetDataSchedule getSched, LocalDate day) {
-    if (domen == null || domen.trim().isEmpty()) {
-      throw new IllegalArgumentException("Домен не задано");
+  public Schedule retrieveDay(UserData user, LocalDate day) {
+    if (day == null) {
+      throw new IllegalArgumentException("Дата розкладу не задана");
     }
-    if (getSched == null) {
-      throw new IllegalArgumentException("Джерело даних розкладу не задане");
-    }
-
-    // 1. Звертаємось до джерела і отримуємо HTML.
-    String html = getSched.get(domen.trim());
-
-    // 2. Розбираємо HTML у модель розкладу (заняття лише за один день).
-    CreateSchedule creator = new CreateSchedule();
-    return day == null ? creator.creating(html) : creator.creating(html, day);
+    return CreateSchedule.selectDay(retrieve(user), day);
   }
 }

@@ -1,7 +1,7 @@
 package com.auto.schedule.reminder;
 
 import com.auto.schedule.model.Lesson;
-import com.auto.schedule.model.Massage;
+import com.auto.schedule.model.Message;
 import com.auto.schedule.model.Schedule;
 
 import java.time.Duration;
@@ -20,7 +20,7 @@ import java.util.List;
  * початку пари залишилося менш ніж 10 хвилин, нагадування створюється на
  * поточний момент — щоб воно прийшло одразу, а не загубилося.</p>
  */
-public class FormingMassange {
+public class FormingMessage {
 
   /** За скільки хвилин до початку пари нагадувати. */
   public static final int REMIND_BEFORE_MINUTES = 10;
@@ -35,7 +35,7 @@ public class FormingMassange {
    * @param sched розклад на один день; {@code null} ігнорується
    * @return нагадування, відсортовані за часом; ніколи не {@code null}
    */
-  public List<Massage> forming(Schedule sched) {
+  public List<Message> forming(Schedule sched) {
     return forming(sched, LocalDate.now());
   }
 
@@ -46,13 +46,13 @@ public class FormingMassange {
    * @param day   день, для якого потрібні нагадування
    * @return нагадування, відсортовані за часом; ніколи не {@code null}
    */
-  public List<Massage> forming(Schedule sched, LocalDate day) {
+  public List<Message> forming(Schedule sched, LocalDate day) {
     return forming(sched, day, ZonedDateTime.now());
   }
 
   /** Тестовий варіант {@link #forming(Schedule, LocalDate)} із явним «зараз». */
-  List<Massage> forming(Schedule sched, LocalDate day, ZonedDateTime now) {
-    List<Massage> messages = new ArrayList<>();
+  List<Message> forming(Schedule sched, LocalDate day, ZonedDateTime now) {
+    List<Message> messages = new ArrayList<>();
     if (sched == null || sched.sched == null || day == null || now == null) {
       return messages;
     }
@@ -81,12 +81,12 @@ public class FormingMassange {
       int minutesBefore = immediately
           ? minutesUntil(now, lesson.startsAt)
           : REMIND_BEFORE_MINUTES;
-      messages.add(new Massage(text(lesson, minutesBefore), remindAt));
+      messages.add(new Message(text(lesson, minutesBefore), remindAt));
     }
 
-    Collections.sort(messages, new Comparator<Massage>() {
+    Collections.sort(messages, new Comparator<Message>() {
       @Override
-      public int compare(Massage first, Massage second) {
+      public int compare(Message first, Message second) {
         return first.time.compareTo(second.time);
       }
     });

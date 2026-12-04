@@ -4,7 +4,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 import com.auto.schedule.model.Lesson;
-import com.auto.schedule.model.Massage;
+import com.auto.schedule.model.Message;
 import com.auto.schedule.model.Schedule;
 
 import org.junit.Test;
@@ -16,20 +16,20 @@ import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
 
-public class FormingMassangeTest {
+public class FormingMessageTest {
 
   private static final ZoneId ZONE = ZoneId.of("Europe/Kyiv");
   private static final LocalDate DAY = LocalDate.of(2026, 11, 27);
   private static final LocalDate NEXT_DAY = DAY.plusDays(1);
 
-  private final FormingMassange forming = new FormingMassange();
+  private final FormingMessage forming = new FormingMessage();
 
   @Test
   public void schedulesReminderTenMinutesBeforeLesson() {
     ZonedDateTime now = at(DAY, 8, 0);
     Schedule schedule = schedule(lesson(DAY, 9, 0, 10, 20, "Math"));
 
-    java.util.List<Massage> messages = forming.forming(schedule, DAY, now);
+    java.util.List<Message> messages = forming.forming(schedule, DAY, now);
 
     assertEquals(1, messages.size());
     assertEquals(at(DAY, 8, 50), messages.get(0).time);
@@ -42,7 +42,7 @@ public class FormingMassangeTest {
     ZonedDateTime now = at(DAY, 20, 0);
     Schedule schedule = schedule(lesson(NEXT_DAY, 9, 0, 10, 20, "Physics"));
 
-    java.util.List<Massage> messages = forming.forming(schedule, NEXT_DAY, now);
+    java.util.List<Message> messages = forming.forming(schedule, NEXT_DAY, now);
 
     assertEquals(1, messages.size());
     assertEquals(at(NEXT_DAY, 8, 50), messages.get(0).time);
@@ -56,7 +56,7 @@ public class FormingMassangeTest {
         lesson(DAY, 9, 0, 10, 20, "Math"),
         lesson(NEXT_DAY, 9, 0, 10, 20, "Physics"));
 
-    java.util.List<Massage> messages = forming.forming(schedule, DAY, now);
+    java.util.List<Message> messages = forming.forming(schedule, DAY, now);
 
     assertEquals(1, messages.size());
     assertTrue(messages.get(0).msg.contains("Math"));
@@ -75,7 +75,7 @@ public class FormingMassangeTest {
     ZonedDateTime now = at(DAY, 8, 0);
     Schedule schedule = schedule(lesson(DAY, 8, 5, 9, 20, "Math"));
 
-    java.util.List<Massage> messages = forming.forming(schedule, DAY, now);
+    java.util.List<Message> messages = forming.forming(schedule, DAY, now);
 
     assertEquals(1, messages.size());
     assertEquals(now, messages.get(0).time);
@@ -89,7 +89,7 @@ public class FormingMassangeTest {
         lesson(DAY, 10, 0, 11, 20, "Second"),
         lesson(DAY, 9, 0, 10, 20, "First"));
 
-    java.util.List<Massage> messages = forming.forming(schedule, DAY, now);
+    java.util.List<Message> messages = forming.forming(schedule, DAY, now);
 
     assertEquals(2, messages.size());
     assertEquals(at(DAY, 8, 50), messages.get(0).time);

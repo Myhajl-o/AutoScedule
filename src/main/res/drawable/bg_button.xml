@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Кнопка: біла заливка, чорна рамка 3dp, без заокруглень.
-     Ripple додає легкий відгук на натискання. -->
+<!-- Кнопка: заливка #DDA180, без заокруглень. -->
 <ripple xmlns:android="http://schemas.android.com/apk/res/android"
-    android:color="#40000000">
+    android:color="#33000000">
     <item>
         <shape android:shape="rectangle">
             <solid android:color="@color/button_bg" />

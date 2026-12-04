@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Вікно діалогу введення: білий фон із чорною рамкою. -->
+<!-- Вікно діалогу: фон #FFFBF0 із рамкою #DDA180. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
-    <solid android:color="@color/button_bg" />
+    <solid android:color="@color/screen_bg" />
     <stroke
         android:width="@dimen/dialog_border"
-        android:color="@color/button_border" />
+        android:color="@color/button_bg" />
 </shape>

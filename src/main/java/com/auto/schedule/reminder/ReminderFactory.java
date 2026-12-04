@@ -7,7 +7,7 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.util.Log;
 
-import com.auto.schedule.model.Massage;
+import com.auto.schedule.model.Message;
 
 import java.util.Collections;
 import java.util.HashSet;
@@ -50,7 +50,7 @@ public class ReminderFactory {
    *
    * @param messages нагадування з часом; {@code null} ігнорується
    */
-  public void run(List<Massage> messages) {
+  public void run(List<Message> messages) {
     AlarmManager alarmManager = (AlarmManager)
         context.getSystemService(Context.ALARM_SERVICE);
     if (alarmManager == null) {
@@ -64,7 +64,7 @@ public class ReminderFactory {
     int scheduled = 0;
 
     if (messages != null) {
-      for (Massage msg : messages) {
+      for (Message msg : messages) {
         if (msg == null || msg.time == null) {
           continue;
         }
@@ -127,7 +127,7 @@ public class ReminderFactory {
    * <p>Текст і час передаються в extras: без них {@code ReminderReceiver}
    * не знає, що саме показувати, і мовчки нічого не робить.</p>
    */
-  private PendingIntent pendingIntent(int requestCode, Massage msg) {
+  private PendingIntent pendingIntent(int requestCode, Message msg) {
     Intent intent = new Intent(context, ReminderReceiver.class)
         .setAction(ReminderReceiver.ACTION_SHOW_REMINDER)
         .putExtra(ReminderReceiver.EXTRA_MESSAGE, msg.msg)
@@ -148,7 +148,7 @@ public class ReminderFactory {
   }
 
   /** Стабільний код запиту для пари «текст + час». */
-  private int requestCode(Massage msg) {
+  private int requestCode(Message msg) {
     int hash = (msg.msg + "|" + msg.time).hashCode();
     return REQUEST_CODE_BASE + (hash & 0x7fffffff) % 1000000000;
   }

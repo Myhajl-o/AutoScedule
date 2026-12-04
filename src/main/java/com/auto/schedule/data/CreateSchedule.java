@@ -9,12 +9,22 @@ import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Перетворює HTML-сторінку розкладу (ПС-Розклад v.5.4) у модель {@link Schedule}.
+ * Перетворює HTML-сторінку розкладу (ПС-Розклад v.5.4) у модель
+ * {@link Schedule}.
+ *
+ * <p>Сервер повертає розклад на кілька днів (зазвичай на тиждень), тому
+ * {@link #creating(String)} групує заняття за датами і повертає
+ * {@code List<Schedule>} — по одному {@link Schedule} на день. Кожен
+ * {@code Schedule}, як і раніше, містить заняття лише за один день.</p>
  *
  * <p>Розбір розділений на два кроки, як у діаграмі класів:</p>
  * <ol>
@@ -24,11 +34,6 @@ import java.util.regex.Pattern;
  *   <li>{@link #forming(List)} — з кожного запису будує об'єкти {@link Lesson}
  *       (в одній клітинці сервера може бути дві пари для різних підгруп).</li>
  * </ol>
- *
- * <p>{@link #creating(String)} просто з'єднує обидва кроки і повертає готовий
- * {@link Schedule} з часом оновлення {@code now}. У розкладі залишаються
- * заняття лише за один день — сьогоднішній, а якщо на сьогодні їх немає
- * (наприклад, у неділю), то за перший день, який є у відповіді сервера.</p>
  */
 public class CreateSchedule {
 
@@ -56,12 +61,34 @@ public class CreateSchedule {
   private static final Pattern P_TYPE = span("p_type_name");
   private static final Pattern P_TEACHER = span("t_name");
   private static final Pattern P_ROOM = span("room_name");
-  private static final Pattern P_GROUP = span("gr2_name");
+
+  /**
+   * Сервер друкує групу або потік у {@code gr2_name}, а для розкладу
+   * викладача — у {@code gr_name}. Приймаємо обидва варіанти.
+   */
+  private static final Pattern P_GROUP = span("gr(?:2)?_name");
 
   /** Заголовок дня у відповіді сервера — ознака, що прийшов саме розклад. */
   private static final Pattern DAY_HEADER = Pattern.compile(
       "<h4>\\s*\\d{2}\\.\\d{2}\\.\\d{4}\\s*<small>",
       Pattern.CASE_INSENSITIVE);
+
+  /** Заняття в межах дня впорядковуються за часом початку. */
+  private static final Comparator<Lesson> BY_START = new Comparator<Lesson>() {
+    @Override
+    public int compare(Lesson first, Lesson second) {
+      if (first.startsAt == null && second.startsAt == null) {
+        return 0;
+      }
+      if (first.startsAt == null) {
+        return 1;
+      }
+      if (second.startsAt == null) {
+        return -1;
+      }
+      return first.startsAt.compareTo(second.startsAt);
+    }
+  };
 
   /**
    * Розбирає HTML у список записів вигляду
@@ -157,32 +184,25 @@ public class CreateSchedule {
   }
 
   /**
-   * Повний цикл: HTML → {@link Schedule} з заняттями за один день.
+   * Повний цикл: HTML → тижневий розклад.
    *
-   * <p>Сервер віддає розклад на весь тиждень, але {@link Schedule} за
-   * моделлю містить лише один день. Тому після розбору залишаємо заняття
-   * за сьогодні, а якщо сьогодні у розкладі немає — за найближчий день,
-   * який повернув сервер.</p>
+   * <p>Заняття групуються за датою; кожен елемент результату містить
+   * заняття лише за один день. Дні впорядковані за датою, заняття в
+   * межах дня — за часом початку.</p>
    *
    * @param data HTML-сторінка розкладу
-   * @return розклад із часом оновлення {@code now} та заняттями за один день
+   * @return список днів; порожній список, якщо сервер не має занять
    * @throws IllegalArgumentException якщо HTML порожній
    * @throws IllegalStateException    якщо сервер повернув сторінку без розкладу
-   *                                  (зазвичай — неправильні факультет, курс або група)
+   *                                  (зазвичай — неправильні параметри запиту)
    */
-  public Schedule creating(String data) {
-    List<Lesson> lessons = readLessons(data);
-    return new Schedule(ZonedDateTime.now(), selectDay(lessons));
+  public List<Schedule> creating(String data) {
+    return groupByDay(readLessons(data));
   }
 
   /**
    * Повний цикл для конкретного дня: HTML → {@link Schedule} із заняттями
    * саме за вказану дату.
-   *
-   * <p>На відміну від {@link #creating(String)}, запасного варіанта немає:
-   * якщо вказаного дня у відповіді сервера немає, список занять буде
-   * порожнім. Це потрібно для тихого оновлення ввечері, коли треба
-   * отримати саме наступний день.</p>
    *
    * @param data HTML-сторінка розкладу
    * @param day  дата, за яку потрібні заняття
@@ -194,13 +214,90 @@ public class CreateSchedule {
     if (day == null) {
       throw new IllegalArgumentException("Дата розкладу не задана");
     }
-
-    List<Lesson> lessons = readLessons(data);
-    return new Schedule(ZonedDateTime.now(), selectDay(lessons, day));
+    return selectDay(creating(data), day);
   }
 
   /**
-   * Перевіряє відповідь сервера й повертає всі заняття тижня.
+   * Вибирає з тижневого розкладу заняття за вказаний день.
+   *
+   * <p>Якщо такого дня у відповіді сервера немає, повертається порожній
+   * {@link Schedule} з часом оновлення тижня — це нормальна ситуація,
+   * наприклад для вихідного дня.</p>
+   *
+   * @param week тижневий розклад; може бути {@code null}
+   * @param day  потрібна дата; не може бути {@code null}
+   * @return розклад за цей день; ніколи не {@code null}
+   */
+  public static Schedule selectDay(List<Schedule> week, LocalDate day) {
+    if (day == null) {
+      throw new IllegalArgumentException("Дата розкладу не задана");
+    }
+
+    List<Lesson> selected = new ArrayList<>();
+    ZonedDateTime updateTime = null;
+
+    if (week != null) {
+      for (Schedule schedule : week) {
+        if (schedule == null) {
+          continue;
+        }
+        if (updateTime == null) {
+          updateTime = schedule.updateTime;
+        }
+        if (schedule.sched == null) {
+          continue;
+        }
+        for (Lesson lesson : schedule.sched) {
+          if (lesson != null && lesson.startsAt != null
+              && day.equals(lesson.startsAt.toLocalDate())) {
+            selected.add(lesson);
+          }
+        }
+      }
+    }
+
+    Collections.sort(selected, BY_START);
+    return new Schedule(updateTime == null ? ZonedDateTime.now() : updateTime, selected);
+  }
+
+  // ------------------------------------------------------------------
+  // Внутрішнє: групування та перевірка відповіді
+  // ------------------------------------------------------------------
+
+  /**
+   * Групує заняття за датою, зберігаючи порядок днів.
+   *
+   * @param lessons усі заняття, розібрані зі сторінки
+   * @return по одному {@link Schedule} на кожен день із заняттями
+   */
+  private List<Schedule> groupByDay(List<Lesson> lessons) {
+    Map<LocalDate, List<Lesson>> byDay = new TreeMap<>();
+    if (lessons != null) {
+      for (Lesson lesson : lessons) {
+        if (lesson == null || lesson.startsAt == null) {
+          continue;
+        }
+        LocalDate day = lesson.startsAt.toLocalDate();
+        List<Lesson> dayLessons = byDay.get(day);
+        if (dayLessons == null) {
+          dayLessons = new ArrayList<>();
+          byDay.put(day, dayLessons);
+        }
+        dayLessons.add(lesson);
+      }
+    }
+
+    ZonedDateTime updateTime = ZonedDateTime.now();
+    List<Schedule> week = new ArrayList<>(byDay.size());
+    for (List<Lesson> dayLessons : byDay.values()) {
+      Collections.sort(dayLessons, BY_START);
+      week.add(new Schedule(updateTime, dayLessons));
+    }
+    return week;
+  }
+
+  /**
+   * Перевіряє відповідь сервера й повертає всі заняття.
    *
    * @param data HTML-сторінка розкладу
    * @return заняття, які вдалося розібрати
@@ -219,76 +316,6 @@ public class CreateSchedule {
           "Сервер не повернув розклад — перевірте параметри запиту");
     }
     return lessons;
-  }
-
-  /**
-   * Залишає заняття лише за один день.
-   *
-   * <p>Спочатку пробуємо сьогоднішню дату. Якщо на сьогодні занять немає
-   * (вихідний, святковий день або розклад починається з наступного
-   * тижня), беремо найперший день, який є у відповіді сервера.</p>
-   *
-   * @param lessons усі заняття тижня
-   * @return заняття за вибраний день; ніколи не {@code null}
-   */
-  private List<Lesson> selectDay(List<Lesson> lessons) {
-    List<Lesson> selected = new ArrayList<>();
-    if (lessons == null || lessons.isEmpty()) {
-      return selected;
-    }
-
-    LocalDate today = LocalDate.now();
-    selected = selectDay(lessons, today);
-    if (!selected.isEmpty()) {
-      return selected;
-    }
-
-    // Сьогодні у розкладі немає — беремо найперший день, який є.
-    LocalDate firstDay = null;
-    for (Lesson lesson : lessons) {
-      if (lesson.startsAt == null) {
-        continue;
-      }
-      LocalDate day = lesson.startsAt.toLocalDate();
-      if (firstDay == null || day.isBefore(firstDay)) {
-        firstDay = day;
-      }
-    }
-    if (firstDay == null) {
-      return selected;
-    }
-
-    for (Lesson lesson : lessons) {
-      if (lesson.startsAt != null && firstDay.equals(lesson.startsAt.toLocalDate())) {
-        selected.add(lesson);
-      }
-    }
-    return selected;
-  }
-
-  /**
-   * Залишає заняття лише за вказану дату.
-   *
-   * <p>Використовується, коли день відомий точно (наприклад, наступний
-   * день під час тихого оновлення ввечері). Якщо такого дня у відповіді
-   * сервера немає, повертається порожній список.</p>
-   *
-   * @param lessons усі заняття тижня
-   * @param day     потрібна дата
-   * @return заняття за цей день; ніколи не {@code null}
-   */
-  private List<Lesson> selectDay(List<Lesson> lessons, LocalDate day) {
-    List<Lesson> selected = new ArrayList<>();
-    if (lessons == null || day == null) {
-      return selected;
-    }
-
-    for (Lesson lesson : lessons) {
-      if (lesson.startsAt != null && day.equals(lesson.startsAt.toLocalDate())) {
-        selected.add(lesson);
-      }
-    }
-    return selected;
   }
 
   // ------------------------------------------------------------------

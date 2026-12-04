@@ -12,29 +12,19 @@
         android:padding="@dimen/screen_padding">
 
         <com.auto.schedule.ui.TerminalButton
-            android:id="@+id/btn_show_schedule"
+            android:id="@+id/btn_show_day"
             style="@style/Widget.AutoSchedule.Button"
-            android:text="@string/btn_show_schedule" />
+            android:text="@string/btn_show_day" />
 
         <com.auto.schedule.ui.TerminalButton
-            android:id="@+id/btn_input_user_data"
+            android:id="@+id/btn_show_week"
             style="@style/Widget.AutoSchedule.Button"
-            android:text="@string/btn_input_user_data" />
-
-        <com.auto.schedule.ui.TerminalButton
-            android:id="@+id/btn_input_url"
-            style="@style/Widget.AutoSchedule.Button"
-            android:text="@string/btn_input_url" />
+            android:text="@string/btn_show_week" />
 
         <com.auto.schedule.ui.TerminalButton
             android:id="@+id/btn_update_schedule"
             style="@style/Widget.AutoSchedule.Button"
             android:text="@string/btn_update_schedule" />
-
-        <com.auto.schedule.ui.TerminalButton
-            android:id="@+id/btn_exit"
-            style="@style/Widget.AutoSchedule.Button"
-            android:text="@string/btn_exit" />
 
         <TextView
             android:id="@+id/status"

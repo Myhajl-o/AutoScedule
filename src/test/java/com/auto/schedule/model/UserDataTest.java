@@ -1,0 +1,81 @@
+package com.auto.schedule.model;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
+
+import org.junit.Test;
+
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
+
+public class UserDataTest {
+
+  @Test
+  public void studentRoundTripKeepsRoleAndFields() {
+    Student student = new Student("1015", "2", "ІП-21");
+
+    List<String> values = student.toValues();
+    assertEquals(Arrays.asList("student", "1015", "2", "ІП-21"), values);
+
+    UserData restored = UserData.fromValues(values);
+    assertTrue(restored instanceof Student);
+    Student copy = (Student) restored;
+    assertEquals("1015", copy.faculty);
+    assertEquals("2", copy.studyYear);
+    assertEquals("ІП-21", copy.group);
+    assertEquals(UserRole.STUDENT, copy.role);
+  }
+
+  @Test
+  public void legacyStudentValuesAreStillSupported() {
+    UserData restored = UserData.fromValues(Arrays.asList("1015", "2", "ІП-21"));
+
+    assertTrue(restored instanceof Student);
+    assertEquals(UserRole.STUDENT, restored.role);
+    assertEquals("ІП-21", ((Student) restored).group);
+  }
+
+  @Test
+  public void studentScheduleParamsMatchServerForm() {
+    Map<String, String> params = new Student("1015", "2", "ІП-21").scheduleParams();
+
+    assertEquals("", params.get("teacher"));
+    assertEquals("2", params.get("course"));
+    assertEquals("ІП-21", params.get("group"));
+    assertNull(params.get("faculty"));
+  }
+
+  @Test
+  public void teacherRoundTripKeepsRawName() {
+    Teacher teacher = new Teacher("Петришин* Роман");
+
+    List<String> values = teacher.toValues();
+    assertEquals(Arrays.asList("teacher", "Петришин* Роман"), values);
+
+    UserData restored = UserData.fromValues(values);
+    assertTrue(restored instanceof Teacher);
+    assertEquals("Петришин* Роман", ((Teacher) restored).name);
+    assertEquals(UserRole.TEACHER, restored.role);
+  }
+
+  @Test
+  public void teacherScheduleParamsMatchServerForm() {
+    Map<String, String> params = new Teacher("Петришин* Роман").scheduleParams();
+
+    assertEquals("0", params.get("faculty"));
+    assertEquals("Петришин* Роман", params.get("teacher"));
+    assertEquals("0", params.get("course"));
+    assertEquals("", params.get("group"));
+  }
+
+  @Test
+  public void malformedValuesAreRejected() {
+    assertNull(UserData.fromValues(null));
+    assertNull(UserData.fromValues(Arrays.asList()));
+    assertNull(UserData.fromValues(Arrays.asList("student", "1015")));
+    assertNull(UserData.fromValues(Arrays.asList("teacher")));
+    assertNull(UserData.fromValues(Arrays.asList("1015", "2")));
+  }
+}

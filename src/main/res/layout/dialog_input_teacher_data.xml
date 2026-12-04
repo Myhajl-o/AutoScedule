@@ -5,9 +5,13 @@
     android:orientation="vertical"
     android:padding="20dp">
 
+    <TextView
+        style="@style/Widget.AutoSchedule.Label"
+        android:text="@string/label_teacher_name" />
+
     <EditText
-        android:id="@+id/input_url"
+        android:id="@+id/input_teacher_name"
         style="@style/Widget.AutoSchedule.Input"
-        android:inputType="textUri" />
+        android:inputType="textPersonName" />
 
 </LinearLayout>

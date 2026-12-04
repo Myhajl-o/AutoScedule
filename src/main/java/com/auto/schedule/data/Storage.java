@@ -12,55 +12,55 @@ import org.json.JSONObject;
 
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 /**
  * Локальне сховище застосунку.
  *
- * <p>Клас не має власних полів: усі дані лежать у {@link SharedPreferences}
- * (ключі {@code domen}, {@code userData}, {@code schedule}). Дані користувача
- * зберігаються як впорядкований список рядків
- * {@code [факультет, курс, група]}, розклад — як JSON.</p>
+ * <p>
+ * Клас не має власних полів: усі дані лежать у {@link SharedPreferences}.
+ * Дані користувача зберігаються як впорядкований список рядків, першим
+ * елементом якого є роль ({@code student} або {@code teacher}).
+ * </p>
  *
- * <p>{@link Context} передається в кожен метод — саме тому клас не тримає
- * посилання на {@code Context} і не створює витоків пам'яті.</p>
+ * <p>
+ * Розклад зберігається окремо для двох сценаріїв:
+ * </p>
+ * <ul>
+ *   <li>{@code scheduleFD} — розклад на один день для нагадувань;</li>
+ *   <li>{@code scheduleFW} — увесь тиждень для інтерфейсу користувача.</li>
+ * </ul>
+ *
+ * <p>
+ * {@link Context} передається в кожен метод — саме тому клас не тримає
+ * посилання на {@code Context} і не створює витоків пам'яті.
+ * </p>
  */
 public final class Storage {
 
   private static final String PREFS_NAME = "auto_schedule";
 
-  private static final String KEY_DOMEN = "domen";
   private static final String KEY_USER_DATA = "userData";
-  private static final String KEY_SCHEDULE = "schedule";
+  private static final String KEY_SCHEDULE_FD = "scheduleFD";
+  private static final String KEY_SCHEDULE_FW = "scheduleFW";
 
-  /** Кількість полів у списку даних користувача. */
-  private static final int USER_DATA_SIZE = 3;
+  /** Старий ключ із часами, коли розклад ще зберігався без поділу на день/тиждень. */
+  private static final String KEY_LEGACY_SCHEDULE = "schedule";
 
   private Storage() {
     // утилітарний клас: лише статичні методи
   }
 
   // ------------------------------------------------------------------
-  // Домен (адреса сервера з розкладом)
-  // ------------------------------------------------------------------
-
-  public static void saveDomen(Context context, String domen) {
-    prefs(context).edit().putString(KEY_DOMEN, domen).apply();
-  }
-
-  /** @return збережений домен або {@code null}, якщо його ще не задано */
-  public static String loadDomen(Context context) {
-    return prefs(context).getString(KEY_DOMEN, null);
-  }
-
-  // ------------------------------------------------------------------
-  // Дані користувача: [факультет, курс, група]
+  // Дані користувача: [роль, ...поля ролі]
   // ------------------------------------------------------------------
 
   /**
    * Зберігає дані користувача.
    *
-   * @param data список {@code [факультет, курс, група]}; {@code null} очищає запис
+   * @param data список {@code [роль, ...поля ролі]}; {@code null} очищає
+   *             запис
    */
   public static void saveUserData(Context context, List<String> data) {
     if (data == null) {
@@ -74,8 +74,8 @@ public final class Storage {
   }
 
   /**
-   * @return збережені дані користувача у вигляді {@code [факультет, курс, група]}
-   *         або {@code null}, якщо їх ще немає
+   * @return збережені дані користувача у вигляді списку рядків або
+   *         {@code null}, якщо їх ще немає
    */
   public static List<String> loadUserData(Context context) {
     String raw = prefs(context).getString(KEY_USER_DATA, null);
@@ -85,11 +85,11 @@ public final class Storage {
 
     try {
       JSONArray json = new JSONArray(raw);
-      if (json.length() < USER_DATA_SIZE) {
+      if (json.length() == 0) {
         return null;
       }
-      List<String> data = new ArrayList<>(USER_DATA_SIZE);
-      for (int i = 0; i < USER_DATA_SIZE; i++) {
+      List<String> data = new ArrayList<>(json.length());
+      for (int i = 0; i < json.length(); i++) {
         data.add(json.isNull(i) ? null : json.optString(i));
       }
       return data;
@@ -100,29 +100,88 @@ public final class Storage {
   }
 
   // ------------------------------------------------------------------
-  // Розклад
+  // Розклад на один день (для нагадувань)
   // ------------------------------------------------------------------
 
-  public static void saveSchedule(Context context, Schedule schedule) {
+  /**
+   * Зберігає розклад на один день.
+   *
+   * @param schedule розклад за день; {@code null} очищає запис
+   */
+  public static void saveScheduleFD(Context context, Schedule schedule) {
     if (schedule == null) {
-      prefs(context).edit().remove(KEY_SCHEDULE).apply();
+      prefs(context).edit().remove(KEY_SCHEDULE_FD).apply();
       return;
     }
 
     prefs(context).edit()
-        .putString(KEY_SCHEDULE, scheduleToJson(schedule).toString())
+        .putString(KEY_SCHEDULE_FD, scheduleToJson(schedule).toString())
         .apply();
   }
 
-  /** @return збережений розклад або {@code null}, якщо його ще немає */
-  public static Schedule loadSchedule(Context context) {
-    String raw = prefs(context).getString(KEY_SCHEDULE, null);
+  /**
+   * @return збережений розклад на один день або {@code null}, якщо його
+   *         ще немає
+   */
+  public static Schedule loadScheduleFD(Context context) {
+    String raw = prefs(context).getString(KEY_SCHEDULE_FD, null);
     if (raw == null) {
-      return null;
+      return loadLegacySchedule(context);
     }
 
     try {
       return scheduleFromJson(new JSONObject(raw));
+    } catch (JSONException | RuntimeException e) {
+      return null;
+    }
+  }
+
+  // ------------------------------------------------------------------
+  // Розклад на тиждень (для інтерфейсу)
+  // ------------------------------------------------------------------
+
+  /**
+   * Зберігає тижневий розклад.
+   *
+   * @param schedule список днів; {@code null} очищає запис
+   */
+  public static void saveScheduleFW(Context context, List<Schedule> schedule) {
+    if (schedule == null) {
+      prefs(context).edit().remove(KEY_SCHEDULE_FW).apply();
+      return;
+    }
+
+    JSONArray json = new JSONArray();
+    for (Schedule day : schedule) {
+      if (day != null) {
+        json.put(scheduleToJson(day));
+      }
+    }
+    prefs(context).edit()
+        .putString(KEY_SCHEDULE_FW, json.toString())
+        .apply();
+  }
+
+  /**
+   * @return збережений тижневий розклад або {@code null}, якщо його ще немає
+   */
+  public static List<Schedule> loadScheduleFW(Context context) {
+    String raw = prefs(context).getString(KEY_SCHEDULE_FW, null);
+    if (raw == null) {
+      Schedule legacy = loadLegacySchedule(context);
+      return legacy == null ? null : Collections.singletonList(legacy);
+    }
+
+    try {
+      JSONArray json = new JSONArray(raw);
+      List<Schedule> week = new ArrayList<>(json.length());
+      for (int i = 0; i < json.length(); i++) {
+        JSONObject day = json.optJSONObject(i);
+        if (day != null) {
+          week.add(scheduleFromJson(day));
+        }
+      }
+      return week;
     } catch (JSONException | RuntimeException e) {
       return null;
     }
@@ -135,6 +194,20 @@ public final class Storage {
   private static SharedPreferences prefs(Context context) {
     return context.getApplicationContext()
         .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+  }
+
+  /** Розклад зі старого ключа; потрібен лише для міграції. */
+  private static Schedule loadLegacySchedule(Context context) {
+    String raw = prefs(context).getString(KEY_LEGACY_SCHEDULE, null);
+    if (raw == null) {
+      return null;
+    }
+
+    try {
+      return scheduleFromJson(new JSONObject(raw));
+    } catch (JSONException | RuntimeException e) {
+      return null;
+    }
   }
 
   // ------------------------------------------------------------------

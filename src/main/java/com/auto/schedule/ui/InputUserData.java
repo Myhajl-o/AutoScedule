@@ -75,11 +75,12 @@ public class InputUserData implements Inputinfo<UserData> {
     final EditText course = content.findViewById(R.id.input_course);
     final EditText group = content.findViewById(R.id.input_group);
 
-    Student current = Student.fromValues(Storage.loadUserData(activity));
-    if (current != null) {
-      faculty.setText(emptyIfNull(current.faculty));
-      course.setText(emptyIfNull(current.studyYear));
-      group.setText(emptyIfNull(current.group));
+    UserData current = UserData.fromValues(Storage.loadUserData(activity));
+    if (current instanceof Student) {
+      Student student = (Student) current;
+      faculty.setText(emptyIfNull(student.faculty));
+      course.setText(emptyIfNull(student.studyYear));
+      group.setText(emptyIfNull(student.group));
     }
 
     final AlertDialog dialog = new AlertDialog.Builder(activity, R.style.AutoSchedule_DialogTheme)

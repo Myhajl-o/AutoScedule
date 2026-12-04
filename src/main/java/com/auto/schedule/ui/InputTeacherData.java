@@ -7,36 +7,43 @@ import android.graphics.Typeface;
 import android.os.Looper;
 import android.view.View;
 import android.widget.EditText;
+import android.widget.Toast;
 
 import com.auto.schedule.R;
+import com.auto.schedule.data.Storage;
+import com.auto.schedule.model.Teacher;
+import com.auto.schedule.model.UserData;
 
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 
 /**
- * Введення адреси сервера розкладу через діалог.
+ * Введення імені викладача через діалог.
  *
- * <p>Як і {@link InputUserData}, {@link #input()} повертає результат
- * синхронно, тому його треба викликати з фонового потоку.</p>
+ * <p>Сервер приймає вільний рядок, тому зберігається рівно те, що ввів
+ * користувач: «Прізвище Ім'я», «Прізвище* Ім'я» або навіть просто ім'я.</p>
+ *
+ * <p>{@link #input()} повертає результат синхронно, тому викликати його
+ * треба з фонового потоку.</p>
  */
-public class InputDomen implements Inputinfo<String> {
+public class InputTeacherData implements Inputinfo<UserData> {
 
   private static final long WAIT_MINUTES = 5;
 
   private final Activity activity;
 
-  public InputDomen(Activity activity) {
+  public InputTeacherData(Activity activity) {
     this.activity = activity;
   }
 
   @Override
-  public String input() {
+  public UserData input() {
     if (Looper.myLooper() == Looper.getMainLooper()) {
       throw new IllegalStateException(
-          "InputDomen.input() не можна викликати з UI-потоку: діалог його заблокує");
+          "InputTeacherData.input() не можна викликати з UI-потоку: діалог його заблокує");
     }
 
-    final String[] result = new String[1];
+    final UserData[] result = new UserData[1];
     final CountDownLatch latch = new CountDownLatch(1);
 
     activity.runOnUiThread(new Runnable() {
@@ -57,17 +64,24 @@ public class InputDomen implements Inputinfo<String> {
     return result[0];
   }
 
-  private void showDialog(final String[] result, final CountDownLatch latch) {
+  private void showDialog(final UserData[] result, final CountDownLatch latch) {
     if (activity.isFinishing()) {
       latch.countDown();
       return;
     }
 
-    View content = activity.getLayoutInflater().inflate(R.layout.dialog_input_domen, null);
-    final EditText url = content.findViewById(R.id.input_url);
+    View content = activity.getLayoutInflater()
+        .inflate(R.layout.dialog_input_teacher_data, null);
+    final EditText name = content.findViewById(R.id.input_teacher_name);
 
-    final AlertDialog dialog = new AlertDialog.Builder(activity, R.style.AutoSchedule_DialogTheme)
-        .setTitle(R.string.dialog_url_title)
+    UserData current = UserData.fromValues(Storage.loadUserData(activity));
+    if (current instanceof Teacher) {
+      name.setText(((Teacher) current).name == null ? "" : ((Teacher) current).name);
+    }
+
+    final AlertDialog dialog = new AlertDialog.Builder(activity,
+        R.style.AutoSchedule_DialogTheme)
+        .setTitle(R.string.dialog_teacher_data_title)
         .setView(content)
         .setPositiveButton(R.string.action_save, null)
         .setNegativeButton(R.string.action_cancel, null)
@@ -90,11 +104,13 @@ public class InputDomen implements Inputinfo<String> {
             .setOnClickListener(new View.OnClickListener() {
               @Override
               public void onClick(View view) {
-                String value = url.getText().toString().trim();
+                String value = name.getText().toString().trim();
                 if (value.isEmpty()) {
+                  Toast.makeText(activity, R.string.msg_teacher_name_required,
+                      Toast.LENGTH_SHORT).show();
                   return;
                 }
-                result[0] = value;
+                result[0] = new Teacher(value);
                 dialog.dismiss();
               }
             });

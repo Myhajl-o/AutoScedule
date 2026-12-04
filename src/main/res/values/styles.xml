@@ -1,28 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-  <!-- Світла тема: білий фон, чорний текст, моноширинний шрифт. -->
+  <!-- Основна тема: фон #FFFBF0, текст #676767, моноширинний шрифт. -->
   <style name="AppTheme" parent="android:Theme.Material.Light.NoActionBar">
     <item name="android:windowBackground">@color/screen_bg</item>
     <item name="android:statusBarColor">@color/screen_bg</item>
     <item name="android:windowLightStatusBar">true</item>
-    <item name="android:navigationBarColor">@color/button_border</item>
-    <item name="android:colorAccent">@color/button_border</item>
+    <item name="android:navigationBarColor">@color/screen_bg</item>
+    <item name="android:colorAccent">@color/button_bg</item>
     <item name="android:fontFamily">monospace</item>
     <item name="android:textColorPrimary">@color/text_on_light</item>
     <item name="android:textColorSecondary">@color/text_dim_on_light</item>
   </style>
 
-  <!-- Діалоги введення: біле вікно з чорною рамкою, чорний текст. -->
+  <!-- Діалоги: фон #FFFBF0 із рамкою #DDA180, текст #676767. -->
   <style name="AutoSchedule.DialogTheme" parent="android:Theme.Material.Light.Dialog.Alert">
     <item name="android:windowBackground">@drawable/bg_dialog</item>
-    <item name="android:colorAccent">@color/button_border</item>
+    <item name="android:colorAccent">@color/text_on_light</item>
     <item name="android:fontFamily">monospace</item>
     <item name="android:textColorPrimary">@color/text_on_light</item>
     <item name="android:textColorSecondary">@color/text_dim_on_light</item>
   </style>
 
-  <!-- Кнопка: білий прямокутник із чорною рамкою 3dp, без заокруглень. -->
+  <!-- Кнопка: заливка #DDA180, чорний текст, без заокруглень. -->
   <style name="Widget.AutoSchedule.Button" parent="android:Widget.Button">
     <item name="android:layout_width">match_parent</item>
     <item name="android:layout_height">wrap_content</item>
@@ -30,12 +30,13 @@
     <item name="android:background">@drawable/bg_button</item>
     <item name="android:padding">14dp</item>
     <item name="android:minHeight">52dp</item>
+    <item name="android:textColor">@color/text_on_button</item>
     <item name="android:textSize">18sp</item>
     <item name="android:textStyle">bold</item>
     <item name="android:stateListAnimator">@null</item>
   </style>
 
-  <!-- Поле введення: білий фон, чорний текст, чорна рамка 2dp. -->
+  <!-- Поле введення: фон #FFFBF0, рамка #DDA180, текст #676767. -->
   <style name="Widget.AutoSchedule.Input" parent="android:Widget.EditText">
     <item name="android:layout_width">match_parent</item>
     <item name="android:layout_height">wrap_content</item>
@@ -56,6 +57,16 @@
     <item name="android:textColor">@color/text_on_light</item>
     <item name="android:textSize">14sp</item>
     <item name="android:textStyle">bold</item>
+  </style>
+
+  <!-- Варіант ролі у формі реєстрації. -->
+  <style name="Widget.AutoSchedule.Radio" parent="android:Widget.CompoundButton.RadioButton">
+    <item name="android:layout_width">match_parent</item>
+    <item name="android:layout_height">wrap_content</item>
+    <item name="android:layout_marginTop">8dp</item>
+    <item name="android:fontFamily">monospace</item>
+    <item name="android:textColor">@color/text_on_light</item>
+    <item name="android:textSize">16sp</item>
   </style>
 
 </resources>
