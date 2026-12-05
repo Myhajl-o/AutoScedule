@@ -5,11 +5,13 @@ import android.app.AlertDialog;
 import android.util.DisplayMetrics;
 import android.view.View;
 import android.view.Window;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import com.auto.schedule.R;
 import com.auto.schedule.model.Lesson;
+import com.auto.schedule.model.LessonStatus;
 import com.auto.schedule.model.Schedule;
 
 import java.time.LocalDate;
@@ -80,6 +82,8 @@ public class ShowScheduleForWeek implements ShowSchedule {
       empty.setTextSize(16f);
       container.addView(empty);
     } else {
+      // Статуси фіксуються на момент відкриття розкладу.
+      ZonedDateTime now = ZonedDateTime.now();
       LocalDate currentDay = null;
       for (Lesson lesson : lessons) {
         LocalDate day = lesson.startsAt == null ? null : lesson.startsAt.toLocalDate();
@@ -87,7 +91,7 @@ public class ShowScheduleForWeek implements ShowSchedule {
           currentDay = day;
           container.addView(dayHeader(container, day));
         }
-        container.addView(lessonRow(container, lesson));
+        container.addView(lessonRow(container, lesson, now));
       }
     }
 
@@ -129,15 +133,18 @@ public class ShowScheduleForWeek implements ShowSchedule {
     return header;
   }
 
-  private View lessonRow(LinearLayout parent, Lesson lesson) {
+  private View lessonRow(LinearLayout parent, Lesson lesson, ZonedDateTime now) {
     View row = activity.getLayoutInflater().inflate(R.layout.item_lesson, parent, false);
 
     TextView time = row.findViewById(R.id.lesson_time);
+    ImageView statusIcon = row.findViewById(R.id.lesson_status_icon);
+    TextView statusText = row.findViewById(R.id.lesson_status);
     TextView subject = row.findViewById(R.id.lesson_subject);
     TextView teacher = row.findViewById(R.id.lesson_teacher);
     TextView group = row.findViewById(R.id.lesson_group);
 
     time.setText(timeRange(lesson.startsAt, lesson.endsAt));
+    applyStatus(time, statusIcon, statusText, lesson, now);
     subject.setText(lesson.subject == null ? "" : lesson.subject);
 
     if (lesson.teacher == null || lesson.teacher.trim().isEmpty()) {
@@ -154,6 +161,47 @@ public class ShowScheduleForWeek implements ShowSchedule {
       group.setText(lesson.group.trim());
     }
     return row;
+  }
+
+  /**
+   * Фарбує час і додає праворуч іконку годинника з підписом стану пари.
+   *
+   * <p>Колір однаковий для часу, іконки та підпису: сірий — пара минула,
+   * жовтий — триває, зелений — ще не почалася.</p>
+   */
+  private void applyStatus(TextView time, ImageView icon, TextView label,
+      Lesson lesson, ZonedDateTime now) {
+    LessonStatus status = LessonStatus.of(lesson.startsAt, lesson.endsAt, now);
+    if (status == null) {
+      icon.setVisibility(View.GONE);
+      label.setVisibility(View.GONE);
+      return;
+    }
+
+    int colorRes;
+    int textRes;
+    switch (status) {
+      case PAST:
+        colorRes = R.color.status_past;
+        textRes = R.string.status_past;
+        break;
+      case ONGOING:
+        colorRes = R.color.status_ongoing;
+        textRes = R.string.status_ongoing;
+        break;
+      default:
+        colorRes = R.color.status_upcoming;
+        textRes = R.string.status_upcoming;
+        break;
+    }
+
+    int color = activity.getColor(colorRes);
+    time.setTextColor(color);
+    icon.setColorFilter(color);
+    icon.setVisibility(View.VISIBLE);
+    label.setText(textRes);
+    label.setTextColor(color);
+    label.setVisibility(View.VISIBLE);
   }
 
   private String timeRange(ZonedDateTime startsAt, ZonedDateTime endsAt) {
