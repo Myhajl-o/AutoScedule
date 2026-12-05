@@ -33,12 +33,6 @@ public class ReminderFactory {
   private static final String PREFS_NAME = "auto_schedule_reminders";
   private static final String KEY_CODES = "scheduled_codes";
 
-  /**
-   * Зсув кодів запитів нагадувань, щоб вони не збігалися з кодами
-   * щоденного будильника (1) і тихого оновлення (2).
-   */
-  private static final int REQUEST_CODE_BASE = 1000000;
-
   private final Context context;
 
   public ReminderFactory(Context context) {
@@ -60,12 +54,20 @@ public class ReminderFactory {
     cancelScheduled(alarmManager);
 
     Set<String> codes = new HashSet<>();
+    Set<Integer> scheduledCodes = new HashSet<>();
     long now = System.currentTimeMillis();
     int scheduled = 0;
 
     if (messages != null) {
       for (Message msg : messages) {
         if (msg == null || msg.time == null) {
+          continue;
+        }
+
+        // Одна пара — одне нагадування. Якщо той самий день і номер пари
+        // вже заплановано, друге нагадування лише замінило б перше.
+        int requestCode = ReminderKey.requestCode(ReminderKey.of(msg));
+        if (!scheduledCodes.add(requestCode)) {
           continue;
         }
 
@@ -76,8 +78,7 @@ public class ReminderFactory {
           triggerAt = now + 1000L;
         }
 
-        int requestCode = requestCode(msg);
-        PendingIntent pendingIntent = pendingIntent(requestCode, msg);
+        PendingIntent pendingIntent = pendingIntent(requestCode, ReminderKey.of(msg), msg);
         setAlarm(alarmManager, triggerAt, pendingIntent);
         codes.add(String.valueOf(requestCode));
         scheduled++;
@@ -127,9 +128,10 @@ public class ReminderFactory {
    * <p>Текст і час передаються в extras: без них {@code ReminderReceiver}
    * не знає, що саме показувати, і мовчки нічого не робить.</p>
    */
-  private PendingIntent pendingIntent(int requestCode, Message msg) {
+  private PendingIntent pendingIntent(int requestCode, String key, Message msg) {
     Intent intent = new Intent(context, ReminderReceiver.class)
         .setAction(ReminderReceiver.ACTION_SHOW_REMINDER)
+        .putExtra(ReminderReceiver.EXTRA_KEY, key)
         .putExtra(ReminderReceiver.EXTRA_MESSAGE, msg.msg)
         .putExtra(ReminderReceiver.EXTRA_TIME, msg.time.toInstant().toEpochMilli());
     return PendingIntent.getBroadcast(context, requestCode, intent,
@@ -145,12 +147,6 @@ public class ReminderFactory {
         .setAction(ReminderReceiver.ACTION_SHOW_REMINDER);
     return PendingIntent.getBroadcast(context, requestCode, intent,
         PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-  }
-
-  /** Стабільний код запиту для пари «текст + час». */
-  private int requestCode(Message msg) {
-    int hash = (msg.msg + "|" + msg.time).hashCode();
-    return REQUEST_CODE_BASE + (hash & 0x7fffffff) % 1000000000;
   }
 
   private Set<String> loadCodes() {

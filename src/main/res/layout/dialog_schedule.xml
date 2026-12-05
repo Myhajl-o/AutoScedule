@@ -4,7 +4,7 @@
     android:layout_height="match_parent"
     android:background="@color/screen_bg"
     android:orientation="vertical"
-    android:padding="16dp">
+    android:paddingTop="16dp">
 
     <TextView
         android:id="@+id/schedule_updated"
@@ -12,6 +12,8 @@
         android:layout_height="wrap_content"
         android:layout_marginBottom="8dp"
         android:fontFamily="monospace"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
         android:textColor="@color/text_dim_on_light"
         android:textSize="13sp" />
 

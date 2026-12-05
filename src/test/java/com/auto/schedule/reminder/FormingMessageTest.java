@@ -1,6 +1,7 @@
 package com.auto.schedule.reminder;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertTrue;
 
 import com.auto.schedule.model.Lesson;
@@ -80,6 +81,20 @@ public class FormingMessageTest {
     assertEquals(1, messages.size());
     assertEquals(now, messages.get(0).time);
     assertTrue(messages.get(0).msg.contains("In 5 min"));
+  }
+
+  @Test
+  public void sameLessonKeepsOneStableKeyAcrossSchedulingPasses() {
+    Lesson lesson = lesson(DAY, 8, 5, 9, 20, "Math");
+
+    Message early = forming.forming(schedule(lesson), DAY, at(DAY, 7, 0)).get(0);
+    Message late = forming.forming(schedule(lesson), DAY, at(DAY, 8, 0)).get(0);
+
+    // Текст і час нагадування різні, але пара та сама — ключ не змінюється.
+    assertNotEquals(early.msg, late.msg);
+    assertEquals(early.key, late.key);
+    assertEquals(ReminderKey.requestCode(early.key),
+        ReminderKey.requestCode(late.key));
   }
 
   @Test

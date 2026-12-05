@@ -40,9 +40,6 @@ public class NotificationSender {
   /** Старий канал із нижчою важливістю — прибираємо, щоб не було дублів. */
   private static final String LEGACY_CHANNEL_ID = "lesson_reminders";
 
-  /** Зсув, щоб id нагадувань не збігалися з іншими повідомленнями застосунку. */
-  private static final int NOTIFICATION_ID_BASE = 1000;
-
   private final Context context;
 
   public NotificationSender(Context context) {
@@ -53,16 +50,17 @@ public class NotificationSender {
    * Показує повідомлення.
    *
    * @param msg нагадування; {@code null} або без тексту ігнорується
+   * @return {@code true}, якщо повідомлення справді показано
    */
-  public void send(Message msg) {
+  public boolean send(Message msg) {
     if (msg == null || msg.msg == null || msg.msg.trim().isEmpty()) {
-      return;
+      return false;
     }
 
     NotificationManager manager = (NotificationManager)
         context.getSystemService(Context.NOTIFICATION_SERVICE);
     if (manager == null) {
-      return;
+      return false;
     }
 
     createChannel(manager);
@@ -71,12 +69,12 @@ public class NotificationSender {
         && context.checkSelfPermission("android.permission.POST_NOTIFICATIONS")
             != PackageManager.PERMISSION_GRANTED) {
       Log.w(TAG, "Немає дозволу POST_NOTIFICATIONS — повідомлення не показано");
-      return;
+      return false;
     }
 
     if (!manager.areNotificationsEnabled()) {
       Log.w(TAG, "Повідомлення вимкнені в налаштуваннях застосунку");
-      return;
+      return false;
     }
 
     Intent open = new Intent(context, MainActivity.class)
@@ -103,7 +101,8 @@ public class NotificationSender {
         .setAutoCancel(true)
         .build();
 
-    manager.notify(notificationId(msg), notification);
+    manager.notify(ReminderKey.notificationId(ReminderKey.of(msg)), notification);
+    return true;
   }
 
   /** Створює терміновий канал повідомлень (повторний виклик безпечний). */
@@ -132,9 +131,4 @@ public class NotificationSender {
     manager.deleteNotificationChannel(LEGACY_CHANNEL_ID);
   }
 
-  /** Стабільний id: повторне нагадування замінює попереднє, а не дублюється. */
-  private int notificationId(Message msg) {
-    int hash = (msg.msg + "|" + msg.time).hashCode();
-    return NOTIFICATION_ID_BASE + (hash & 0x7fffffff) % 100000;
-  }
 }

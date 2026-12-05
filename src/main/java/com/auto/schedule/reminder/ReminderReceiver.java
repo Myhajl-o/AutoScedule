@@ -5,6 +5,7 @@ import android.app.PendingIntent;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.util.Log;
 
 import com.auto.schedule.data.CreateSchedule;
@@ -18,7 +19,10 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Планувальник нагадувань і оновлень розкладу.
@@ -57,8 +61,16 @@ public class ReminderReceiver extends BroadcastReceiver {
   public static final String ACTION_REFRESH_AFTER_LESSONS =
       "com.auto.schedule.action.REFRESH_AFTER_LESSONS";
 
+  public static final String EXTRA_KEY = "key";
   public static final String EXTRA_MESSAGE = "message";
   public static final String EXTRA_TIME = "time";
+
+  /** Останні показані нагадування: захист від повторного показу тієї ж пари. */
+  private static final String PREFS_DELIVERED = "auto_schedule_delivered";
+  private static final String KEY_DELIVERED = "delivered";
+
+  /** Скільки пам'ятати показане нагадування (пари одного дня). */
+  private static final long DELIVERED_TTL_MS = 6L * 60L * 60L * 1000L;
 
   /** Час щоденної перевірки. */
   private static final int CHECK_HOUR = 7;
@@ -350,10 +362,66 @@ public class ReminderReceiver extends BroadcastReceiver {
       return;
     }
 
+    // Та сама пара могла бути перепланована кілька разів (щоденна
+    // перевірка, тихе оновлення, ручне оновлення). Показуємо лише перше
+    // нагадування, інакше користувач отримує два повідомлення поспіль.
+    String key = intent.getStringExtra(EXTRA_KEY);
+    if (key != null && isDelivered(context, key, now)) {
+      Log.i(TAG, "Нагадування вже показано: " + key);
+      return;
+    }
+
     ZonedDateTime when = time > 0
         ? Instant.ofEpochMilli(time).atZone(ZoneId.systemDefault())
         : ZonedDateTime.now();
-    new NotificationSender(context).send(new Message(message, when));
+    if (new NotificationSender(context).send(new Message(key, message, when))
+        && key != null) {
+      markDelivered(context, key, now);
+    }
+  }
+
+  /** @return {@code true}, якщо нагадування з цим ключем уже показували */
+  private static boolean isDelivered(Context context, String key, long now) {
+    for (String entry : loadDelivered(context, now)) {
+      int separator = entry.indexOf('|');
+      if (separator > 0 && entry.substring(separator + 1).equals(key)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private static void markDelivered(Context context, String key, long now) {
+    Set<String> delivered = loadDelivered(context, now);
+    delivered.add(now + "|" + key);
+    deliveredPrefs(context).edit().putStringSet(KEY_DELIVERED, delivered).apply();
+  }
+
+  /** Читає показані нагадування, відкидаючи застарілі записи. */
+  private static Set<String> loadDelivered(Context context, long now) {
+    Set<String> stored = deliveredPrefs(context)
+        .getStringSet(KEY_DELIVERED, Collections.<String>emptySet());
+    Set<String> fresh = new HashSet<>();
+    for (String entry : stored) {
+      int separator = entry == null ? -1 : entry.indexOf('|');
+      if (separator <= 0) {
+        continue;
+      }
+      long when;
+      try {
+        when = Long.parseLong(entry.substring(0, separator));
+      } catch (NumberFormatException e) {
+        continue;
+      }
+      if (when <= now + 60_000L && now - when <= DELIVERED_TTL_MS) {
+        fresh.add(entry);
+      }
+    }
+    return fresh;
+  }
+
+  private static SharedPreferences deliveredPrefs(Context context) {
+    return context.getSharedPreferences(PREFS_DELIVERED, Context.MODE_PRIVATE);
   }
 
   // ------------------------------------------------------------------

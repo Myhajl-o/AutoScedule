@@ -81,7 +81,7 @@ public class FormingMessage {
       int minutesBefore = immediately
           ? minutesUntil(now, lesson.startsAt)
           : REMIND_BEFORE_MINUTES;
-      messages.add(new Message(text(lesson, minutesBefore), remindAt));
+      messages.add(new Message(ReminderKey.of(lesson), text(lesson, minutesBefore), remindAt));
     }
 
     Collections.sort(messages, new Comparator<Message>() {

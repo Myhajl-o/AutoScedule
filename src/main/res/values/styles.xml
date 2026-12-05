@@ -48,6 +48,19 @@
     <item name="android:textSize">16sp</item>
   </style>
 
+  <!-- Випадаючий список: така сама рамка, як у поля введення. -->
+  <style name="Widget.AutoSchedule.Spinner" parent="android:Widget.Spinner">
+    <item name="android:layout_width">match_parent</item>
+    <item name="android:layout_height">wrap_content</item>
+    <item name="android:layout_marginTop">6dp</item>
+    <item name="android:background">@drawable/bg_spinner</item>
+    <item name="android:minHeight">48dp</item>
+    <item name="android:paddingStart">10dp</item>
+    <item name="android:paddingTop">10dp</item>
+    <item name="android:paddingEnd">36dp</item>
+    <item name="android:paddingBottom">10dp</item>
+  </style>
+
   <!-- Підпис над полем введення. -->
   <style name="Widget.AutoSchedule.Label" parent="">
     <item name="android:layout_width">match_parent</item>

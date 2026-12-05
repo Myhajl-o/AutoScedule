@@ -21,6 +21,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Показує весь тижневий розклад у повноекранному діалозі.
@@ -30,8 +31,9 @@ import java.util.List;
  */
 public class ShowScheduleForWeek implements ShowSchedule {
 
-  private static final DateTimeFormatter DATE_FORMAT =
-      DateTimeFormatter.ofPattern("dd.MM.yyyy");
+  /** Дата і день тижня в заголовку дня, наприклад «05.12.2026, субота». */
+  private static final DateTimeFormatter DAY_FORMAT =
+      DateTimeFormatter.ofPattern("dd.MM.yyyy, EEEE", new Locale("uk", "UA"));
 
   private static final DateTimeFormatter TIME_FORMAT =
       DateTimeFormatter.ofPattern("HH:mm");
@@ -76,6 +78,8 @@ public class ShowScheduleForWeek implements ShowSchedule {
 
     if (lessons.isEmpty()) {
       TextView empty = new TextView(activity);
+      int side = Math.round(16 * activity.getResources().getDisplayMetrics().density);
+      empty.setPadding(side, 0, side, 0);
       empty.setText(R.string.msg_no_lessons);
       empty.setTextColor(activity.getColor(R.color.text_dim_on_light));
       empty.setTypeface(updated.getTypeface());
@@ -129,7 +133,15 @@ public class ShowScheduleForWeek implements ShowSchedule {
   private TextView dayHeader(LinearLayout parent, LocalDate day) {
     TextView header = (TextView) activity.getLayoutInflater()
         .inflate(R.layout.item_day_header, parent, false);
-    header.setText(DATE_FORMAT.format(day));
+    header.setText(DAY_FORMAT.format(day));
+
+    // Перший день починається одразу під підписом, без зайвого відступу.
+    if (parent.getChildCount() == 0) {
+      LinearLayout.LayoutParams params =
+          (LinearLayout.LayoutParams) header.getLayoutParams();
+      params.topMargin = 0;
+      header.setLayoutParams(params);
+    }
     return header;
   }
 

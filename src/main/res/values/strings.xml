@@ -24,6 +24,7 @@
 
   <string name="dialog_user_data_title">Дані студента</string>
   <string name="label_faculty">Факультет</string>
+  <string name="faculty_placeholder">Оберіть факультет</string>
   <string name="label_course">Курс</string>
   <string name="label_group">Група</string>
 

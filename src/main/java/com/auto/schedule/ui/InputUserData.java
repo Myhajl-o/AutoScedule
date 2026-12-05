@@ -6,14 +6,20 @@ import android.content.DialogInterface;
 import android.graphics.Typeface;
 import android.os.Looper;
 import android.view.View;
+import android.widget.ArrayAdapter;
 import android.widget.EditText;
+import android.widget.Spinner;
 import android.widget.Toast;
 
 import com.auto.schedule.R;
+import com.auto.schedule.constants.Constants;
 import com.auto.schedule.data.Storage;
 import com.auto.schedule.model.Student;
 import com.auto.schedule.model.UserData;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 
@@ -71,14 +77,32 @@ public class InputUserData implements Inputinfo<UserData> {
     }
 
     View content = activity.getLayoutInflater().inflate(R.layout.dialog_input_user_data, null);
-    final EditText faculty = content.findViewById(R.id.input_faculty);
+    final Spinner faculty = content.findViewById(R.id.input_faculty);
     final EditText course = content.findViewById(R.id.input_course);
     final EditText group = content.findViewById(R.id.input_group);
+
+    // Перший пункт — підказка; зберегти без вибору факультету не можна.
+    final List<String> facultyIds = new ArrayList<>();
+    final List<String> facultyNames = new ArrayList<>();
+    facultyIds.add(null);
+    facultyNames.add(activity.getString(R.string.faculty_placeholder));
+    for (Map.Entry<String, String> entry : Constants.FACULTIES.entrySet()) {
+      facultyIds.add(entry.getKey());
+      facultyNames.add(entry.getValue());
+    }
+
+    ArrayAdapter<String> adapter = new ArrayAdapter<>(
+        activity, R.layout.item_faculty_spinner, facultyNames);
+    adapter.setDropDownViewResource(R.layout.item_faculty_spinner);
+    faculty.setAdapter(adapter);
 
     UserData current = UserData.fromValues(Storage.loadUserData(activity));
     if (current instanceof Student) {
       Student student = (Student) current;
-      faculty.setText(emptyIfNull(student.faculty));
+      int selected = facultyIds.indexOf(student.faculty == null ? null : student.faculty.trim());
+      if (selected > 0) {
+        faculty.setSelection(selected);
+      }
       course.setText(emptyIfNull(student.studyYear));
       group.setText(emptyIfNull(student.group));
     }
@@ -108,12 +132,12 @@ public class InputUserData implements Inputinfo<UserData> {
             .setOnClickListener(new View.OnClickListener() {
               @Override
               public void onClick(View view) {
-                String facultyText = faculty.getText().toString().trim();
+                int position = faculty.getSelectedItemPosition();
                 String courseText = course.getText().toString().trim();
                 String groupText = group.getText().toString().trim();
 
-                if (facultyText.isEmpty()) {
-                  message("Вкажіть факультет");
+                if (position <= 0) {
+                  message(activity.getString(R.string.faculty_placeholder));
                   return;
                 }
                 if (!isValidCourse(courseText)) {
@@ -125,7 +149,7 @@ public class InputUserData implements Inputinfo<UserData> {
                   return;
                 }
 
-                result[0] = new Student(facultyText, courseText, groupText);
+                result[0] = new Student(facultyIds.get(position), courseText, groupText);
                 dialog.dismiss();
               }
             });

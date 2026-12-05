@@ -1,5 +1,7 @@
 package com.auto.schedule.model;
 
+import com.auto.schedule.constants.Constants;
+
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -79,7 +81,7 @@ public class Student extends UserData {
 
   @Override
   public String describe() {
-    return "Студент\nФакультет: " + nullToEmpty(faculty)
+    return "Студент\nФакультет: " + nullToEmpty(Constants.facultyName(faculty))
         + "\nКурс: " + nullToEmpty(studyYear)
         + "\nГрупа: " + nullToEmpty(group);
   }

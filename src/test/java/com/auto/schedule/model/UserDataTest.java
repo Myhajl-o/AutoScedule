@@ -4,6 +4,8 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
+import com.auto.schedule.constants.Constants;
+
 import org.junit.Test;
 
 import java.util.Arrays;
@@ -44,6 +46,22 @@ public class UserDataTest {
     assertEquals("ІП-21", student.group);
     assertEquals("ІП-21", student.scheduleParams().get("group"));
     assertEquals("ІП-21", student.toValues().get(3));
+  }
+
+  @Test
+  public void studentDescribeShowsFacultyName() {
+    Student student = new Student("1017", "2", "ІП-21");
+
+    assertTrue(student.describe().contains(
+        "Інститут архітектури та будівництва `ІФНТУНГ-ДонНАБА`"));
+  }
+
+  @Test
+  public void facultiesMatchServerList() {
+    assertEquals(11, Constants.FACULTIES.size());
+    assertEquals("Факультет інформаційних технологій",
+        Constants.facultyName("1015"));
+    assertNull(Constants.facultyName(null));
   }
 
   @Test

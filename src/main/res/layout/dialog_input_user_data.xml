@@ -9,10 +9,9 @@
         style="@style/Widget.AutoSchedule.Label"
         android:text="@string/label_faculty" />
 
-    <EditText
+    <Spinner
         android:id="@+id/input_faculty"
-        style="@style/Widget.AutoSchedule.Input"
-        android:inputType="text" />
+        style="@style/Widget.AutoSchedule.Spinner" />
 
     <TextView
         style="@style/Widget.AutoSchedule.Label"
