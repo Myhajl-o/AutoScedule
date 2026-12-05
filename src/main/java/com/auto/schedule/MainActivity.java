@@ -3,6 +3,7 @@ package com.auto.schedule;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.NotificationManager;
+import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
@@ -23,8 +24,7 @@ import com.auto.schedule.reminder.ReminderReceiver;
 import com.auto.schedule.ui.InputTeacherData;
 import com.auto.schedule.ui.InputUserData;
 import com.auto.schedule.ui.Registration;
-import com.auto.schedule.ui.ShowScheduleForDay;
-import com.auto.schedule.ui.ShowScheduleForWeek;
+import com.auto.schedule.ui.ScheduleActivity;
 
 import java.time.LocalDate;
 import java.time.ZonedDateTime;
@@ -295,7 +295,9 @@ public class MainActivity extends Activity {
       toast("Спочатку оновіть розклад");
       return;
     }
-    new ShowScheduleForDay(this).show(week);
+    startActivity(new Intent(this, ScheduleActivity.class)
+        .putExtra(ScheduleActivity.EXTRA_MODE, ScheduleActivity.MODE_DAY)
+        .putExtra(ScheduleActivity.EXTRA_DATE, LocalDate.now().toString()));
   }
 
   private void showWeek() {
@@ -303,7 +305,8 @@ public class MainActivity extends Activity {
       toast("Спочатку оновіть розклад");
       return;
     }
-    new ShowScheduleForWeek(this).show(week);
+    startActivity(new Intent(this, ScheduleActivity.class)
+        .putExtra(ScheduleActivity.EXTRA_MODE, ScheduleActivity.MODE_CALENDAR));
   }
 
   private void updateSchedule() {

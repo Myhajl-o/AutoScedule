@@ -13,4 +13,11 @@
   <color name="status_past">#9E9E9E</color>
   <color name="status_ongoing">#FFCC24</color>
   <color name="status_upcoming">#20D329</color>
+
+  <!-- Календар: дні без пар. -->
+  <color name="calendar_inactive_bg">#E0E0E0</color>
+  <color name="calendar_inactive_text">#9E9E9E</color>
+
+  <!-- Вертикальна шкала часу. -->
+  <color name="timeline_line">#9E9E9E</color>
 </resources>

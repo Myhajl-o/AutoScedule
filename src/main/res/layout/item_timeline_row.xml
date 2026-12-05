@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_timeline_row"
+    android:orientation="horizontal">
+
+    <FrameLayout
+        android:layout_width="@dimen/timeline_column_width"
+        android:layout_height="@dimen/timeline_slot_min_height">
+
+        <TextView
+            android:id="@+id/slot_time"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top|center_horizontal"
+            android:background="@drawable/bg_time_badge"
+            android:fontFamily="monospace"
+            android:gravity="center"
+            android:maxLines="1"
+            android:minWidth="56dp"
+            android:paddingStart="8dp"
+            android:paddingTop="6dp"
+            android:paddingEnd="8dp"
+            android:paddingBottom="6dp"
+            android:textColor="@color/text_on_button"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
+    </FrameLayout>
+
+    <LinearLayout
+        android:id="@+id/slot_cards"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:paddingStart="12dp"
+        android:paddingEnd="20dp"
+        android:paddingBottom="16dp" />
+
+</LinearLayout>

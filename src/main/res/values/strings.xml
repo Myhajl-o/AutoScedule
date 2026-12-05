@@ -32,13 +32,12 @@
   <string name="label_teacher_name">ПІБ викладача</string>
   <string name="msg_teacher_name_required">Введіть ім\'я викладача</string>
 
-  <string name="dialog_schedule_title">Розклад</string>
-  <string name="msg_no_lessons">Занять немає</string>
 
   <string name="status_past">минула</string>
   <string name="status_ongoing">триває</string>
   <string name="status_upcoming">не почалася</string>
 
+  <string name="action_back">← назад</string>
   <string name="action_next">Далі</string>
   <string name="action_save">Зберегти</string>
   <string name="action_close">Закрити</string>

@@ -4,4 +4,9 @@
   <dimen name="button_border">3dp</dimen>
   <dimen name="input_border">2dp</dimen>
   <dimen name="dialog_border">3dp</dimen>
+
+  <!-- Повноекранний розклад. -->
+  <dimen name="timeline_column_width">88dp</dimen>
+  <dimen name="timeline_slot_min_height">150dp</dimen>
+  <dimen name="calendar_day_size">40dp</dimen>
 </resources>
