@@ -7,7 +7,7 @@
 
   <groupId>com.auto.schedule</groupId>
   <artifactId>autoschedule</artifactId>
-  <version>1.0.0</version>
+  <version>2.0</version>
   <packaging>apk</packaging>
   <name>AutoSchedule</name>
   <description>Android-застосунок для перегляду розкладу та нагадувань про заняття</description>

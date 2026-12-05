@@ -1,0 +1,141 @@
+name: Android build and release
+
+on:
+  push:
+    branches:
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-release-master
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Check Java and Maven
+        run: |
+          java -version
+          mvn -version
+
+      - name: Install Android SDK packages
+        run: |
+          set -euo pipefail
+
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+
+          (yes || true) | "$SDKMANAGER" \
+            --sdk_root="$ANDROID_HOME" --licenses
+
+          "$SDKMANAGER" --sdk_root="$ANDROID_HOME" \
+            "platforms;android-30" \
+            "build-tools;30.0.3" \
+            "platform-tools"
+
+      - name: Install legacy tools for android-maven-plugin
+        run: |
+          set -euo pipefail
+
+          ARCHIVE="$RUNNER_TEMP/legacy-sdk-tools.zip"
+
+          curl --fail --location --retry 3 \
+            https://dl.google.com/android/repository/sdk-tools-linux-4333796.zip \
+            --output "$ARCHIVE"
+
+          echo "92ffee5a1d98d856634e8b71132e8a95d96c83a63fde1099be3d86df3106def9  $ARCHIVE" \
+            | sha256sum --check -
+
+          unzip -q -o "$ARCHIVE" -d "$ANDROID_HOME"
+
+          test -r "$ANDROID_HOME/tools/source.properties"
+
+      - name: Test and build APK
+        run: |
+          set -euo pipefail
+
+          mvn -B \
+            -DskipTests=false \
+            -Dmaven.test.skip=false \
+            -Dmaven.test.failure.ignore=false \
+            test
+
+          bash ./build.sh
+          test -s app-signed.apk
+
+      - name: Save APK from this build
+        uses: actions/upload-artifact@v7
+        with:
+          name: AutoSchedule-${{ github.run_number }}
+          path: app-signed.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Release version from pom.xml
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+
+          # Читаємо саме версію Maven-проєкту.
+          mvn -q \
+            org.apache.maven.plugins:maven-help-plugin:3.6.0:evaluate \
+            -Dexpression=project.version \
+            -Doutput="$RUNNER_TEMP/project-version.txt"
+
+          VERSION="$(cat "$RUNNER_TEMP/project-version.txt")"
+
+          test -n "$VERSION"
+          git check-ref-format "refs/tags/$VERSION"
+
+          # Отримуємо всі сторінки списку релізів.
+          # Помилка API зупиняє крок, а не означає "релізу немає".
+          gh api --paginate --slurp \
+            "repos/$GH_REPO/releases?per_page=100" \
+            > "$RUNNER_TEMP/releases.json"
+
+          if jq -e --arg tag "$VERSION" \
+            'any(.[][]; .tag_name == $tag)' \
+            "$RUNNER_TEMP/releases.json" > /dev/null; then
+            echo "Release $VERSION already exists. Skipping."
+            exit 0
+          fi
+
+          # Якщо тег уже є, він має відповідати зібраному коміту.
+          git fetch --tags origin
+
+          if git show-ref --verify --quiet "refs/tags/$VERSION"; then
+            TAG_COMMIT="$(git rev-parse "refs/tags/$VERSION^{commit}")"
+
+            if [ "$TAG_COMMIT" != "$GITHUB_SHA" ]; then
+              echo "::error::Tag $VERSION points to another commit. Increase the version in pom.xml."
+              exit 1
+            fi
+          fi
+
+          # Створення релізу виконується тільки після успішної збірки.
+          gh release create "$VERSION" app-signed.apk \
+            --target "$GITHUB_SHA" \
+            --title "AutoSchedule $VERSION" \
+            --generate-notes

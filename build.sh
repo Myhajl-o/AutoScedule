@@ -16,11 +16,9 @@ ZIPALIGN="$BUILD_TOOLS/zipalign"
 APKSIGNER="$BUILD_TOOLS/apksigner"
 KEYTOOL="keytool"
 
-INPUT_APK="target/autoschedule-1.0.0.apk"
-ALIGNED_APK="target/autoschedule-1.0.0-aligned.apk"
 OUTPUT_APK="app-signed.apk"
 
-# debug.keystore is not stored in git — create a local one if it is missing.
+# debug.keystore лежить у репозиторії; якщо його немає — створюємо локальний.
 if [ ! -f debug.keystore ]; then
   echo "== 0/4 Creating debug.keystore"
   "$KEYTOOL" -genkeypair -v \
@@ -33,6 +31,15 @@ fi
 
 echo "== 1/4 Packaging"
 mvn -B clean package
+
+# Знаходимо APK, який щойно створив Maven, без прив'язки до версії.
+INPUT_APK="$(find target -maxdepth 1 -type f -name 'autoschedule-*.apk' \
+  ! -name '*-aligned.apk' -print -quit)"
+if [ -z "$INPUT_APK" ]; then
+  echo "APK not found in target/ — did Maven package succeed?" >&2
+  exit 1
+fi
+ALIGNED_APK="${INPUT_APK%.apk}-aligned.apk"
 
 # Moho's zipalign saves the result to a separate file; if for some reason
 # it is missing — align manually.
