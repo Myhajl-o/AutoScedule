@@ -34,9 +34,8 @@
   <string name="dialog_schedule_title">Розклад</string>
   <string name="msg_no_lessons">Занять немає</string>
 
-  <string name="action_continue">Продовжити</string>
+  <string name="action_next">Далі</string>
   <string name="action_save">Зберегти</string>
-  <string name="action_cancel">Скасувати</string>
   <string name="action_close">Закрити</string>
 
   <string name="notification_channel_name">Нагадування про пари</string>

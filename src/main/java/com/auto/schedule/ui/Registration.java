@@ -125,9 +125,11 @@ public class Registration implements Inputinfo<UserData> {
         R.style.AutoSchedule_DialogTheme)
         .setTitle(titleRes)
         .setView(content)
-        .setPositiveButton(R.string.action_continue, null)
-        .setNegativeButton(R.string.action_cancel, null)
+        .setPositiveButton(R.string.action_next, null)
         .create();
+
+    // Реєстрацію не можна закрити випадковим тапом поза вікном.
+    dialog.setCanceledOnTouchOutside(false);
 
     dialog.setOnDismissListener(new DialogInterface.OnDismissListener() {
       @Override

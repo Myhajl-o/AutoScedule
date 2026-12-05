@@ -84,8 +84,10 @@ public class InputTeacherData implements Inputinfo<UserData> {
         .setTitle(R.string.dialog_teacher_data_title)
         .setView(content)
         .setPositiveButton(R.string.action_save, null)
-        .setNegativeButton(R.string.action_cancel, null)
         .create();
+
+    // Заповнення не скасовується випадковим тапом поза вікном.
+    dialog.setCanceledOnTouchOutside(false);
 
     dialog.setOnDismissListener(new DialogInterface.OnDismissListener() {
       @Override
@@ -98,7 +100,6 @@ public class InputTeacherData implements Inputinfo<UserData> {
       @Override
       public void onShow(DialogInterface shown) {
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTypeface(Typeface.MONOSPACE);
-        dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setTypeface(Typeface.MONOSPACE);
 
         dialog.getButton(AlertDialog.BUTTON_POSITIVE)
             .setOnClickListener(new View.OnClickListener() {
