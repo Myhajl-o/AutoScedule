@@ -9,8 +9,10 @@ import android.os.Build;
 import android.os.Bundle;
 import android.util.DisplayMetrics;
 import android.view.View;
+import android.view.ViewTreeObserver;
 import android.view.Window;
 import android.view.WindowManager;
+import android.view.animation.PathInterpolator;
 import android.widget.Button;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -51,6 +53,15 @@ public class MainActivity extends Activity {
   /** Код запиту дозволу на повідомлення (Android 13+). */
   private static final int REQUEST_NOTIFICATIONS = 1;
 
+  /** Пауза перед польотом логотипа з центру в шапку. */
+  private static final long SPLASH_HOLD_MS = 600L;
+
+  /** Тривалість польоту логотипа. */
+  private static final long SPLASH_FLIGHT_MS = 550L;
+
+  /** Тривалість зникнення шару стартового екрана. */
+  private static final long SPLASH_FADE_MS = 200L;
+
   /** Дані користувача, для якого завантажується розклад. */
   private UserData data;
 
@@ -59,6 +70,13 @@ public class MainActivity extends Activity {
 
   /** Текст, який показується у профілі користувача. */
   private String statusText = "";
+
+  /** Логотип у шапці, який показується після польоту зі стартового екрана. */
+  private View headerLogo;
+
+  /** Шар стартового екрана та логотип, що летить. */
+  private View splashOverlay;
+  private View splashLogo;
 
   private Button updateButton;
 
@@ -69,6 +87,10 @@ public class MainActivity extends Activity {
   protected void onCreate(Bundle savedInstanceState) {
     super.onCreate(savedInstanceState);
     setContentView(R.layout.activity_main);
+
+    headerLogo = findViewById(R.id.header_logo);
+    splashOverlay = findViewById(R.id.splash_overlay);
+    splashLogo = findViewById(R.id.splash_logo);
 
     updateButton = findViewById(R.id.btn_update_schedule);
 
@@ -104,15 +126,107 @@ public class MainActivity extends Activity {
     draving();
 
     ReminderReceiver.scheduleDaily(this);
-    requestNotificationPermission();
-    warnIfNotificationsDisabled();
 
-    if (data == null) {
-      startRegistration();
-    } else {
-      // Показуємо збережений тиждень одразу, а свіжий підтягуємо у фоні.
+    // Показуємо збережений тиждень одразу, а свіжий підтягуємо у фоні.
+    if (data != null) {
       refreshWeek(true);
     }
+
+    final Runnable afterSplash = new Runnable() {
+      @Override
+      public void run() {
+        requestNotificationPermission();
+        warnIfNotificationsDisabled();
+
+        if (data == null) {
+          startRegistration();
+        }
+      }
+    };
+
+    if (savedInstanceState == null) {
+      playSplash(afterSplash);
+    } else {
+      afterSplash.run();
+    }
+  }
+
+  // ------------------------------------------------------------------
+  // Стартовий екран
+  // ------------------------------------------------------------------
+
+  /**
+   * Показує стартовий екран і переносить логотип у шапку.
+   *
+   * @param onFinished дія, яку треба виконати після зникнення стартового екрана
+   */
+  private void playSplash(final Runnable onFinished) {
+    splashOverlay.setVisibility(View.VISIBLE);
+    headerLogo.setAlpha(0f);
+
+    // Чекаємо першого layout, щоб знати точну позицію логотипа в шапці.
+    splashOverlay.getViewTreeObserver().addOnPreDrawListener(
+        new ViewTreeObserver.OnPreDrawListener() {
+          @Override
+          public boolean onPreDraw() {
+            splashOverlay.getViewTreeObserver().removeOnPreDrawListener(this);
+
+            splashOverlay.postDelayed(new Runnable() {
+              @Override
+              public void run() {
+                if (!isFinishing() && !isDestroyed()) {
+                  flyLogoToHeader(onFinished);
+                }
+              }
+            }, SPLASH_HOLD_MS);
+
+            return true;
+          }
+        });
+  }
+
+  /** Анімує логотип з центру в його місце в шапці. */
+  private void flyLogoToHeader(final Runnable onFinished) {
+    int[] headerLocation = new int[2];
+    int[] splashLocation = new int[2];
+    headerLogo.getLocationInWindow(headerLocation);
+    splashLogo.getLocationInWindow(splashLocation);
+
+    float headerCenterX = headerLocation[0] + headerLogo.getWidth() / 2f;
+    float headerCenterY = headerLocation[1] + headerLogo.getHeight() / 2f;
+    float splashCenterX = splashLocation[0] + splashLogo.getWidth() / 2f;
+    float splashCenterY = splashLocation[1] + splashLogo.getHeight() / 2f;
+
+    splashLogo.animate()
+        .translationX(headerCenterX - splashCenterX)
+        .translationY(headerCenterY - splashCenterY)
+        .setDuration(SPLASH_FLIGHT_MS)
+        .setInterpolator(new PathInterpolator(0.4f, 0f, 0.2f, 1f))
+        .withEndAction(new Runnable() {
+          @Override
+          public void run() {
+            if (isFinishing() || isDestroyed()) {
+              return;
+            }
+
+            // Логотип уже на місці: показуємо справжній і прибираємо шар.
+            headerLogo.setAlpha(1f);
+            splashOverlay.animate()
+                .alpha(0f)
+                .setDuration(SPLASH_FADE_MS)
+                .withEndAction(new Runnable() {
+                  @Override
+                  public void run() {
+                    splashOverlay.setVisibility(View.GONE);
+                    if (!isFinishing() && !isDestroyed()) {
+                      onFinished.run();
+                    }
+                  }
+                })
+                .start();
+          }
+        })
+        .start();
   }
 
   // ------------------------------------------------------------------

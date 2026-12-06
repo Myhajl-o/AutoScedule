@@ -1,79 +1,109 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/screen_bg"
-    android:orientation="vertical"
-    android:padding="@dimen/screen_padding">
+    android:background="@color/screen_bg">
 
-    <!-- Шапка: логотип, назва університету та кнопка профілю. -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
+        android:layout_height="match_parent"
+        android:background="@color/screen_bg"
+        android:orientation="vertical"
+        android:padding="@dimen/screen_padding">
+
+        <!-- Шапка: логотип, назва університету та кнопка профілю. -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:id="@+id/header_logo"
+                android:layout_width="@dimen/header_logo_size"
+                android:layout_height="@dimen/header_logo_size"
+                android:adjustViewBounds="true"
+                android:contentDescription="@string/header_logo_description"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ifntung" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:layout_marginEnd="8dp"
+                android:layout_weight="1"
+                android:autoSizeMaxTextSize="12sp"
+                android:autoSizeMinTextSize="8sp"
+                android:autoSizeStepGranularity="1sp"
+                android:autoSizeTextType="uniform"
+                android:fontFamily="monospace"
+                android:lineSpacingExtra="1dp"
+                android:text="@string/header_title"
+                android:textColor="@color/text_on_light" />
+
+            <ImageView
+                android:id="@+id/btn_profile"
+                android:layout_width="52dp"
+                android:layout_height="52dp"
+                android:background="?android:attr/selectableItemBackgroundBorderless"
+                android:clickable="true"
+                android:contentDescription="@string/profile_content_description"
+                android:focusable="true"
+                android:padding="2dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/profile"
+                android:translationY="-4dp" />
+
+        </LinearLayout>
+
+        <!-- Кнопки по центру вертикалі у просторі під шапкою. -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:gravity="center_vertical"
+            android:orientation="vertical">
+
+            <com.auto.schedule.ui.TerminalButton
+                android:id="@+id/btn_show_day"
+                style="@style/Widget.AutoSchedule.Button"
+                android:text="@string/btn_show_day" />
+
+            <com.auto.schedule.ui.TerminalButton
+                android:id="@+id/btn_show_week"
+                style="@style/Widget.AutoSchedule.Button"
+                android:text="@string/btn_show_week" />
+
+            <com.auto.schedule.ui.TerminalButton
+                android:id="@+id/btn_update_schedule"
+                style="@style/Widget.AutoSchedule.Button"
+                android:text="@string/btn_update_schedule" />
+
+        </LinearLayout>
+
+    </LinearLayout>
+
+    <!-- Стартовий екран: логотип по центру, поки триває завантаження. -->
+    <FrameLayout
+        android:id="@+id/splash_overlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/screen_bg"
+        android:clickable="true"
+        android:focusable="true"
+        android:visibility="gone">
 
         <ImageView
-            android:layout_width="60dp"
-            android:layout_height="60dp"
+            android:id="@+id/splash_logo"
+            android:layout_width="@dimen/header_logo_size"
+            android:layout_height="@dimen/header_logo_size"
+            android:layout_gravity="center"
             android:adjustViewBounds="true"
-            android:contentDescription="@string/header_logo_description"
+            android:importantForAccessibility="no"
             android:scaleType="fitCenter"
             android:src="@drawable/ifntung" />
 
-        <TextView
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="10dp"
-            android:layout_marginEnd="8dp"
-            android:layout_weight="1"
-            android:autoSizeMaxTextSize="12sp"
-            android:autoSizeMinTextSize="8sp"
-            android:autoSizeStepGranularity="1sp"
-            android:autoSizeTextType="uniform"
-            android:fontFamily="monospace"
-            android:lineSpacingExtra="1dp"
-            android:text="@string/header_title"
-            android:textColor="@color/text_on_light" />
+    </FrameLayout>
 
-        <ImageView
-            android:id="@+id/btn_profile"
-            android:layout_width="52dp"
-            android:layout_height="52dp"
-            android:background="?android:attr/selectableItemBackgroundBorderless"
-            android:clickable="true"
-            android:contentDescription="@string/profile_content_description"
-            android:focusable="true"
-            android:padding="2dp"
-            android:scaleType="fitCenter"
-            android:src="@drawable/profile"
-            android:translationY="-4dp" />
-
-    </LinearLayout>
-
-    <!-- Кнопки по центру вертикалі у просторі під шапкою. -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:gravity="center_vertical"
-        android:orientation="vertical">
-
-        <com.auto.schedule.ui.TerminalButton
-            android:id="@+id/btn_show_day"
-            style="@style/Widget.AutoSchedule.Button"
-            android:text="@string/btn_show_day" />
-
-        <com.auto.schedule.ui.TerminalButton
-            android:id="@+id/btn_show_week"
-            style="@style/Widget.AutoSchedule.Button"
-            android:text="@string/btn_show_week" />
-
-        <com.auto.schedule.ui.TerminalButton
-            android:id="@+id/btn_update_schedule"
-            style="@style/Widget.AutoSchedule.Button"
-            android:text="@string/btn_update_schedule" />
-
-    </LinearLayout>
-
-</LinearLayout>
+</FrameLayout>
