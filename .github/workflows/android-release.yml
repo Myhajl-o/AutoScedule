@@ -4,17 +4,19 @@ on:
   push:
     branches:
       - master
+  pull_request:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
-  group: android-release-master
-  cancel-in-progress: false
+  group: android-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
+    name: Check and build APK
     runs-on: ubuntu-24.04
 
     defaults:
@@ -90,6 +92,37 @@ jobs:
           path: app-signed.apk
           if-no-files-found: error
           retention-days: 14
+
+  release:
+    name: Publish release
+    needs: build
+
+    # Нова версія публікується лише з гілки master.
+    if: github.ref == 'refs/heads/master' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+
+    runs-on: ubuntu-24.04
+
+    permissions:
+      contents: write
+
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Download built APK
+        uses: actions/download-artifact@v8
+        with:
+          name: AutoSchedule-${{ github.run_number }}
+          path: .
+
+      - name: Verify downloaded APK
+        run: test -s app-signed.apk
 
       - name: Release version from pom.xml
         env:
