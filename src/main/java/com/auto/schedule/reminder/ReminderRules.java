@@ -57,6 +57,38 @@ public final class ReminderRules {
     return finished ? today.plusDays(1) : today;
   }
 
+  /**
+   * Визначає день для нагадувань після ручного оновлення тижня.
+   *
+   * <p>Спочатку застосовується звичайне правило «сьогодні/наступний день»,
+   * але якщо у свіжому розкладі є пари на сьогодні, які ще не закінчилися,
+   * день примусово лишається сьогоднішнім. Інакше нова пара, додана на
+   * сервері вже після ранкових занять, не отримала б нагадування.</p>
+   *
+   * @param known          розклад зі сховища до оновлення; може бути {@code null}
+   * @param todaySchedule свіжий розклад саме на сьогодні
+   * @return день, за який треба планувати нагадування
+   */
+  public static LocalDate targetDayAfterRefresh(Schedule known, Schedule todaySchedule) {
+    return targetDayAfterRefresh(known, todaySchedule, LocalDate.now(), LocalTime.now());
+  }
+
+  /** Тестовий варіант {@link #targetDayAfterRefresh(Schedule, Schedule)}. */
+  static LocalDate targetDayAfterRefresh(Schedule known, Schedule todaySchedule,
+      LocalDate today, LocalTime time) {
+    if (hasUnfinishedLessons(todaySchedule, today, time)) {
+      return today;
+    }
+    return targetDay(known, today, time);
+  }
+
+  /** @return {@code true}, якщо на {@code day} є пара, яка ще не закінчилася */
+  static boolean hasUnfinishedLessons(Schedule schedule, LocalDate day, LocalTime time) {
+    ZonedDateTime lastEnd = lastLessonEndToday(schedule, day);
+    return lastEnd != null
+        && ZonedDateTime.of(day, time, ZoneId.systemDefault()).isBefore(lastEnd);
+  }
+
   /** @return найперший день із занять розкладу або {@code null} */
   static LocalDate firstLessonDay(Schedule schedule) {
     if (schedule == null || schedule.sched == null) {

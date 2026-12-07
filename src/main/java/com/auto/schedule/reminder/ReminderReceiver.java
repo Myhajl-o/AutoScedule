@@ -183,6 +183,12 @@ public class ReminderReceiver extends BroadcastReceiver {
     // Чи варто повторити запит, щоб отримати свіжіший розклад.
     boolean stale = false;
     if (fetched == null) {
+      if (!isSameProfile(app, data)) {
+        // Профіль змінився, поки тривав запит: старі нагадування вже
+        // неактуальні, а новий профіль оновиться окремо.
+        Log.w(TAG, "Дані користувача змінилися — щоденну перевірку скасовано");
+        return true;
+      }
       if (ReminderRules.usableAsFallback(stored, today)) {
         Log.w(TAG, "Розклад не оновлено — використовуємо збережений на " + today);
         fetched = stored;
@@ -292,13 +298,31 @@ public class ReminderReceiver extends BroadcastReceiver {
   private static Schedule fetch(Context context, UserData data, LocalDate day) {
     try {
       List<Schedule> week = new RetrieveSchedule().retrieve(data);
+
+      // Поки тривав запит, користувач міг змінити роль/групу. Результат для
+      // старих даних не можна зберігати: інакше він перезапише розклад і
+      // нагадування нового профілю.
+      if (!isSameProfile(context, data)) {
+        Log.w(TAG, "Дані користувача змінилися — результат запиту відкинуто");
+        return null;
+      }
+
       Schedule fetched = CreateSchedule.selectDay(week, day);
+      // Тиждень потрібен інтерфейсу, день — нагадуванням.
+      Storage.saveScheduleFW(context, week);
       Storage.saveScheduleFD(context, fetched);
       return fetched;
     } catch (RuntimeException e) {
       Log.e(TAG, "Не вдалося оновити розклад на " + day, e);
       return null;
     }
+  }
+
+  /** @return {@code true}, якщо збережений профіль досі збігається з {@code requested} */
+  private static boolean isSameProfile(Context context, UserData requested) {
+    UserData current = UserData.fromValues(Storage.loadUserData(context));
+    return requested != null && current != null
+        && requested.toValues().equals(current.toValues());
   }
 
   /**
@@ -316,19 +340,26 @@ public class ReminderReceiver extends BroadcastReceiver {
     }
 
     Context app = context.getApplicationContext();
+    LocalDate today = LocalDate.now();
+    Schedule todaySchedule = CreateSchedule.selectDay(week, today);
+
     Schedule known = Storage.loadScheduleFD(app);
     if (known == null) {
       // Нагадувань ще немає — для вибору дня беремо сьогоднішній розклад.
-      known = CreateSchedule.selectDay(week, LocalDate.now());
+      known = todaySchedule;
     }
-    LocalDate target = ReminderRules.targetDay(known);
+
+    // Якщо у свіжому розкладі є пари на сьогодні, які ще не закінчилися,
+    // плануємо нагадування саме на сьогодні, навіть коли старий розклад
+    // уже завершився. Інакше нова пара на 14:20 була б пропущена.
+    LocalDate target = ReminderRules.targetDayAfterRefresh(known, todaySchedule);
     Schedule targetSchedule = CreateSchedule.selectDay(week, target);
     Storage.saveScheduleFD(app, targetSchedule);
     scheduleReminders(app, targetSchedule, target);
 
     // Вечірнє оновлення плануємо за сьогоднішнім розкладом, навіть якщо
     // нагадування вже стосуються наступного дня.
-    scheduleAfterLessons(app, CreateSchedule.selectDay(week, LocalDate.now()));
+    scheduleAfterLessons(app, todaySchedule);
   }
 
   // ------------------------------------------------------------------

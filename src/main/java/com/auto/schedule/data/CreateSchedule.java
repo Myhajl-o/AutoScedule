@@ -1,5 +1,6 @@
 package com.auto.schedule.data;
 
+import com.auto.schedule.constants.Constants;
 import com.auto.schedule.model.Lesson;
 import com.auto.schedule.model.Schedule;
 
@@ -142,7 +143,7 @@ public class CreateSchedule {
       return lessons;
     }
 
-    ZoneId zone = ZoneId.systemDefault();
+    ZoneId zone = Constants.UNIVERSITY_ZONE;
     for (String raw : param) {
       if (raw == null || raw.isEmpty()) {
         continue;

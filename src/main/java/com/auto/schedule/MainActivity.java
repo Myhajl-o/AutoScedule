@@ -151,6 +151,19 @@ public class MainActivity extends Activity {
     }
   }
 
+  @Override
+  protected void onResume() {
+    super.onResume();
+
+    // Фонові job оновлюють тиждень у сховищі. Підхоплюємо ці зміни при
+    // поверненні в застосунок і додатково запускаємо тихе оновлення.
+    if (data != null) {
+      week = Storage.loadScheduleFW(this);
+      draving();
+      refreshWeek(true);
+    }
+  }
+
   // ------------------------------------------------------------------
   // Стартовий екран
   // ------------------------------------------------------------------

@@ -76,16 +76,44 @@ public class ScheduleActivity extends Activity {
 
   private List<Schedule> week;
 
+  /** Поточний режим екрана: день або календар. */
+  private String mode;
+
+  /** Дата для денного режиму. */
+  private LocalDate date;
+
+  /** Перший {@link #onResume()} іде одразу після {@link #onCreate()}. */
+  private boolean firstResume = true;
+
   @Override
   protected void onCreate(Bundle savedInstanceState) {
     super.onCreate(savedInstanceState);
-    week = Storage.loadScheduleFW(this);
 
-    String mode = getIntent().getStringExtra(EXTRA_MODE);
+    mode = getIntent().getStringExtra(EXTRA_MODE);
+    date = readDate(getIntent().getStringExtra(EXTRA_DATE));
+    week = Storage.loadScheduleFW(this);
+    render();
+  }
+
+  @Override
+  protected void onResume() {
+    super.onResume();
+
+    if (firstResume) {
+      firstResume = false;
+      return;
+    }
+
+    // Тиждень міг оновитися у фоні — перечитуємо сховище й перемальовуємо.
+    week = Storage.loadScheduleFW(this);
+    render();
+  }
+
+  private void render() {
     if (MODE_CALENDAR.equals(mode)) {
       showCalendar();
     } else {
-      showDay(readDate(getIntent().getStringExtra(EXTRA_DATE)));
+      showDay(date);
     }
   }
 

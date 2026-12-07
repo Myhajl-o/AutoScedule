@@ -3,14 +3,17 @@ package com.auto.schedule.data;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
+import com.auto.schedule.constants.Constants;
 import com.auto.schedule.model.Lesson;
 import com.auto.schedule.model.Schedule;
 
 import org.junit.Test;
 
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.TimeZone;
 
 public class CreateScheduleTest {
 
@@ -83,6 +86,26 @@ public class CreateScheduleTest {
     Schedule sunday = CreateSchedule.selectDay(week, LocalDate.of(2026, 12, 13));
 
     assertTrue(sunday.sched.isEmpty());
+  }
+
+  @Test
+  public void lessonTimesUseUniversityZoneRegardlessOfDeviceZone() {
+    TimeZone original = TimeZone.getDefault();
+    try {
+      // Телефон у Варшаві не має зсувати час пар ІФНТУНГ.
+      TimeZone.setDefault(TimeZone.getTimeZone("Europe/Warsaw"));
+
+      String html = day(MONDAY)
+          + row(1, "08:00", "09:20", "Математика", "Пр", "ІП-21", "1.101.ауд.");
+
+      Lesson lesson = creator.creating(html).get(0).sched.get(0);
+
+      assertEquals(Constants.UNIVERSITY_ZONE, lesson.startsAt.getZone());
+      assertEquals(ZoneId.of("Europe/Kiev"), lesson.startsAt.getZone());
+      assertEquals(8, lesson.startsAt.getHour());
+    } finally {
+      TimeZone.setDefault(original);
+    }
   }
 
   private static String day(LocalDate date) {

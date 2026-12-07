@@ -120,6 +120,33 @@ public class ReminderRulesTest {
     assertFalse(ReminderRules.usableAsFallback(null, DAY));
   }
 
+  @Test
+  public void refreshKeepsTodayWhenFreshScheduleHasUnfinishedLesson() {
+    Schedule known = schedule(lesson(DAY, 8, 0, 10, 50));
+    Schedule freshToday = schedule(lesson(DAY, 14, 20, 15, 40));
+
+    assertEquals(DAY, ReminderRules.targetDayAfterRefresh(
+        known, freshToday, DAY, LocalTime.of(12, 0)));
+  }
+
+  @Test
+  public void refreshMovesToTomorrowWhenFreshDayIsOver() {
+    Schedule known = schedule(lesson(DAY, 8, 0, 10, 50));
+    Schedule freshToday = schedule(lesson(DAY, 8, 0, 10, 50));
+
+    assertEquals(NEXT_DAY, ReminderRules.targetDayAfterRefresh(
+        known, freshToday, DAY, LocalTime.of(12, 0)));
+  }
+
+  @Test
+  public void refreshKeepsStoredFutureDayWhenTodayHasNoLessons() {
+    Schedule known = schedule(lesson(NEXT_DAY, 9, 0, 10, 30));
+    Schedule freshToday = new Schedule(at(DAY, 12, 0), Collections.<Lesson>emptyList());
+
+    assertEquals(NEXT_DAY, ReminderRules.targetDayAfterRefresh(
+        known, freshToday, DAY, LocalTime.of(12, 0)));
+  }
+
   private static Schedule schedule(Lesson... lessons) {
     return new Schedule(at(DAY, 6, 0),
         new ArrayList<Lesson>(Arrays.asList(lessons)));
