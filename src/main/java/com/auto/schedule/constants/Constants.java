@@ -1,5 +1,6 @@
 package com.auto.schedule.constants;
 
+import java.time.ZoneId;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -7,6 +8,15 @@ import java.util.Map;
 public class Constants {
 
   public static final String domen = "https://dekanat.nung.edu.ua/cgi-bin/timetable.cgi";
+
+  /**
+   * Часовий пояс університету.
+   *
+   * <p>Сервер друкує час пар у місцевому часі Івано-Франківська. Трактувати
+   * його через {@link ZoneId#systemDefault()} не можна: на телефоні з іншим
+   * поясом (наприклад, Варшава) нагадування зсунулися б на годину.</p>
+   */
+  public static final ZoneId UNIVERSITY_ZONE = ZoneId.of("Europe/Kiev");
 
   /**
    * Факультети сервера: числовий id → назва для показу.

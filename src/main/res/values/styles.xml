@@ -7,6 +7,7 @@
     <item name="android:statusBarColor">@color/screen_bg</item>
     <item name="android:windowLightStatusBar">true</item>
     <item name="android:navigationBarColor">@color/screen_bg</item>
+    <item name="android:windowLightNavigationBar">true</item>
     <item name="android:colorAccent">@color/button_bg</item>
     <item name="android:fontFamily">monospace</item>
     <item name="android:textColorPrimary">@color/text_on_light</item>

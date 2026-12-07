@@ -60,7 +60,15 @@ public class ReminderJobService extends JobService {
         .setBackoffCriteria(RETRY_BACKOFF_MS, JobInfo.BACKOFF_POLICY_LINEAR)
         .build();
 
-    int result = scheduler.schedule(info);
+    int result;
+    try {
+      result = scheduler.schedule(info);
+    } catch (SecurityException e) {
+      // Android 14+ може кинути SecurityException, якщо немає
+      // ACCESS_NETWORK_STATE. Краще не падати, а просто пропустити job.
+      Log.e(TAG, "Немає дозволу на планування job " + jobId, e);
+      return false;
+    }
     boolean accepted = result == JobScheduler.RESULT_SUCCESS;
     Log.i(TAG, "Job " + jobId + " поставлено: " + accepted);
     return accepted;
