@@ -1,5 +1,6 @@
 package com.auto.schedule;
 
+import android.animation.ObjectAnimator;
 import android.app.Activity;
 import android.app.NotificationManager;
 import android.content.pm.PackageManager;
@@ -12,27 +13,30 @@ import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewTreeObserver;
-import android.widget.Button;
+import android.view.animation.LinearInterpolator;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
+import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
+import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.auto.schedule.constants.Constants;
 import com.auto.schedule.data.CreateSchedule;
 import com.auto.schedule.data.RetrieveSchedule;
 import com.auto.schedule.data.Storage;
 import com.auto.schedule.model.Lesson;
 import com.auto.schedule.model.LessonStatus;
 import com.auto.schedule.model.Schedule;
+import com.auto.schedule.model.Student;
+import com.auto.schedule.model.Teacher;
 import com.auto.schedule.model.UserData;
-import com.auto.schedule.model.UserRole;
 import com.auto.schedule.reminder.ReminderReceiver;
 import com.auto.schedule.ui.CalendarModel;
-import com.auto.schedule.ui.InputTeacherData;
-import com.auto.schedule.ui.InputUserData;
-import com.auto.schedule.ui.Registration;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -152,7 +156,22 @@ public class MainActivity extends Activity {
   private TextView dayWeekday;
   private TextView dayNumber;
   private TextView profileInfo;
-  private Button updateButton;
+
+  /** Кнопка оновлення в шапці дня та її анімація обертання. */
+  private ImageView refreshButton;
+  private ObjectAnimator refreshAnimation;
+
+  /** Поля профілю: роль і залежні від неї дані. */
+  private Spinner roleSpinner;
+  private Spinner facultySpinner;
+  private EditText courseInput;
+  private EditText groupInput;
+  private EditText teacherNameInput;
+  private View studentFields;
+  private View teacherFields;
+
+  /** Ідентифікатори факультетів у тому ж порядку, що й у списку. */
+  private final List<String> facultyIds = new ArrayList<>();
 
   /** Активна вкладка, день на вкладці «Розклад» і стан завантаження. */
   private Tab tab = Tab.DAY;
@@ -184,7 +203,15 @@ public class MainActivity extends Activity {
     dayNumber = findViewById(R.id.day_number);
     calendarContainer = findViewById(R.id.calendar_container);
     profileInfo = findViewById(R.id.profile_info);
-    updateButton = findViewById(R.id.btn_update_schedule);
+    refreshButton = findViewById(R.id.btn_refresh);
+
+    roleSpinner = findViewById(R.id.profile_role);
+    facultySpinner = findViewById(R.id.profile_faculty);
+    courseInput = findViewById(R.id.profile_course);
+    groupInput = findViewById(R.id.profile_group);
+    teacherNameInput = findViewById(R.id.profile_teacher_name);
+    studentFields = findViewById(R.id.profile_student_fields);
+    teacherFields = findViewById(R.id.profile_teacher_fields);
 
     if (savedInstanceState != null) {
       tab = parseTab(savedInstanceState.getString(STATE_TAB));
@@ -214,31 +241,31 @@ public class MainActivity extends Activity {
       }
     });
 
-    updateButton.setOnClickListener(new View.OnClickListener() {
+    refreshButton.setOnClickListener(new View.OnClickListener() {
       @Override
       public void onClick(View view) {
         updateSchedule();
       }
     });
 
-    findViewById(R.id.btn_change_status).setOnClickListener(new View.OnClickListener() {
+    findViewById(R.id.btn_save_profile).setOnClickListener(new View.OnClickListener() {
       @Override
       public void onClick(View view) {
-        changeStatus();
-      }
-    });
-
-    findViewById(R.id.btn_change_data).setOnClickListener(new View.OnClickListener() {
-      @Override
-      public void onClick(View view) {
-        changeData();
+        saveProfile();
       }
     });
 
     setupDaySwipe();
 
     loader();
+    setupProfileForm();
+    fillProfileForm();
     draving();
+
+    // Без даних користувача відкриваємо профіль, щоб їх можна було ввести.
+    if (savedInstanceState == null && data == null) {
+      tab = Tab.PROFILE;
+    }
     showTab(tab);
 
     ReminderReceiver.scheduleDaily(this);
@@ -253,10 +280,6 @@ public class MainActivity extends Activity {
       public void run() {
         requestNotificationPermission();
         warnIfNotificationsDisabled();
-
-        if (data == null) {
-          startRegistration();
-        }
       }
     };
 
@@ -494,10 +517,6 @@ public class MainActivity extends Activity {
 
   private void renderCalendar() {
     calendarContainer.removeAllViews();
-    if (week == null) {
-      showEmptyState(calendarContainer);
-      return;
-    }
 
     LocalDate today = LocalDate.now();
     Set<LocalDate> lessonDays = CalendarModel.lessonDays(week);
@@ -510,10 +529,9 @@ public class MainActivity extends Activity {
   private void renderProfile() {
     draving();
     profileInfo.setText(statusText);
-    updateButton.setEnabled(!loading);
   }
 
-  /** Порожній стан: повідомлення та кнопка повторної спроби. */
+  /** Порожній стан: лише повідомлення, без кнопки. */
   private void showEmptyState(LinearLayout container) {
     View empty = getLayoutInflater().inflate(R.layout.view_empty_schedule, container, false);
     TextView message = empty.findViewById(R.id.empty_message);
@@ -526,12 +544,6 @@ public class MainActivity extends Activity {
       message.setText(R.string.schedule_empty);
     }
 
-    empty.findViewById(R.id.btn_retry).setOnClickListener(new View.OnClickListener() {
-      @Override
-      public void onClick(View view) {
-        updateSchedule();
-      }
-    });
     container.addView(empty);
   }
 
@@ -833,53 +845,112 @@ public class MainActivity extends Activity {
   // Профіль користувача
   // ------------------------------------------------------------------
 
-  /** Змінює роль користувача (студент/викладач) і його дані. */
-  private void changeStatus() {
-    if (data == null) {
-      startRegistration();
-      return;
-    }
+  /** Готує списки ролі та факультету для форми профілю. */
+  private void setupProfileForm() {
+    List<String> roles = new ArrayList<>();
+    roles.add(getString(R.string.role_student));
+    roles.add(getString(R.string.role_teacher));
+    ArrayAdapter<String> roleAdapter = new ArrayAdapter<>(this,
+        R.layout.item_faculty_spinner, roles);
+    roleAdapter.setDropDownViewResource(R.layout.item_faculty_spinner);
+    roleSpinner.setAdapter(roleAdapter);
 
-    final UserRole currentRole = data.role;
-    new Thread(new Runnable() {
+    List<String> facultyNames = new ArrayList<>();
+    facultyIds.clear();
+    facultyIds.add(null);
+    facultyNames.add(getString(R.string.faculty_placeholder));
+    for (Map.Entry<String, String> entry : Constants.FACULTIES.entrySet()) {
+      facultyIds.add(entry.getKey());
+      facultyNames.add(entry.getValue());
+    }
+    ArrayAdapter<String> facultyAdapter = new ArrayAdapter<>(this,
+        R.layout.item_faculty_spinner, facultyNames);
+    facultyAdapter.setDropDownViewResource(R.layout.item_faculty_spinner);
+    facultySpinner.setAdapter(facultyAdapter);
+
+    roleSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
       @Override
-      public void run() {
-        final UserData entered = new Registration(MainActivity.this).regist(currentRole);
-        runOnUiThread(new Runnable() {
-          @Override
-          public void run() {
-            applyUserData(entered);
-          }
-        });
+      public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+        updateRoleFields();
       }
-    }, "change-status").start();
+
+      @Override
+      public void onNothingSelected(AdapterView<?> parent) {
+        updateRoleFields();
+      }
+    });
   }
 
-  /** Редагує дані поточної ролі, не змінюючи її. */
-  private void changeData() {
-    if (data == null) {
-      startRegistration();
-      return;
+  /** Заповнює форму збереженими даними користувача. */
+  private void fillProfileForm() {
+    if (data instanceof Teacher) {
+      roleSpinner.setSelection(1, false);
+      String name = ((Teacher) data).name;
+      teacherNameInput.setText(name == null ? "" : name);
+    } else {
+      roleSpinner.setSelection(0, false);
+      if (data instanceof Student) {
+        Student student = (Student) data;
+        int index = facultyIds.indexOf(student.faculty == null ? null : student.faculty.trim());
+        if (index > 0) {
+          facultySpinner.setSelection(index, false);
+        }
+        courseInput.setText(student.studyYear == null ? "" : student.studyYear);
+        groupInput.setText(student.group == null ? "" : student.group);
+      }
+    }
+    updateRoleFields();
+  }
+
+  /** Показує поля тієї ролі, яка вибрана у списку. */
+  private void updateRoleFields() {
+    boolean teacher = roleSpinner.getSelectedItemPosition() == 1;
+    teacherFields.setVisibility(teacher ? View.VISIBLE : View.GONE);
+    studentFields.setVisibility(teacher ? View.GONE : View.VISIBLE);
+  }
+
+  /** Перевіряє форму та зберігає дані користувача. */
+  private void saveProfile() {
+    final UserData entered;
+
+    if (roleSpinner.getSelectedItemPosition() == 1) {
+      String name = teacherNameInput.getText().toString().trim();
+      if (name.isEmpty()) {
+        toast(getString(R.string.msg_teacher_name_required));
+        return;
+      }
+      entered = new Teacher(name);
+    } else {
+      int position = facultySpinner.getSelectedItemPosition();
+      String course = courseInput.getText().toString().trim();
+      String group = groupInput.getText().toString().trim();
+
+      if (position <= 0) {
+        toast(getString(R.string.faculty_placeholder));
+        return;
+      }
+      if (!isValidCourse(course)) {
+        toast(getString(R.string.msg_invalid_course));
+        return;
+      }
+      if (group.isEmpty()) {
+        toast(getString(R.string.msg_group_required));
+        return;
+      }
+      entered = new Student(facultyIds.get(position), course, group);
     }
 
-    final UserRole role = data.role;
-    new Thread(new Runnable() {
-      @Override
-      public void run() {
-        final UserData entered;
-        if (role == UserRole.TEACHER) {
-          entered = new InputTeacherData(MainActivity.this).input();
-        } else {
-          entered = new InputUserData(MainActivity.this).input();
-        }
-        runOnUiThread(new Runnable() {
-          @Override
-          public void run() {
-            applyUserData(entered);
-          }
-        });
-      }
-    }, "change-data").start();
+    applyUserData(entered);
+  }
+
+  /** Курс — це рядок за моделлю, але вводити можна лише 1–6. */
+  private boolean isValidCourse(String value) {
+    try {
+      int course = Integer.parseInt(value);
+      return course >= 1 && course <= 6;
+    } catch (NumberFormatException e) {
+      return false;
+    }
   }
 
   /**
@@ -891,7 +962,6 @@ public class MainActivity extends Activity {
    */
   private void applyUserData(UserData entered) {
     if (entered == null) {
-      toast(getString(R.string.msg_changes_cancelled));
       return;
     }
 
@@ -906,8 +976,11 @@ public class MainActivity extends Activity {
     Storage.saveScheduleFW(this, null);
     Storage.saveScheduleFD(this, null);
 
+    // Показуємо збережений варіант: група, наприклад, зберігається у
+    // верхньому регістрі.
+    fillProfileForm();
     renderTab();
-    toast("Дані збережено");
+    toast(getString(R.string.msg_data_saved));
     refreshWeek(false);
   }
 
@@ -917,31 +990,10 @@ public class MainActivity extends Activity {
 
   private void updateSchedule() {
     if (data == null) {
-      startRegistration();
+      toast(getString(R.string.user_data_missing));
       return;
     }
     refreshWeek(false);
-  }
-
-  /** Відкриває реєстрацію лише тоді, коли даних користувача ще немає. */
-  private void startRegistration() {
-    new Thread(new Runnable() {
-      @Override
-      public void run() {
-        final UserData entered = new Registration(MainActivity.this).regist();
-        runOnUiThread(new Runnable() {
-          @Override
-          public void run() {
-            if (entered == null) {
-              toast("Реєстрацію скасовано");
-              renderTab();
-              return;
-            }
-            applyUserData(entered);
-          }
-        });
-      }
-    }, "registration").start();
   }
 
   /**
@@ -951,13 +1003,13 @@ public class MainActivity extends Activity {
    *               (фонове оновлення під час відкриття застосунку)
    */
   private void refreshWeek(final boolean silent) {
-    if (loading) {
+    if (loading || data == null) {
       return;
     }
 
     final UserData requestData = data;
     loading = true;
-    updateButton.setEnabled(false);
+    startRefreshAnimation();
     if (!silent) {
       renderTab();
     }
@@ -973,7 +1025,7 @@ public class MainActivity extends Activity {
               if (requestData != data) {
                 // Дані змінилися, поки тривав запит — результат уже неактуальний.
                 loading = false;
-                updateButton.setEnabled(true);
+                stopRefreshAnimation();
                 refreshWeek(true);
                 return;
               }
@@ -981,7 +1033,7 @@ public class MainActivity extends Activity {
               Storage.saveScheduleFW(MainActivity.this, week);
               ReminderReceiver.scheduleFromWeek(MainActivity.this, week);
               loading = false;
-              updateButton.setEnabled(true);
+              stopRefreshAnimation();
               draving();
               renderTab();
               if (!silent) {
@@ -995,7 +1047,7 @@ public class MainActivity extends Activity {
             @Override
             public void run() {
               loading = false;
-              updateButton.setEnabled(true);
+              stopRefreshAnimation();
               if (requestData != data) {
                 refreshWeek(true);
                 return;
@@ -1010,6 +1062,32 @@ public class MainActivity extends Activity {
         }
       }
     }, "update-schedule").start();
+  }
+
+  /** Запускає обертання стрілки оновлення, поки триває запит. */
+  private void startRefreshAnimation() {
+    refreshButton.setEnabled(false);
+    refreshAnimation = ObjectAnimator.ofFloat(refreshButton, View.ROTATION, 0f, 360f);
+    refreshAnimation.setDuration(900L);
+    refreshAnimation.setInterpolator(new LinearInterpolator());
+    refreshAnimation.setRepeatCount(ObjectAnimator.INFINITE);
+    refreshAnimation.start();
+  }
+
+  /** Зупиняє обертання та повертає стрілку в початкове положення. */
+  private void stopRefreshAnimation() {
+    refreshButton.setEnabled(true);
+    if (refreshAnimation != null) {
+      refreshAnimation.cancel();
+      refreshAnimation = null;
+    }
+    refreshButton.setRotation(0f);
+  }
+
+  @Override
+  protected void onDestroy() {
+    stopRefreshAnimation();
+    super.onDestroy();
   }
 
   // ------------------------------------------------------------------

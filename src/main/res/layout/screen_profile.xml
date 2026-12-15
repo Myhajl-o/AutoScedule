@@ -20,20 +20,76 @@
             android:textColor="@color/text_on_light"
             android:textSize="14sp" />
 
-        <com.auto.schedule.ui.TerminalButton
-            android:id="@+id/btn_update_schedule"
-            style="@style/Widget.AutoSchedule.Button"
-            android:text="@string/btn_update_schedule" />
+        <TextView
+            style="@style/Widget.AutoSchedule.Label"
+            android:text="@string/profile_role_label" />
+
+        <Spinner
+            android:id="@+id/profile_role"
+            style="@style/Widget.AutoSchedule.Spinner" />
+
+        <!-- Поля студента: показуються, коли вибрано роль «Студент». -->
+        <LinearLayout
+            android:id="@+id/profile_student_fields"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <TextView
+                style="@style/Widget.AutoSchedule.Label"
+                android:text="@string/label_faculty" />
+
+            <Spinner
+                android:id="@+id/profile_faculty"
+                style="@style/Widget.AutoSchedule.Spinner" />
+
+            <TextView
+                style="@style/Widget.AutoSchedule.Label"
+                android:text="@string/label_course" />
+
+            <EditText
+                android:id="@+id/profile_course"
+                style="@style/Widget.AutoSchedule.Input"
+                android:hint="@string/hint_course"
+                android:inputType="number"
+                android:maxLength="1" />
+
+            <TextView
+                style="@style/Widget.AutoSchedule.Label"
+                android:text="@string/label_group" />
+
+            <EditText
+                android:id="@+id/profile_group"
+                style="@style/Widget.AutoSchedule.Input"
+                android:hint="@string/hint_group"
+                android:inputType="textCapCharacters" />
+
+        </LinearLayout>
+
+        <!-- Поля викладача: показуються, коли вибрано роль «Викладач». -->
+        <LinearLayout
+            android:id="@+id/profile_teacher_fields"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView
+                style="@style/Widget.AutoSchedule.Label"
+                android:text="@string/label_teacher_name" />
+
+            <EditText
+                android:id="@+id/profile_teacher_name"
+                style="@style/Widget.AutoSchedule.Input"
+                android:hint="@string/hint_teacher_name"
+                android:inputType="textPersonName" />
+
+        </LinearLayout>
 
         <com.auto.schedule.ui.TerminalButton
-            android:id="@+id/btn_change_data"
+            android:id="@+id/btn_save_profile"
             style="@style/Widget.AutoSchedule.Button"
-            android:text="@string/btn_change_data" />
-
-        <com.auto.schedule.ui.TerminalButton
-            android:id="@+id/btn_change_status"
-            style="@style/Widget.AutoSchedule.Button"
-            android:text="@string/btn_change_status" />
+            android:text="@string/action_save" />
 
     </LinearLayout>
 

@@ -4,7 +4,6 @@
   <dimen name="header_logo_size">60dp</dimen>
   <dimen name="button_border">3dp</dimen>
   <dimen name="input_border">2dp</dimen>
-  <dimen name="dialog_border">3dp</dimen>
 
   <!-- Нижня панель навігації. -->
   <dimen name="bottom_nav_height">60dp</dimen>
