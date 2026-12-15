@@ -1,96 +1,144 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/screen_bg"
-    android:scrollbars="vertical">
+    android:orientation="vertical">
 
-    <LinearLayout
+    <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="20dp">
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:scrollbars="vertical">
 
-        <TextView
-            android:id="@+id/profile_info"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:fontFamily="monospace"
-            android:lineSpacingExtra="4dp"
-            android:textColor="@color/text_on_light"
-            android:textSize="14sp" />
-
-        <TextView
-            style="@style/Widget.AutoSchedule.Label"
-            android:text="@string/profile_role_label" />
-
-        <Spinner
-            android:id="@+id/profile_role"
-            style="@style/Widget.AutoSchedule.Spinner" />
-
-        <!-- Поля студента: показуються, коли вибрано роль «Студент». -->
         <LinearLayout
-            android:id="@+id/profile_student_fields"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical">
-
-            <TextView
-                style="@style/Widget.AutoSchedule.Label"
-                android:text="@string/label_faculty" />
-
-            <Spinner
-                android:id="@+id/profile_faculty"
-                style="@style/Widget.AutoSchedule.Spinner" />
-
-            <TextView
-                style="@style/Widget.AutoSchedule.Label"
-                android:text="@string/label_course" />
-
-            <EditText
-                android:id="@+id/profile_course"
-                style="@style/Widget.AutoSchedule.Input"
-                android:hint="@string/hint_course"
-                android:inputType="number"
-                android:maxLength="1" />
-
-            <TextView
-                style="@style/Widget.AutoSchedule.Label"
-                android:text="@string/label_group" />
-
-            <EditText
-                android:id="@+id/profile_group"
-                style="@style/Widget.AutoSchedule.Input"
-                android:hint="@string/hint_group"
-                android:inputType="textCapCharacters" />
-
-        </LinearLayout>
-
-        <!-- Поля викладача: показуються, коли вибрано роль «Викладач». -->
-        <LinearLayout
-            android:id="@+id/profile_teacher_fields"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:visibility="gone">
+            android:padding="20dp">
 
-            <TextView
-                style="@style/Widget.AutoSchedule.Label"
-                android:text="@string/label_teacher_name" />
+            <!-- Перемикач ролі: активна половина заливається #DDA180. -->
+            <LinearLayout
+                android:id="@+id/profile_role"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/profile_segment_height"
+                android:background="@drawable/bg_role_switch"
+                android:orientation="horizontal"
+                android:padding="@dimen/input_border">
 
-            <EditText
-                android:id="@+id/profile_teacher_name"
-                style="@style/Widget.AutoSchedule.Input"
-                android:hint="@string/hint_teacher_name"
-                android:inputType="textPersonName" />
+                <TextView
+                    android:id="@+id/profile_role_student"
+                    style="@style/Widget.AutoSchedule.RoleSegment"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_role_segment_left"
+                    android:text="@string/role_student" />
+
+                <TextView
+                    android:id="@+id/profile_role_teacher"
+                    style="@style/Widget.AutoSchedule.RoleSegment"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_role_segment_right"
+                    android:text="@string/role_teacher" />
+
+            </LinearLayout>
+
+            <!-- Спільна рамка навколо полів, що залежать від ролі. -->
+            <LinearLayout
+                android:id="@+id/profile_data_block"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_profile_block"
+                android:orientation="vertical"
+                android:padding="@dimen/profile_block_padding">
+
+                <!-- Поля студента: показуються, коли вибрано роль «Студент». -->
+                <LinearLayout
+                    android:id="@+id/profile_student_fields"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/Widget.AutoSchedule.Label"
+                        android:layout_marginTop="0dp"
+                        android:text="@string/label_faculty" />
+
+                    <TextView
+                        android:id="@+id/profile_faculty"
+                        style="@style/Widget.AutoSchedule.DropDown"
+                        android:text="@string/faculty_placeholder" />
+
+                    <TextView
+                        style="@style/Widget.AutoSchedule.Label"
+                        android:text="@string/label_course" />
+
+                    <EditText
+                        android:id="@+id/profile_course"
+                        style="@style/Widget.AutoSchedule.Input"
+                        android:hint="@string/hint_course"
+                        android:inputType="number"
+                        android:maxLength="1" />
+
+                    <TextView
+                        style="@style/Widget.AutoSchedule.Label"
+                        android:text="@string/label_group" />
+
+                    <EditText
+                        android:id="@+id/profile_group"
+                        style="@style/Widget.AutoSchedule.Input"
+                        android:inputType="textCapCharacters" />
+
+                </LinearLayout>
+
+                <!-- Поля викладача: показуються, коли вибрано роль «Викладач». -->
+                <LinearLayout
+                    android:id="@+id/profile_teacher_fields"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <TextView
+                        style="@style/Widget.AutoSchedule.Label"
+                        android:layout_marginTop="0dp"
+                        android:text="@string/label_teacher_name" />
+
+                    <EditText
+                        android:id="@+id/profile_teacher_name"
+                        style="@style/Widget.AutoSchedule.Input"
+                        android:hint="@string/hint_teacher_name"
+                        android:inputType="textPersonName" />
+
+                </LinearLayout>
+
+            </LinearLayout>
+
+            <com.auto.schedule.ui.TerminalButton
+                android:id="@+id/btn_save_profile"
+                style="@style/Widget.AutoSchedule.Button"
+                android:text="@string/action_save" />
 
         </LinearLayout>
 
-        <com.auto.schedule.ui.TerminalButton
-            android:id="@+id/btn_save_profile"
-            style="@style/Widget.AutoSchedule.Button"
-            android:text="@string/action_save" />
+    </ScrollView>
 
-    </LinearLayout>
+    <!-- Стан розкладу: завжди внизу екрана профілю. -->
+    <TextView
+        android:id="@+id/profile_info"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:fontFamily="monospace"
+        android:lineSpacingExtra="4dp"
+        android:paddingStart="20dp"
+        android:paddingTop="8dp"
+        android:paddingEnd="20dp"
+        android:paddingBottom="12dp"
+        android:textColor="@color/text_on_light"
+        android:textSize="13sp" />
 
-</ScrollView>
+</LinearLayout>

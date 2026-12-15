@@ -12,6 +12,7 @@ import android.view.GestureDetector;
 import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
 import android.view.animation.LinearInterpolator;
 import android.widget.AdapterView;
@@ -20,8 +21,8 @@ import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.ListPopupWindow;
 import android.widget.ScrollView;
-import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -162,8 +163,13 @@ public class MainActivity extends Activity {
   private ObjectAnimator refreshAnimation;
 
   /** Поля профілю: роль і залежні від неї дані. */
-  private Spinner roleSpinner;
-  private Spinner facultySpinner;
+  private TextView roleStudent;
+  private TextView roleTeacher;
+  private boolean teacherSelected;
+  private TextView facultyField;
+  private ListPopupWindow facultyPopup;
+  private ArrayAdapter<String> facultyAdapter;
+  private int facultySelection;
   private EditText courseInput;
   private EditText groupInput;
   private EditText teacherNameInput;
@@ -172,6 +178,7 @@ public class MainActivity extends Activity {
 
   /** Ідентифікатори факультетів у тому ж порядку, що й у списку. */
   private final List<String> facultyIds = new ArrayList<>();
+  private final List<String> facultyNames = new ArrayList<>();
 
   /** Активна вкладка, день на вкладці «Розклад» і стан завантаження. */
   private Tab tab = Tab.DAY;
@@ -205,8 +212,9 @@ public class MainActivity extends Activity {
     profileInfo = findViewById(R.id.profile_info);
     refreshButton = findViewById(R.id.btn_refresh);
 
-    roleSpinner = findViewById(R.id.profile_role);
-    facultySpinner = findViewById(R.id.profile_faculty);
+    roleStudent = findViewById(R.id.profile_role_student);
+    roleTeacher = findViewById(R.id.profile_role_teacher);
+    facultyField = findViewById(R.id.profile_faculty);
     courseInput = findViewById(R.id.profile_course);
     groupInput = findViewById(R.id.profile_group);
     teacherNameInput = findViewById(R.id.profile_teacher_name);
@@ -412,16 +420,9 @@ public class MainActivity extends Activity {
     week = Storage.loadScheduleFW(this);
   }
 
-  /** Оновлює текст, який показується на вкладці профілю. */
+  /** Оновлює текст унизу профілю: стан розкладу та час оновлення. */
   private void draving() {
     StringBuilder text = new StringBuilder();
-    if (data == null) {
-      text.append("Дані користувача: не задано");
-    } else {
-      text.append(data.describe());
-    }
-
-    text.append('\n');
     if (loading) {
       text.append("Завантаження розкладу...");
     } else if (week == null) {
@@ -845,17 +846,22 @@ public class MainActivity extends Activity {
   // Профіль користувача
   // ------------------------------------------------------------------
 
-  /** Готує списки ролі та факультету для форми профілю. */
+  /** Готує перемикач ролі та список факультетів. */
   private void setupProfileForm() {
-    List<String> roles = new ArrayList<>();
-    roles.add(getString(R.string.role_student));
-    roles.add(getString(R.string.role_teacher));
-    ArrayAdapter<String> roleAdapter = new ArrayAdapter<>(this,
-        R.layout.item_faculty_spinner, roles);
-    roleAdapter.setDropDownViewResource(R.layout.item_faculty_spinner);
-    roleSpinner.setAdapter(roleAdapter);
+    roleStudent.setOnClickListener(new View.OnClickListener() {
+      @Override
+      public void onClick(View view) {
+        selectRole(false);
+      }
+    });
+    roleTeacher.setOnClickListener(new View.OnClickListener() {
+      @Override
+      public void onClick(View view) {
+        selectRole(true);
+      }
+    });
 
-    List<String> facultyNames = new ArrayList<>();
+    facultyNames.clear();
     facultyIds.clear();
     facultyIds.add(null);
     facultyNames.add(getString(R.string.faculty_placeholder));
@@ -863,57 +869,123 @@ public class MainActivity extends Activity {
       facultyIds.add(entry.getKey());
       facultyNames.add(entry.getValue());
     }
-    ArrayAdapter<String> facultyAdapter = new ArrayAdapter<>(this,
+
+    facultyAdapter = new ArrayAdapter<>(this,
         R.layout.item_faculty_spinner, facultyNames);
     facultyAdapter.setDropDownViewResource(R.layout.item_faculty_spinner);
-    facultySpinner.setAdapter(facultyAdapter);
 
-    roleSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+    facultyPopup = new ListPopupWindow(this);
+    facultyPopup.setAdapter(facultyAdapter);
+    facultyPopup.setAnchorView(facultyField);
+    facultyPopup.setModal(true);
+    facultyPopup.setInputMethodMode(ListPopupWindow.INPUT_METHOD_NOT_NEEDED);
+    facultyPopup.setDropDownGravity(Gravity.START);
+    facultyPopup.setVerticalOffset(dp(4));
+    facultyPopup.setBackgroundDrawable(getDrawable(R.drawable.bg_faculty_popup));
+    facultyPopup.setOnItemClickListener(new AdapterView.OnItemClickListener() {
       @Override
-      public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-        updateRoleFields();
+      public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
+        selectFaculty(position);
       }
+    });
 
+    facultyField.setOnClickListener(new View.OnClickListener() {
       @Override
-      public void onNothingSelected(AdapterView<?> parent) {
-        updateRoleFields();
+      public void onClick(View view) {
+        showFacultyPopup();
       }
     });
   }
 
-  /** Заповнює форму збереженими даними користувача. */
-  private void fillProfileForm() {
-    if (data instanceof Teacher) {
-      roleSpinner.setSelection(1, false);
-      String name = ((Teacher) data).name;
-      teacherNameInput.setText(name == null ? "" : name);
-    } else {
-      roleSpinner.setSelection(0, false);
-      if (data instanceof Student) {
-        Student student = (Student) data;
-        int index = facultyIds.indexOf(student.faculty == null ? null : student.faculty.trim());
-        if (index > 0) {
-          facultySpinner.setSelection(index, false);
-        }
-        courseInput.setText(student.studyYear == null ? "" : student.studyYear);
-        groupInput.setText(student.group == null ? "" : student.group);
-      }
+  /** Показує список під полем; висота — 75% усіх пунктів. */
+  private void showFacultyPopup() {
+    int width = facultyField.getWidth();
+    if (width <= 0) {
+      return;
+    }
+    facultyPopup.setWidth(width);
+    facultyPopup.setHeight(facultyDropDownHeight(facultyAdapter, width));
+    facultyPopup.show();
+  }
+
+  /** Запам'ятовує вибраний факультет і показує його в полі. */
+  private void selectFaculty(int position) {
+    if (position < 0 || position >= facultyNames.size()) {
+      return;
+    }
+    setFacultySelection(position);
+    if (facultyPopup != null) {
+      facultyPopup.dismiss();
+    }
+  }
+
+  /** Виставляє факультет за індексом у списку. */
+  private void setFacultySelection(int position) {
+    if (position < 0 || position >= facultyNames.size()) {
+      position = 0;
+    }
+    facultySelection = position;
+    facultyField.setText(facultyNames.get(position));
+  }
+
+  /** Висота списку — висота перших 75% пунктів, решта прокручується. */
+  private int facultyDropDownHeight(ArrayAdapter<String> adapter, int width) {
+    int visible = Math.max(1, Math.round(adapter.getCount() * 0.75f));
+    int total = 0;
+    int widthSpec = View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY);
+    int heightSpec = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED);
+    ViewGroup parent = (ViewGroup) facultyField.getParent();
+    for (int position = 0; position < visible; position++) {
+      View item = adapter.getView(position, null, parent);
+      item.measure(widthSpec, heightSpec);
+      total += item.getMeasuredHeight();
+    }
+    return Math.max(1, total);
+  }
+
+  /** Перемикає роль студента або викладача. */
+  private void selectRole(boolean teacher) {
+    if (teacherSelected == teacher) {
+      return;
+    }
+    teacherSelected = teacher;
+    if (facultyPopup != null && facultyPopup.isShowing()) {
+      facultyPopup.dismiss();
     }
     updateRoleFields();
   }
 
-  /** Показує поля тієї ролі, яка вибрана у списку. */
+  /** Заповнює форму збереженими даними користувача. */
+  private void fillProfileForm() {
+    teacherSelected = data instanceof Teacher;
+
+    if (teacherSelected) {
+      String name = ((Teacher) data).name;
+      teacherNameInput.setText(name == null ? "" : name);
+    } else if (data instanceof Student) {
+      Student student = (Student) data;
+      int index = facultyIds.indexOf(student.faculty == null ? null : student.faculty.trim());
+      setFacultySelection(index > 0 ? index : 0);
+      courseInput.setText(student.studyYear == null ? "" : student.studyYear);
+      groupInput.setText(student.group == null ? "" : student.group);
+    }
+
+    updateRoleFields();
+  }
+
+  /** Показує поля вибраної ролі та підсвічує відповідну половину. */
   private void updateRoleFields() {
-    boolean teacher = roleSpinner.getSelectedItemPosition() == 1;
-    teacherFields.setVisibility(teacher ? View.VISIBLE : View.GONE);
-    studentFields.setVisibility(teacher ? View.GONE : View.VISIBLE);
+    roleStudent.setSelected(!teacherSelected);
+    roleTeacher.setSelected(teacherSelected);
+    teacherFields.setVisibility(teacherSelected ? View.VISIBLE : View.GONE);
+    studentFields.setVisibility(teacherSelected ? View.GONE : View.VISIBLE);
   }
 
   /** Перевіряє форму та зберігає дані користувача. */
   private void saveProfile() {
     final UserData entered;
 
-    if (roleSpinner.getSelectedItemPosition() == 1) {
+    if (teacherSelected) {
       String name = teacherNameInput.getText().toString().trim();
       if (name.isEmpty()) {
         toast(getString(R.string.msg_teacher_name_required));
@@ -921,7 +993,7 @@ public class MainActivity extends Activity {
       }
       entered = new Teacher(name);
     } else {
-      int position = facultySpinner.getSelectedItemPosition();
+      int position = facultySelection;
       String course = courseInput.getText().toString().trim();
       String group = groupInput.getText().toString().trim();
 
@@ -1087,6 +1159,9 @@ public class MainActivity extends Activity {
   @Override
   protected void onDestroy() {
     stopRefreshAnimation();
+    if (facultyPopup != null && facultyPopup.isShowing()) {
+      facultyPopup.dismiss();
+    }
     super.onDestroy();
   }
 
