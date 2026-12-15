@@ -3,9 +3,9 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/screen_bg"
-    android:fitsSystemWindows="true"
     android:orientation="vertical">
 
+    <!-- Шапка дня: логотип ліворуч, день тижня по центру. -->
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -14,19 +14,15 @@
         android:paddingTop="8dp"
         android:paddingEnd="20dp">
 
-        <TextView
-            android:id="@+id/btn_back"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+        <ImageView
+            android:id="@+id/header_logo"
+            android:layout_width="@dimen/day_logo_size"
+            android:layout_height="@dimen/day_logo_size"
             android:layout_gravity="start|center_vertical"
-            android:background="?android:attr/selectableItemBackgroundBorderless"
-            android:clickable="true"
-            android:focusable="true"
-            android:fontFamily="monospace"
-            android:padding="8dp"
-            android:text="@string/action_back"
-            android:textColor="@color/text_on_light"
-            android:textSize="14sp" />
+            android:adjustViewBounds="true"
+            android:contentDescription="@string/header_logo_description"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ifntung" />
 
         <TextView
             android:id="@+id/day_weekday"
@@ -53,6 +49,7 @@
         android:textStyle="bold" />
 
     <ScrollView
+        android:id="@+id/day_scroll"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"

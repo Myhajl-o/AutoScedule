@@ -1,45 +1,60 @@
 package com.auto.schedule;
 
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.app.NotificationManager;
-import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.graphics.Typeface;
 import android.os.Build;
 import android.os.Bundle;
-import android.util.DisplayMetrics;
+import android.view.GestureDetector;
+import android.view.Gravity;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewTreeObserver;
-import android.view.Window;
-import android.view.WindowManager;
-import android.view.animation.PathInterpolator;
 import android.widget.Button;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.auto.schedule.data.CreateSchedule;
 import com.auto.schedule.data.RetrieveSchedule;
 import com.auto.schedule.data.Storage;
+import com.auto.schedule.model.Lesson;
+import com.auto.schedule.model.LessonStatus;
 import com.auto.schedule.model.Schedule;
 import com.auto.schedule.model.UserData;
 import com.auto.schedule.model.UserRole;
 import com.auto.schedule.reminder.ReminderReceiver;
+import com.auto.schedule.ui.CalendarModel;
 import com.auto.schedule.ui.InputTeacherData;
 import com.auto.schedule.ui.InputUserData;
 import com.auto.schedule.ui.Registration;
-import com.auto.schedule.ui.ScheduleActivity;
 
 import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.YearMonth;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
 
 /**
- * Головний екран застосунку.
+ * Головний екран застосунку з нижньою навігацією.
  *
- * <p>Зверху — логотип, назва університету та кнопка профілю, знизу — три
- * дії: показати розклад на поточний день, показати весь тиждень і оновити
- * розклад. При першому запуску автоматично відкривається реєстрація, де
- * користувач вибирає роль — студента або викладача.</p>
+ * <p>Екран складається з трьох вкладок: «Розклад» (день), «Календар»
+ * (два місяці) і «Профіль» (дані користувача та дії). Під час запуску
+ * одразу відкривається «Розклад» на сьогодні — окремого меню немає.
+ * Вкладки не перестворюються, а лише перемикають видимість, тому стан
+ * (зокрема логотип у шапці дня) зберігається між переходами.</p>
  *
  * <p>Інтерфейс працює з тижневим розкладом ({@code List<Schedule>}), а
  * нагадування — лише з денним ({@code Schedule}). Після кожного оновлення
@@ -49,6 +64,34 @@ public class MainActivity extends Activity {
 
   private static final DateTimeFormatter STAMP_FORMAT =
       DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm");
+
+  private static final Locale UKRAINIAN = new Locale("uk", "UA");
+
+  private static final DateTimeFormatter WEEKDAY_FORMAT =
+      DateTimeFormatter.ofPattern("EEEE", UKRAINIAN);
+
+  private static final DateTimeFormatter DAY_NUMBER_FORMAT =
+      DateTimeFormatter.ofPattern("dd");
+
+  private static final DateTimeFormatter TIME_FORMAT =
+      DateTimeFormatter.ofPattern("HH:mm");
+
+  private static final DateTimeFormatter MONTH_FORMAT =
+      DateTimeFormatter.ofPattern("LLLL", UKRAINIAN);
+
+  /** Часи, які показуються завжди, навіть якщо пари немає. */
+  private static final LocalTime[] FIXED_TIMES = {
+      LocalTime.of(8, 0),
+      LocalTime.of(9, 30),
+      LocalTime.of(11, 0),
+      LocalTime.of(12, 50),
+      LocalTime.of(14, 20)
+  };
+
+  /** Скорочені дні тижня, понеділок перший. */
+  private static final String[] WEEKDAYS = {
+      "пн", "вт", "ср", "чт", "пт", "сб", "нд"
+  };
 
   /** Код запиту дозволу на повідомлення (Android 13+). */
   private static final int REQUEST_NOTIFICATIONS = 1;
@@ -62,25 +105,57 @@ public class MainActivity extends Activity {
   /** Тривалість зникнення шару стартового екрана. */
   private static final long SPLASH_FADE_MS = 200L;
 
+  /** Логотип у шапці дня менший за стартовий, тому під час польоту зменшується. */
+  private static final float SPLASH_LOGO_SCALE = 0.8f;
+
+  /** Мінімальна довжина горизонтального свайпу для зміни дня. */
+  private static final float SWIPE_MIN_DP = 60f;
+
+  private static final String STATE_TAB = "tab";
+  private static final String STATE_DATE = "date";
+
+  /** Вкладки нижньої навігації. */
+  private enum Tab {
+    DAY,
+    CALENDAR,
+    PROFILE
+  }
+
   /** Дані користувача, для якого завантажується розклад. */
   private UserData data;
 
   /** Останній завантажений тижневий розклад. */
   private List<Schedule> week;
 
-  /** Текст, який показується у профілі користувача. */
+  /** Текст, який показується на вкладці профілю. */
   private String statusText = "";
 
-  /** Логотип у шапці, який показується після польоту зі стартового екрана. */
+  /** Логотип у шапці дня, куди прилітає логотип зі стартового екрана. */
   private View headerLogo;
 
   /** Шар стартового екрана та логотип, що летить. */
   private View splashOverlay;
   private View splashLogo;
 
+  private Button tabDay;
+  private Button tabCalendar;
+  private Button tabProfile;
+
+  private View screenDay;
+  private View screenCalendar;
+  private View screenProfile;
+
+  private LinearLayout dayContainer;
+  private LinearLayout calendarContainer;
+  private ScrollView dayScroll;
+  private TextView dayWeekday;
+  private TextView dayNumber;
+  private TextView profileInfo;
   private Button updateButton;
 
-  /** Захищає від паралельних мережевих оновлень. */
+  /** Активна вкладка, день на вкладці «Розклад» і стан завантаження. */
+  private Tab tab = Tab.DAY;
+  private LocalDate dayDate = LocalDate.now();
   private boolean loading;
 
   @Override
@@ -92,26 +167,47 @@ public class MainActivity extends Activity {
     splashOverlay = findViewById(R.id.splash_overlay);
     splashLogo = findViewById(R.id.splash_logo);
 
+    tabDay = findViewById(R.id.tab_day);
+    tabCalendar = findViewById(R.id.tab_calendar);
+    tabProfile = findViewById(R.id.tab_profile);
+
+    screenDay = findViewById(R.id.screen_day);
+    screenCalendar = findViewById(R.id.screen_calendar);
+    screenProfile = findViewById(R.id.screen_profile);
+
+    dayScroll = findViewById(R.id.day_scroll);
+    dayContainer = findViewById(R.id.day_container);
+    dayWeekday = findViewById(R.id.day_weekday);
+    dayNumber = findViewById(R.id.day_number);
+    calendarContainer = findViewById(R.id.calendar_container);
+    profileInfo = findViewById(R.id.profile_info);
     updateButton = findViewById(R.id.btn_update_schedule);
 
-    findViewById(R.id.btn_profile).setOnClickListener(new View.OnClickListener() {
+    if (savedInstanceState != null) {
+      tab = parseTab(savedInstanceState.getString(STATE_TAB));
+      dayDate = readDate(savedInstanceState.getString(STATE_DATE));
+    }
+
+    tabDay.setOnClickListener(new View.OnClickListener() {
       @Override
       public void onClick(View view) {
-        showProfile();
+        dayDate = LocalDate.now();
+        showTab(Tab.DAY);
+        scrollDayToTop();
       }
     });
 
-    findViewById(R.id.btn_show_day).setOnClickListener(new View.OnClickListener() {
+    tabCalendar.setOnClickListener(new View.OnClickListener() {
       @Override
       public void onClick(View view) {
-        showDay();
+        showTab(Tab.CALENDAR);
       }
     });
 
-    findViewById(R.id.btn_show_week).setOnClickListener(new View.OnClickListener() {
+    tabProfile.setOnClickListener(new View.OnClickListener() {
       @Override
       public void onClick(View view) {
-        showWeek();
+        showTab(Tab.PROFILE);
       }
     });
 
@@ -122,8 +218,25 @@ public class MainActivity extends Activity {
       }
     });
 
+    findViewById(R.id.btn_change_status).setOnClickListener(new View.OnClickListener() {
+      @Override
+      public void onClick(View view) {
+        changeStatus();
+      }
+    });
+
+    findViewById(R.id.btn_change_data).setOnClickListener(new View.OnClickListener() {
+      @Override
+      public void onClick(View view) {
+        changeData();
+      }
+    });
+
+    setupDaySwipe();
+
     loader();
     draving();
+    showTab(tab);
 
     ReminderReceiver.scheduleDaily(this);
 
@@ -159,9 +272,28 @@ public class MainActivity extends Activity {
     // поверненні в застосунок і додатково запускаємо тихе оновлення.
     if (data != null) {
       week = Storage.loadScheduleFW(this);
-      draving();
+      renderTab();
       refreshWeek(true);
     }
+  }
+
+  @Override
+  protected void onSaveInstanceState(Bundle outState) {
+    super.onSaveInstanceState(outState);
+    outState.putString(STATE_TAB, tab.name());
+    outState.putString(STATE_DATE, dayDate.toString());
+  }
+
+  @Override
+  public void onBackPressed() {
+    // З календаря та профілю «назад» повертає на сьогоднішній розклад.
+    if (tab != Tab.DAY) {
+      dayDate = LocalDate.now();
+      showTab(Tab.DAY);
+      scrollDayToTop();
+      return;
+    }
+    super.onBackPressed();
   }
 
   // ------------------------------------------------------------------
@@ -213,8 +345,10 @@ public class MainActivity extends Activity {
     splashLogo.animate()
         .translationX(headerCenterX - splashCenterX)
         .translationY(headerCenterY - splashCenterY)
+        .scaleX(SPLASH_LOGO_SCALE)
+        .scaleY(SPLASH_LOGO_SCALE)
         .setDuration(SPLASH_FLIGHT_MS)
-        .setInterpolator(new PathInterpolator(0.4f, 0f, 0.2f, 1f))
+        .setInterpolator(new android.view.animation.PathInterpolator(0.4f, 0f, 0.2f, 1f))
         .withEndAction(new Runnable() {
           @Override
           public void run() {
@@ -252,7 +386,7 @@ public class MainActivity extends Activity {
     week = Storage.loadScheduleFW(this);
   }
 
-  /** Оновлює текст, який показується у вікні профілю. */
+  /** Оновлює текст, який показується на вкладці профілю. */
   private void draving() {
     StringBuilder text = new StringBuilder();
     if (data == null) {
@@ -294,47 +428,399 @@ public class MainActivity extends Activity {
   }
 
   // ------------------------------------------------------------------
-  // Профіль користувача
+  // Вкладки
   // ------------------------------------------------------------------
 
-  /** Відкриває вікно профілю з даними користувача та двома діями. */
-  private void showProfile() {
-    draving();
+  /** Перемикає видимість екранів і підсвічує активну вкладку. */
+  private void showTab(Tab target) {
+    tab = target;
 
-    View content = getLayoutInflater().inflate(R.layout.dialog_profile, null);
-    TextView info = content.findViewById(R.id.profile_info);
-    info.setText(statusText);
+    screenDay.setVisibility(target == Tab.DAY ? View.VISIBLE : View.GONE);
+    screenCalendar.setVisibility(target == Tab.CALENDAR ? View.VISIBLE : View.GONE);
+    screenProfile.setVisibility(target == Tab.PROFILE ? View.VISIBLE : View.GONE);
 
-    final AlertDialog dialog = new AlertDialog.Builder(this, R.style.AutoSchedule_DialogTheme)
-        .setTitle(R.string.dialog_profile_title)
-        .setView(content)
-        .create();
+    tabDay.setSelected(target == Tab.DAY);
+    tabCalendar.setSelected(target == Tab.CALENDAR);
+    tabProfile.setSelected(target == Tab.PROFILE);
 
-    content.findViewById(R.id.btn_change_status).setOnClickListener(new View.OnClickListener() {
-      @Override
-      public void onClick(View view) {
-        dialog.dismiss();
-        changeStatus();
-      }
-    });
+    renderTab();
+  }
 
-    content.findViewById(R.id.btn_change_data).setOnClickListener(new View.OnClickListener() {
-      @Override
-      public void onClick(View view) {
-        dialog.dismiss();
-        changeData();
-      }
-    });
-
-    dialog.show();
-
-    Window window = dialog.getWindow();
-    if (window != null) {
-      DisplayMetrics metrics = getResources().getDisplayMetrics();
-      window.setLayout((int) (metrics.widthPixels * 0.92f),
-          WindowManager.LayoutParams.WRAP_CONTENT);
+  /** Малює вміст активної вкладки. */
+  private void renderTab() {
+    switch (tab) {
+      case CALENDAR:
+        renderCalendar();
+        break;
+      case PROFILE:
+        renderProfile();
+        break;
+      default:
+        renderDay();
+        break;
     }
   }
+
+  private void renderDay() {
+    dayWeekday.setText(capitalize(WEEKDAY_FORMAT.format(dayDate)));
+    dayNumber.setText(DAY_NUMBER_FORMAT.format(dayDate));
+
+    dayContainer.removeAllViews();
+    if (week == null) {
+      showEmptyState(dayContainer);
+      return;
+    }
+
+    List<Lesson> lessons = CreateSchedule.selectDay(week, dayDate).sched;
+    Map<LocalTime, List<Lesson>> byStart = groupByStart(lessons);
+
+    // Статуси фіксуються на момент малювання екрана.
+    ZonedDateTime now = ZonedDateTime.now();
+    for (LocalTime time : slotTimes(lessons)) {
+      dayContainer.addView(slotRow(dayContainer, time, byStart.get(time), now));
+    }
+  }
+
+  private void renderCalendar() {
+    calendarContainer.removeAllViews();
+    if (week == null) {
+      showEmptyState(calendarContainer);
+      return;
+    }
+
+    LocalDate today = LocalDate.now();
+    Set<LocalDate> lessonDays = CalendarModel.lessonDays(week);
+    YearMonth first = CalendarModel.firstMonth(week, today);
+
+    addMonth(calendarContainer, first, lessonDays, today);
+    addMonth(calendarContainer, first.plusMonths(1), lessonDays, today);
+  }
+
+  private void renderProfile() {
+    draving();
+    profileInfo.setText(statusText);
+    updateButton.setEnabled(!loading);
+  }
+
+  /** Порожній стан: повідомлення та кнопка повторної спроби. */
+  private void showEmptyState(LinearLayout container) {
+    View empty = getLayoutInflater().inflate(R.layout.view_empty_schedule, container, false);
+    TextView message = empty.findViewById(R.id.empty_message);
+
+    if (data == null) {
+      message.setText(R.string.user_data_missing);
+    } else if (loading) {
+      message.setText(R.string.schedule_loading);
+    } else {
+      message.setText(R.string.schedule_empty);
+    }
+
+    empty.findViewById(R.id.btn_retry).setOnClickListener(new View.OnClickListener() {
+      @Override
+      public void onClick(View view) {
+        updateSchedule();
+      }
+    });
+    container.addView(empty);
+  }
+
+  // ------------------------------------------------------------------
+  // День
+  // ------------------------------------------------------------------
+
+  /**
+   * Горизонтальний свайп по розкладу дня перемикає день у межах
+   * завантаженого тижня. Вертикальний скрол обробляє сам ScrollView.
+   */
+  private void setupDaySwipe() {
+    final GestureDetector detector = new GestureDetector(this,
+        new GestureDetector.SimpleOnGestureListener() {
+          @Override
+          public boolean onDown(MotionEvent event) {
+            return true;
+          }
+
+          @Override
+          public boolean onFling(MotionEvent first, MotionEvent second,
+              float velocityX, float velocityY) {
+            if (first == null || second == null) {
+              return false;
+            }
+            float dx = second.getX() - first.getX();
+            float dy = second.getY() - first.getY();
+            if (Math.abs(dx) < dp(SWIPE_MIN_DP) || Math.abs(dx) < Math.abs(dy) * 1.5f) {
+              return false;
+            }
+            shiftDay(dx < 0 ? 1 : -1);
+            return true;
+          }
+        });
+
+    dayScroll.setOnTouchListener(new View.OnTouchListener() {
+      @Override
+      public boolean onTouch(View view, MotionEvent event) {
+        detector.onTouchEvent(event);
+        // Подію не споживаємо — інакше ScrollView не прокрутиться.
+        return false;
+      }
+    });
+  }
+
+  /** Зсуває день на {@code delta} у межах дат завантаженого тижня. */
+  private void shiftDay(int delta) {
+    if (week == null) {
+      toast(getString(R.string.schedule_empty));
+      return;
+    }
+
+    LocalDate today = LocalDate.now();
+    LocalDate first = today;
+    LocalDate last = today;
+    Set<LocalDate> lessonDays = CalendarModel.lessonDays(week);
+    if (!lessonDays.isEmpty()) {
+      first = Collections.min(lessonDays);
+      last = Collections.max(lessonDays);
+      // Сьогодні теж лишається досяжним, навіть якщо пар у цей день немає.
+      if (today.isBefore(first)) {
+        first = today;
+      }
+      if (today.isAfter(last)) {
+        last = today;
+      }
+    }
+
+    LocalDate next = dayDate.plusDays(delta);
+    if (next.isBefore(first) || next.isAfter(last)) {
+      return;
+    }
+
+    dayDate = next;
+    renderDay();
+    scrollDayToTop();
+  }
+
+  private void scrollDayToTop() {
+    dayScroll.scrollTo(0, 0);
+  }
+
+  /**
+   * Часи рядків: п'ять обов'язкових плюс будь-які інші початки пар,
+   * наприклад шоста пара після 14:20.
+   */
+  private List<LocalTime> slotTimes(List<Lesson> lessons) {
+    TreeSet<LocalTime> times = new TreeSet<>();
+    for (LocalTime time : FIXED_TIMES) {
+      times.add(time);
+    }
+    if (lessons != null) {
+      for (Lesson lesson : lessons) {
+        if (lesson != null && lesson.startsAt != null) {
+          times.add(minuteOf(lesson.startsAt.toLocalTime()));
+        }
+      }
+    }
+    return new ArrayList<>(times);
+  }
+
+  /** Групує пари з однаковим часом початку, зберігаючи порядок. */
+  private Map<LocalTime, List<Lesson>> groupByStart(List<Lesson> lessons) {
+    Map<LocalTime, List<Lesson>> slots = new LinkedHashMap<>();
+    if (lessons == null) {
+      return slots;
+    }
+    for (Lesson lesson : lessons) {
+      if (lesson == null || lesson.startsAt == null) {
+        continue;
+      }
+      LocalTime time = minuteOf(lesson.startsAt.toLocalTime());
+      List<Lesson> slot = slots.get(time);
+      if (slot == null) {
+        slot = new ArrayList<>();
+        slots.put(time, slot);
+      }
+      slot.add(lesson);
+    }
+    return slots;
+  }
+
+  private View slotRow(LinearLayout parent, LocalTime startsAt,
+      List<Lesson> lessons, ZonedDateTime now) {
+    View row = getLayoutInflater().inflate(R.layout.item_timeline_row, parent, false);
+
+    TextView time = row.findViewById(R.id.slot_time);
+    time.setText(TIME_FORMAT.format(startsAt));
+
+    LinearLayout cards = row.findViewById(R.id.slot_cards);
+    // Порожній слот лишається порожнім — картку не створюємо.
+    if (lessons != null) {
+      for (Lesson lesson : lessons) {
+        cards.addView(lessonCard(cards, lesson, now));
+      }
+    }
+    return row;
+  }
+
+  private static LocalTime minuteOf(LocalTime time) {
+    return time.withSecond(0).withNano(0);
+  }
+
+  private View lessonCard(LinearLayout parent, Lesson lesson, ZonedDateTime now) {
+    View card = getLayoutInflater().inflate(R.layout.item_lesson_card, parent, false);
+
+    TextView subject = card.findViewById(R.id.lesson_subject);
+    TextView teacher = card.findViewById(R.id.lesson_teacher);
+    TextView group = card.findViewById(R.id.lesson_group);
+    LinearLayout statusRow = card.findViewById(R.id.lesson_status_row);
+    ImageView statusIcon = card.findViewById(R.id.lesson_status_icon);
+    TextView statusText = card.findViewById(R.id.lesson_status);
+
+    subject.setText(lesson.subject == null ? "" : lesson.subject);
+
+    if (lesson.teacher == null || lesson.teacher.trim().isEmpty()) {
+      teacher.setVisibility(View.GONE);
+    } else {
+      teacher.setText(lesson.teacher);
+    }
+
+    if (lesson.group == null || lesson.group.trim().isEmpty()) {
+      group.setVisibility(View.GONE);
+    } else {
+      group.setText(lesson.group.trim());
+    }
+
+    LessonStatus status = LessonStatus.of(lesson.startsAt, lesson.endsAt, now);
+    if (status == null) {
+      statusRow.setVisibility(View.GONE);
+    } else {
+      int colorRes;
+      int textRes;
+      switch (status) {
+        case PAST:
+          colorRes = R.color.status_past;
+          textRes = R.string.status_past;
+          break;
+        case ONGOING:
+          colorRes = R.color.status_ongoing;
+          textRes = R.string.status_ongoing;
+          break;
+        default:
+          colorRes = R.color.status_upcoming;
+          textRes = R.string.status_upcoming;
+          break;
+      }
+
+      int color = getColor(colorRes);
+      statusIcon.setColorFilter(color);
+      statusText.setText(textRes);
+      statusText.setTextColor(color);
+    }
+    return card;
+  }
+
+  // ------------------------------------------------------------------
+  // Календар
+  // ------------------------------------------------------------------
+
+  private void addMonth(LinearLayout container, YearMonth month,
+      Set<LocalDate> lessonDays, LocalDate today) {
+    TextView title = new TextView(this);
+    title.setText(MONTH_FORMAT.format(month));
+    title.setTextColor(getColor(R.color.text_on_button));
+    title.setTextSize(24f);
+    title.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+    title.setPadding(0, dp(16), 0, dp(8));
+    container.addView(title);
+
+    container.addView(weekdayHeader());
+
+    List<CalendarModel.Cell> cells = CalendarModel.month(month, lessonDays, today);
+    for (int i = 0; i < cells.size(); i += 7) {
+      LinearLayout row = new LinearLayout(this);
+      row.setOrientation(LinearLayout.HORIZONTAL);
+      row.setLayoutParams(new LinearLayout.LayoutParams(
+          LinearLayout.LayoutParams.MATCH_PARENT,
+          LinearLayout.LayoutParams.WRAP_CONTENT));
+      for (int column = 0; column < 7; column++) {
+        row.addView(dayCell(cells.get(i + column)));
+      }
+      container.addView(row);
+    }
+  }
+
+  private LinearLayout weekdayHeader() {
+    LinearLayout row = new LinearLayout(this);
+    row.setOrientation(LinearLayout.HORIZONTAL);
+    row.setPadding(0, 0, 0, dp(6));
+
+    for (String weekday : WEEKDAYS) {
+      TextView label = new TextView(this);
+      label.setText(weekday);
+      label.setTextColor(getColor(R.color.text_dim_on_light));
+      label.setTextSize(12f);
+      label.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+      label.setGravity(Gravity.CENTER);
+      label.setLayoutParams(new LinearLayout.LayoutParams(
+          0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+      row.addView(label);
+    }
+    return row;
+  }
+
+  private FrameLayout dayCell(CalendarModel.Cell cell) {
+    FrameLayout container = new FrameLayout(this);
+    container.setLayoutParams(new LinearLayout.LayoutParams(
+        0, dp(48), 1f));
+
+    if (cell.isEmpty()) {
+      return container;
+    }
+
+    final LocalDate date = cell.date;
+    final int daySize = getResources().getDimensionPixelSize(R.dimen.calendar_day_size);
+
+    TextView day = new TextView(this);
+    FrameLayout.LayoutParams params =
+        new FrameLayout.LayoutParams(daySize, daySize, Gravity.CENTER);
+    day.setLayoutParams(params);
+    day.setGravity(Gravity.CENTER);
+    day.setText(String.valueOf(date.getDayOfMonth()));
+    day.setTextSize(14f);
+    day.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+
+    if (cell.today) {
+      day.setBackgroundResource(R.drawable.bg_calendar_day_today);
+      day.setTextColor(getColor(R.color.text_on_button));
+    } else if (cell.hasLessons) {
+      day.setBackgroundResource(R.drawable.bg_calendar_day_active);
+      day.setTextColor(getColor(R.color.text_on_button));
+    } else {
+      day.setBackgroundResource(R.drawable.bg_calendar_day_inactive);
+      day.setTextColor(getColor(R.color.calendar_inactive_text));
+    }
+
+    if (cell.hasLessons) {
+      day.setOnClickListener(new View.OnClickListener() {
+        @Override
+        public void onClick(View view) {
+          openDay(date);
+        }
+      });
+    }
+
+    container.addView(day);
+    return container;
+  }
+
+  /** Відкриває вибраний у календарі день на вкладці «Розклад». */
+  private void openDay(LocalDate date) {
+    dayDate = date;
+    showTab(Tab.DAY);
+    scrollDayToTop();
+  }
+
+  // ------------------------------------------------------------------
+  // Профіль користувача
+  // ------------------------------------------------------------------
 
   /** Змінює роль користувача (студент/викладач) і його дані. */
   private void changeStatus() {
@@ -405,36 +891,18 @@ public class MainActivity extends Activity {
     ReminderReceiver.scheduleReminders(this, null, LocalDate.now());
 
     week = null;
+    dayDate = LocalDate.now();
     Storage.saveScheduleFW(this, null);
     Storage.saveScheduleFD(this, null);
 
-    draving();
+    renderTab();
     toast("Дані збережено");
     refreshWeek(false);
   }
 
   // ------------------------------------------------------------------
-  // Дії кнопок
+  // Дії
   // ------------------------------------------------------------------
-
-  private void showDay() {
-    if (week == null) {
-      toast("Спочатку оновіть розклад");
-      return;
-    }
-    startActivity(new Intent(this, ScheduleActivity.class)
-        .putExtra(ScheduleActivity.EXTRA_MODE, ScheduleActivity.MODE_DAY)
-        .putExtra(ScheduleActivity.EXTRA_DATE, LocalDate.now().toString()));
-  }
-
-  private void showWeek() {
-    if (week == null) {
-      toast("Спочатку оновіть розклад");
-      return;
-    }
-    startActivity(new Intent(this, ScheduleActivity.class)
-        .putExtra(ScheduleActivity.EXTRA_MODE, ScheduleActivity.MODE_CALENDAR));
-  }
 
   private void updateSchedule() {
     if (data == null) {
@@ -455,7 +923,7 @@ public class MainActivity extends Activity {
           public void run() {
             if (entered == null) {
               toast("Реєстрацію скасовано");
-              draving();
+              renderTab();
               return;
             }
             applyUserData(entered);
@@ -480,7 +948,7 @@ public class MainActivity extends Activity {
     loading = true;
     updateButton.setEnabled(false);
     if (!silent) {
-      draving();
+      renderTab();
     }
 
     new Thread(new Runnable() {
@@ -504,6 +972,7 @@ public class MainActivity extends Activity {
               loading = false;
               updateButton.setEnabled(true);
               draving();
+              renderTab();
               if (!silent) {
                 toast("Розклад оновлено: " + week.size()
                     + (week.size() == 1 ? " день" : " днів"));
@@ -521,6 +990,7 @@ public class MainActivity extends Activity {
                 return;
               }
               draving();
+              renderTab();
               if (!silent) {
                 toast("Не вдалося оновити розклад: " + e.getMessage());
               }
@@ -570,5 +1040,39 @@ public class MainActivity extends Activity {
 
   private void toast(String text) {
     Toast.makeText(this, text, Toast.LENGTH_SHORT).show();
+  }
+
+  private int dp(float value) {
+    return Math.round(value * getResources().getDisplayMetrics().density);
+  }
+
+  /** Перша літера велика: {@code субота} → {@code Субота}. */
+  private static String capitalize(String value) {
+    if (value == null || value.isEmpty()) {
+      return value;
+    }
+    return value.substring(0, 1).toUpperCase(UKRAINIAN) + value.substring(1);
+  }
+
+  private static Tab parseTab(String value) {
+    if (value != null) {
+      try {
+        return Tab.valueOf(value);
+      } catch (IllegalArgumentException ignored) {
+        // невідоме значення — відкриваємо розклад
+      }
+    }
+    return Tab.DAY;
+  }
+
+  private LocalDate readDate(String value) {
+    if (value != null) {
+      try {
+        return LocalDate.parse(value);
+      } catch (RuntimeException ignored) {
+        // пошкоджене значення — показуємо сьогодні
+      }
+    }
+    return LocalDate.now();
   }
 }

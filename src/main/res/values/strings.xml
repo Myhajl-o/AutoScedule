@@ -2,19 +2,21 @@
 <resources>
   <string name="app_name">Розклад ІФНТУНГ</string>
 
-  <string name="header_title">Неофіційний розклад\nІвано-Франківського національного\nтехнічного університету\nнафти та газу</string>
   <string name="header_logo_description">Логотип ІФНТУНГ</string>
-  <string name="profile_content_description">Дані користувача</string>
 
-  <string name="dialog_profile_title">Дані користувача</string>
+  <string name="tab_day">Розклад</string>
+  <string name="tab_calendar">Календар</string>
+  <string name="tab_profile">Профіль</string>
+
   <string name="dialog_change_status_title">Змінити статус</string>
   <string name="btn_change_status">Змінити статус</string>
   <string name="btn_change_data">Змінити дані</string>
   <string name="msg_changes_cancelled">Зміни скасовано</string>
 
-  <string name="btn_show_day">Розклад на День</string>
-  <string name="btn_show_week">Весь Розклад</string>
-  <string name="btn_update_schedule">Оновити Розклад</string>
+  <string name="btn_update_schedule">Оновити розклад</string>
+  <string name="schedule_empty">Розклад не завантажено</string>
+  <string name="schedule_loading">Завантаження розкладу…</string>
+  <string name="user_data_missing">Дані користувача не задано</string>
 
   <string name="dialog_registration_title">Реєстрація</string>
   <string name="registration_role_prompt">Хто ви?</string>
@@ -37,7 +39,6 @@
   <string name="status_ongoing">триває</string>
   <string name="status_upcoming">не почалася</string>
 
-  <string name="action_back">← назад</string>
   <string name="action_next">Далі</string>
   <string name="action_save">Зберегти</string>
   <string name="action_close">Закрити</string>
