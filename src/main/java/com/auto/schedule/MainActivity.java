@@ -3,6 +3,7 @@ package com.auto.schedule;
 import android.app.Activity;
 import android.app.NotificationManager;
 import android.content.pm.PackageManager;
+import android.content.res.ColorStateList;
 import android.graphics.Typeface;
 import android.os.Build;
 import android.os.Bundle;
@@ -137,9 +138,9 @@ public class MainActivity extends Activity {
   private View splashOverlay;
   private View splashLogo;
 
-  private Button tabDay;
-  private Button tabCalendar;
-  private Button tabProfile;
+  private View tabDay;
+  private View tabCalendar;
+  private View tabProfile;
 
   private View screenDay;
   private View screenCalendar;
@@ -170,6 +171,8 @@ public class MainActivity extends Activity {
     tabDay = findViewById(R.id.tab_day);
     tabCalendar = findViewById(R.id.tab_calendar);
     tabProfile = findViewById(R.id.tab_profile);
+
+    tintTabIcons();
 
     screenDay = findViewById(R.id.screen_day);
     screenCalendar = findViewById(R.id.screen_calendar);
@@ -430,6 +433,14 @@ public class MainActivity extends Activity {
   // ------------------------------------------------------------------
   // Вкладки
   // ------------------------------------------------------------------
+
+  /** Іконки вкладок фарбуються тим самим селектором, що й підписи. */
+  private void tintTabIcons() {
+    ColorStateList tint = getColorStateList(R.color.tab_text);
+    ((ImageView) findViewById(R.id.tab_day_icon)).setImageTintList(tint);
+    ((ImageView) findViewById(R.id.tab_calendar_icon)).setImageTintList(tint);
+    ((ImageView) findViewById(R.id.tab_profile_icon)).setImageTintList(tint);
+  }
 
   /** Перемикає видимість екранів і підсвічує активну вкладку. */
   private void showTab(Tab target) {

@@ -6,10 +6,13 @@
   <dimen name="input_border">2dp</dimen>
   <dimen name="dialog_border">3dp</dimen>
 
-  <!-- Нижня навігація. -->
-  <dimen name="bottom_nav_height">56dp</dimen>
-  <dimen name="tab_gap">6dp</dimen>
-  <dimen name="tab_text_size">14sp</dimen>
+  <!-- Нижня панель навігації. -->
+  <dimen name="bottom_nav_height">60dp</dimen>
+  <dimen name="tab_line_height">1px</dimen>
+  <dimen name="tab_icon_size">20dp</dimen>
+  <dimen name="tab_text_size">11sp</dimen>
+  <dimen name="tab_pill_inset">6dp</dimen>
+  <dimen name="tab_pill_radius">12dp</dimen>
 
   <!-- Денний розклад. -->
   <dimen name="day_logo_size">48dp</dimen>
