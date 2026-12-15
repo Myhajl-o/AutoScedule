@@ -12,6 +12,12 @@ An Android app that shows a university timetable and reminds you about lessons.
 - Refreshes the schedule automatically every day at 7:30
 - After the last lesson, loads the next day's schedule and schedules its reminders
 
+## Screenshots
+
+| Schedule | Profile |
+|:---:|:---:|
+| ![Schedule](/screenshots/schedule.jpg) | ![Profile](/screenshots/profile.jpg) |
+
 ## Build
 
 ```bash
