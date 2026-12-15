@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Порожній стан розкладу: повідомлення й кнопка повторної спроби. -->
+<!-- Порожній стан розкладу: лише повідомлення, без кнопки. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -17,10 +17,5 @@
         android:text="@string/schedule_empty"
         android:textColor="@color/text_on_light"
         android:textSize="14sp" />
-
-    <com.auto.schedule.ui.TerminalButton
-        android:id="@+id/btn_retry"
-        style="@style/Widget.AutoSchedule.Button"
-        android:text="@string/btn_update_schedule" />
 
 </LinearLayout>

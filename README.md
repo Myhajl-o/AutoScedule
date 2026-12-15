@@ -4,17 +4,13 @@ An Android app that shows a university timetable and reminds you about lessons.
 
 ## Features
 
-- Loads the schedule from the university server
-- Shows the lessons of the current day
+- Bottom navigation with three tabs: schedule, calendar and profile
+- Day schedule with swipe navigation inside the loaded week
+- Month calendar that highlights days with lessons
+- Profile form for student or teacher data; the schedule can be refreshed manually
 - Sends a notification 10 minutes before a lesson starts
 - Refreshes the schedule automatically every day at 7:30
 - After the last lesson, loads the next day's schedule and schedules its reminders
-
-## Screenshots
-
-| Main screen | Schedule |
-|:---:|:---:|
-| ![Main screen](screenshots/main-menu.jpg) | ![Schedule](screenshots/schedule.jpg) |
 
 ## Build
 

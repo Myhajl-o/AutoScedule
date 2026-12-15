@@ -14,15 +14,6 @@
     <item name="android:textColorSecondary">@color/text_dim_on_light</item>
   </style>
 
-  <!-- Діалоги: фон #FFFBF0 із рамкою #DDA180, текст #676767. -->
-  <style name="AutoSchedule.DialogTheme" parent="android:Theme.Material.Light.Dialog.Alert">
-    <item name="android:windowBackground">@drawable/bg_dialog</item>
-    <item name="android:colorAccent">@color/text_on_light</item>
-    <item name="android:fontFamily">monospace</item>
-    <item name="android:textColorPrimary">@color/text_on_light</item>
-    <item name="android:textColorSecondary">@color/text_dim_on_light</item>
-  </style>
-
   <!-- Вкладка нижньої панелі: вертикально іконка й підпис під нею. -->
   <style name="Widget.AutoSchedule.Tab" parent="">
     <item name="android:layout_width">0dp</item>
@@ -101,16 +92,6 @@
     <item name="android:textColor">@color/text_on_light</item>
     <item name="android:textSize">14sp</item>
     <item name="android:textStyle">bold</item>
-  </style>
-
-  <!-- Варіант ролі у формі реєстрації. -->
-  <style name="Widget.AutoSchedule.Radio" parent="android:Widget.CompoundButton.RadioButton">
-    <item name="android:layout_width">match_parent</item>
-    <item name="android:layout_height">wrap_content</item>
-    <item name="android:layout_marginTop">8dp</item>
-    <item name="android:fontFamily">monospace</item>
-    <item name="android:textColor">@color/text_on_light</item>
-    <item name="android:textSize">16sp</item>
   </style>
 
 </resources>

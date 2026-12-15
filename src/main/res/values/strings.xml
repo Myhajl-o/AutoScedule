@@ -8,40 +8,36 @@
   <string name="tab_calendar">Календар</string>
   <string name="tab_profile">Профіль</string>
 
-  <string name="dialog_change_status_title">Змінити статус</string>
-  <string name="btn_change_status">Змінити статус</string>
-  <string name="btn_change_data">Змінити дані</string>
-  <string name="msg_changes_cancelled">Зміни скасовано</string>
+  <string name="action_refresh">Оновити розклад</string>
 
-  <string name="btn_update_schedule">Оновити розклад</string>
-  <string name="schedule_empty">Розклад не завантажено</string>
-  <string name="schedule_loading">Завантаження розкладу…</string>
-  <string name="user_data_missing">Дані користувача не задано</string>
-
-  <string name="dialog_registration_title">Реєстрація</string>
-  <string name="registration_role_prompt">Хто ви?</string>
+  <string name="profile_role_label">Хто ви?</string>
   <string name="role_student">Студент</string>
   <string name="role_teacher">Викладач</string>
-  <string name="msg_choose_role">Виберіть роль</string>
 
-  <string name="dialog_user_data_title">Дані студента</string>
   <string name="label_faculty">Факультет</string>
   <string name="faculty_placeholder">Оберіть факультет</string>
   <string name="label_course">Курс</string>
   <string name="label_group">Група</string>
-
-  <string name="dialog_teacher_data_title">Дані викладача</string>
   <string name="label_teacher_name">ПІБ викладача</string>
-  <string name="msg_teacher_name_required">Введіть ім\'я викладача</string>
 
+  <string name="hint_course">1–6</string>
+  <string name="hint_group">Наприклад, ІП-24-1</string>
+  <string name="hint_teacher_name">Прізвище Ім\'я</string>
+
+  <string name="msg_teacher_name_required">Введіть ім\'я викладача</string>
+  <string name="msg_invalid_course">Курс має бути числом від 1 до 6</string>
+  <string name="msg_group_required">Вкажіть групу</string>
+  <string name="msg_data_saved">Дані збережено</string>
+
+  <string name="schedule_empty">Розклад не завантажено</string>
+  <string name="schedule_loading">Завантаження розкладу…</string>
+  <string name="user_data_missing">Дані користувача не задано</string>
 
   <string name="status_past">минула</string>
   <string name="status_ongoing">триває</string>
   <string name="status_upcoming">не почалася</string>
 
-  <string name="action_next">Далі</string>
   <string name="action_save">Зберегти</string>
-  <string name="action_close">Закрити</string>
 
   <string name="notification_channel_name">Нагадування про пари</string>
   <string name="notification_channel_description">Повідомлення за 10 хвилин до початку пари</string>
