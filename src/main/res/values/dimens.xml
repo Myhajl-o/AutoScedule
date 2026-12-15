@@ -6,7 +6,13 @@
   <dimen name="input_border">2dp</dimen>
   <dimen name="dialog_border">3dp</dimen>
 
-  <!-- Повноекранний розклад. -->
+  <!-- Нижня навігація. -->
+  <dimen name="bottom_nav_height">56dp</dimen>
+  <dimen name="tab_gap">6dp</dimen>
+  <dimen name="tab_text_size">14sp</dimen>
+
+  <!-- Денний розклад. -->
+  <dimen name="day_logo_size">48dp</dimen>
   <dimen name="timeline_column_width">88dp</dimen>
   <dimen name="timeline_slot_min_height">150dp</dimen>
   <dimen name="calendar_day_size">40dp</dimen>
