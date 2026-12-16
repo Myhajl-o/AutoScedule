@@ -29,10 +29,12 @@ import android.widget.Toast;
 import com.auto.schedule.constants.Constants;
 import com.auto.schedule.data.CreateSchedule;
 import com.auto.schedule.data.RetrieveSchedule;
+import com.auto.schedule.data.ScheduleRange;
 import com.auto.schedule.data.Storage;
 import com.auto.schedule.model.Lesson;
 import com.auto.schedule.model.LessonStatus;
 import com.auto.schedule.model.Schedule;
+import com.auto.schedule.model.SchedulePeriod;
 import com.auto.schedule.model.Student;
 import com.auto.schedule.model.Teacher;
 import com.auto.schedule.model.UserData;
@@ -45,7 +47,6 @@ import java.time.YearMonth;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -57,7 +58,8 @@ import java.util.TreeSet;
  * Головний екран застосунку з нижньою навігацією.
  *
  * <p>Екран складається з трьох вкладок: «Розклад» (день), «Календар»
- * (два місяці) і «Профіль» (дані користувача та дії). Під час запуску
+ * (місяці з розкладом або вибір діапазону) і «Профіль» (дані
+ * користувача та дії). Під час запуску
  * одразу відкривається «Розклад» на сьогодні — окремого меню немає.
  * Вкладки не перестворюються, а лише перемикають видимість, тому стан
  * (зокрема логотип у шапці дня) зберігається між переходами.</p>
@@ -134,6 +136,22 @@ public class MainActivity extends Activity {
   /** Останній завантажений розклад за діапазон дат. */
   private List<Schedule> scheduleDays;
 
+  /** Час оновлення розкладу зберігається й читається окремо від днів. */
+  private ZonedDateTime scheduleUpdateTime;
+
+  /** Активний період календаря та власний діапазон для «На вибір». */
+  private SchedulePeriod period = SchedulePeriod.WEEK;
+  private ScheduleRange customRange;
+
+  /** Тимчасовий стан пікера «На вибір» (не зберігається до «готово»). */
+  private boolean pickerOpen;
+  private boolean pickerChoosingEnd;
+  private LocalDate pickerStart;
+  private LocalDate pickerEnd;
+
+  /** Номер останнього запиту, щоб відкидати застарілі відповіді. */
+  private int scheduleRequestId;
+
   /** Текст, який показується на вкладці профілю. */
   private String statusText = "";
 
@@ -155,9 +173,20 @@ public class MainActivity extends Activity {
   private LinearLayout dayContainer;
   private LinearLayout calendarContainer;
   private ScrollView dayScroll;
+  private ScrollView calendarScroll;
   private TextView dayWeekday;
   private TextView dayNumber;
   private TextView profileInfo;
+
+  /** Шапка календаря: звичайний вигляд і вибір діапазону. */
+  private View calendarNormalBar;
+  private View calendarPickerBar;
+  private TextView calendarRangeText;
+  private TextView calendarPeriodField;
+  private ListPopupWindow periodPopup;
+  private ArrayAdapter<String> periodAdapter;
+  private TextView calendarPickerPrompt;
+  private TextView calendarDone;
 
   /** Кнопка оновлення в шапці дня та її анімація обертання. */
   private ImageView refreshButton;
@@ -209,7 +238,14 @@ public class MainActivity extends Activity {
     dayContainer = findViewById(R.id.day_container);
     dayWeekday = findViewById(R.id.day_weekday);
     dayNumber = findViewById(R.id.day_number);
+    calendarScroll = findViewById(R.id.calendar_scroll);
     calendarContainer = findViewById(R.id.calendar_container);
+    calendarNormalBar = findViewById(R.id.calendar_normal_bar);
+    calendarPickerBar = findViewById(R.id.calendar_picker_bar);
+    calendarRangeText = findViewById(R.id.calendar_range_text);
+    calendarPeriodField = findViewById(R.id.calendar_period_field);
+    calendarPickerPrompt = findViewById(R.id.calendar_picker_prompt);
+    calendarDone = findViewById(R.id.calendar_done);
     profileInfo = findViewById(R.id.profile_info);
     refreshButton = findViewById(R.id.btn_refresh);
 
@@ -230,7 +266,7 @@ public class MainActivity extends Activity {
     tabDay.setOnClickListener(new View.OnClickListener() {
       @Override
       public void onClick(View view) {
-        dayDate = LocalDate.now();
+        dayDate = defaultDayDate();
         showTab(Tab.DAY);
         scrollDayToTop();
       }
@@ -265,6 +301,7 @@ public class MainActivity extends Activity {
     });
 
     setupDaySwipe();
+    setupCalendarPeriod();
 
     loader();
     setupProfileForm();
@@ -307,6 +344,7 @@ public class MainActivity extends Activity {
     // поверненні в застосунок і додатково запускаємо тихе оновлення.
     if (data != null) {
       scheduleDays = Storage.loadScheduleAll(this);
+      scheduleUpdateTime = Storage.loadScheduleUpdateTime(this);
       renderTab();
       refreshSchedule(true);
     }
@@ -321,9 +359,9 @@ public class MainActivity extends Activity {
 
   @Override
   public void onBackPressed() {
-    // З календаря та профілю «назад» повертає на сьогоднішній розклад.
+    // З календаря та профілю «назад» повертає на початковий день періоду.
     if (tab != Tab.DAY) {
-      dayDate = LocalDate.now();
+      dayDate = defaultDayDate();
       showTab(Tab.DAY);
       scrollDayToTop();
       return;
@@ -419,9 +457,19 @@ public class MainActivity extends Activity {
   private void loader() {
     data = UserData.fromValues(Storage.loadUserData(this));
     scheduleDays = Storage.loadScheduleAll(this);
+    scheduleUpdateTime = Storage.loadScheduleUpdateTime(this);
+    period = Storage.loadSchedulePeriod(this);
+    customRange = Storage.loadCustomScheduleRange(this);
+    if (period == SchedulePeriod.CUSTOM && customRange == null) {
+      period = SchedulePeriod.WEEK;
+      Storage.saveSchedulePeriod(this, period);
+    }
   }
 
-  /** Оновлює текст унизу профілю: стан розкладу та час оновлення. */
+  /**
+   * Оновлює текст унизу профілю: стан розкладу та час оновлення.
+   * Час береться з окремого запису сховища, а не з днів розкладу.
+   */
   private void draving() {
     StringBuilder text = new StringBuilder();
     if (loading) {
@@ -431,24 +479,17 @@ public class MainActivity extends Activity {
     } else {
       int dayCount = scheduleDays.size();
       int lessons = 0;
-      ZonedDateTime updated = null;
       for (Schedule day : scheduleDays) {
-        if (day == null) {
-          continue;
-        }
-        if (day.sched != null) {
+        if (day != null && day.sched != null) {
           lessons += day.sched.size();
-        }
-        if (updated == null) {
-          updated = day.updateTime;
         }
       }
       text.append("Розклад: ").append(dayCount)
           .append(dayCount == 1 ? " день" : " днів")
           .append(", ").append(lessons)
           .append(lessons == 1 ? " заняття" : " занять");
-      if (updated != null) {
-        text.append("\nОновлено: ").append(STAMP_FORMAT.format(updated));
+      if (scheduleUpdateTime != null) {
+        text.append("\nОновлено: ").append(STAMP_FORMAT.format(scheduleUpdateTime));
       }
     }
 
@@ -518,14 +559,281 @@ public class MainActivity extends Activity {
   }
 
   private void renderCalendar() {
+    updateCalendarTopBar();
     calendarContainer.removeAllViews();
 
+    if (pickerOpen) {
+      renderPickerCalendar();
+    } else {
+      renderNormalCalendar();
+    }
+  }
+
+  /** Оновлює шапку календаря відповідно до режиму та вибраного періоду. */
+  private void updateCalendarTopBar() {
+    if (pickerOpen) {
+      calendarNormalBar.setVisibility(View.GONE);
+      calendarPickerBar.setVisibility(View.VISIBLE);
+      calendarPickerPrompt.setText(pickerChoosingEnd
+          ? R.string.calendar_pick_to
+          : R.string.calendar_pick_from);
+      boolean doneEnabled = pickerChoosingEnd
+          ? pickerEnd != null
+          : pickerStart != null;
+      calendarDone.setEnabled(doneEnabled);
+      if (doneEnabled) {
+        calendarDone.setBackgroundResource(R.drawable.bg_calendar_done);
+        calendarDone.setTextColor(getColor(R.color.text_on_button));
+      } else {
+        calendarDone.setBackground(null);
+        calendarDone.setTextColor(getColor(R.color.calendar_inactive_text));
+      }
+      return;
+    }
+
+    calendarNormalBar.setVisibility(View.VISIBLE);
+    calendarPickerBar.setVisibility(View.GONE);
+    calendarRangeText.setText(activeRange().displayText());
+    calendarPeriodField.setText(periodLabel(period));
+  }
+
+  /** Звичайний календар: лише місяці, у яких є заняття. */
+  private void renderNormalCalendar() {
+    Set<LocalDate> lessonDays = CalendarModel.lessonDays(scheduleDays);
+    List<YearMonth> months = CalendarModel.monthsWithLessons(lessonDays);
+    if (months.isEmpty()) {
+      showCalendarEmptyState();
+      return;
+    }
+
+    LocalDate today = LocalDate.now();
+    for (YearMonth month : months) {
+      addMonth(calendarContainer, month, lessonDays, today, false);
+    }
+  }
+
+  /** Календар вибору діапазону: увесь навчальний рік, вересень–червень. */
+  private void renderPickerCalendar() {
     LocalDate today = LocalDate.now();
     Set<LocalDate> lessonDays = CalendarModel.lessonDays(scheduleDays);
-    YearMonth first = CalendarModel.firstMonth(scheduleDays, today);
+    for (YearMonth month : CalendarModel.academicMonths(today)) {
+      addMonth(calendarContainer, month, lessonDays, today, true);
+    }
+  }
 
-    addMonth(calendarContainer, first, lessonDays, today);
-    addMonth(calendarContainer, first.plusMonths(1), lessonDays, today);
+  private void showCalendarEmptyState() {
+    View empty = getLayoutInflater().inflate(R.layout.view_empty_schedule,
+        calendarContainer, false);
+    TextView message = empty.findViewById(R.id.empty_message);
+    if (data == null) {
+      message.setText(R.string.user_data_missing);
+    } else if (loading) {
+      message.setText(R.string.schedule_loading);
+    } else {
+      message.setText(R.string.calendar_empty);
+    }
+    calendarContainer.addView(empty);
+  }
+
+  private ScheduleRange activeRange() {
+    switch (period) {
+      case DAY:
+        return ScheduleRange.forDay(LocalDate.now());
+      case CUSTOM:
+        return customRange == null ? ScheduleRange.current() : customRange;
+      case WEEK:
+      default:
+        return ScheduleRange.current();
+    }
+  }
+
+  private String periodLabel(SchedulePeriod value) {
+    switch (value) {
+      case DAY:
+        return getString(R.string.calendar_period_day);
+      case CUSTOM:
+        return getString(R.string.calendar_period_custom);
+      case WEEK:
+      default:
+        return getString(R.string.calendar_period_week);
+    }
+  }
+
+  /** Готує випадаючий список періодів і кнопки режиму «На вибір». */
+  private void setupCalendarPeriod() {
+    final String[] labels = {
+        getString(R.string.calendar_period_week),
+        getString(R.string.calendar_period_day),
+        getString(R.string.calendar_period_custom)
+    };
+    periodAdapter = new ArrayAdapter<>(this,
+        R.layout.item_faculty_spinner, labels);
+    periodAdapter.setDropDownViewResource(R.layout.item_faculty_spinner);
+
+    periodPopup = new ListPopupWindow(this);
+    periodPopup.setAdapter(periodAdapter);
+    periodPopup.setAnchorView(calendarPeriodField);
+    periodPopup.setModal(true);
+    periodPopup.setInputMethodMode(ListPopupWindow.INPUT_METHOD_NOT_NEEDED);
+    periodPopup.setDropDownGravity(Gravity.END);
+    periodPopup.setVerticalOffset(dp(4));
+    periodPopup.setBackgroundDrawable(getDrawable(R.drawable.bg_faculty_popup));
+    periodPopup.setOnItemClickListener(new AdapterView.OnItemClickListener() {
+      @Override
+      public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
+        if (periodPopup != null) {
+          periodPopup.dismiss();
+        }
+        SchedulePeriod[] values = SchedulePeriod.values();
+        if (position >= 0 && position < values.length) {
+          choosePeriod(values[position]);
+        }
+      }
+    });
+
+    calendarPeriodField.setOnClickListener(new View.OnClickListener() {
+      @Override
+      public void onClick(View view) {
+        showPeriodPopup();
+      }
+    });
+
+    findViewById(R.id.calendar_cancel).setOnClickListener(new View.OnClickListener() {
+      @Override
+      public void onClick(View view) {
+        cancelPicker();
+      }
+    });
+
+    calendarDone.setOnClickListener(new View.OnClickListener() {
+      @Override
+      public void onClick(View view) {
+        onPickerDone();
+      }
+    });
+  }
+
+  private void showPeriodPopup() {
+    int width = calendarPeriodField.getWidth();
+    if (width <= 0) {
+      return;
+    }
+    periodPopup.setWidth(width);
+    periodPopup.show();
+  }
+
+  /** Обробляє вибір пункту «Період». */
+  private void choosePeriod(SchedulePeriod chosen) {
+    if (chosen == SchedulePeriod.CUSTOM) {
+      openPicker();
+      return;
+    }
+    if (period == chosen) {
+      calendarPeriodField.setText(periodLabel(period));
+      return;
+    }
+
+    period = chosen;
+    pickerOpen = false;
+    pickerChoosingEnd = false;
+    pickerStart = null;
+    pickerEnd = null;
+    dayDate = defaultDayDate();
+    Storage.saveSchedulePeriod(this, period);
+
+    // Старий розклад належав іншому періоду — видаляємо його одразу.
+    clearSavedSchedule();
+    renderTab();
+    refreshSchedule(false);
+  }
+
+  private void openPicker() {
+    pickerOpen = true;
+    pickerChoosingEnd = false;
+    pickerStart = null;
+    pickerEnd = null;
+    calendarScroll.scrollTo(0, 0);
+    renderCalendar();
+  }
+
+  private void cancelPicker() {
+    pickerOpen = false;
+    pickerChoosingEnd = false;
+    pickerStart = null;
+    pickerEnd = null;
+    renderCalendar();
+  }
+
+  private void onPickerDateClicked(LocalDate date) {
+    if (!pickerOpen) {
+      return;
+    }
+    if (pickerChoosingEnd) {
+      if (!CalendarModel.isPickerDateClickable(date, pickerStart, true)) {
+        return;
+      }
+      pickerEnd = date;
+    } else {
+      pickerStart = date;
+      pickerEnd = null;
+    }
+    renderCalendarPreservingScroll();
+  }
+
+  private void onPickerDone() {
+    if (!pickerOpen) {
+      return;
+    }
+    if (!pickerChoosingEnd) {
+      if (pickerStart == null) {
+        return;
+      }
+      pickerChoosingEnd = true;
+      pickerEnd = null;
+      renderCalendarPreservingScroll();
+      return;
+    }
+    if (pickerStart == null || pickerEnd == null) {
+      return;
+    }
+
+    ScheduleRange range = ScheduleRange.of(pickerStart, pickerEnd);
+    period = SchedulePeriod.CUSTOM;
+    customRange = range;
+    if (!range.contains(dayDate)) {
+      dayDate = range.start;
+    }
+    pickerOpen = false;
+    pickerChoosingEnd = false;
+    pickerStart = null;
+    pickerEnd = null;
+    Storage.saveSchedulePeriod(this, period);
+    Storage.saveCustomScheduleRange(this, range);
+
+    // Новий період починається з чистого аркуша: старий кеш видаляємо.
+    clearSavedSchedule();
+    renderTab();
+    refreshSchedule(false);
+  }
+
+  private void clearSavedSchedule() {
+    scheduleDays = null;
+    scheduleUpdateTime = null;
+    Storage.saveScheduleAll(this, null);
+    Storage.saveScheduleUpdateTime(this, null);
+    draving();
+  }
+
+  /** Перемальовує календар, не втрачаючи позицію прокрутки пікера. */
+  private void renderCalendarPreservingScroll() {
+    final int scrollY = calendarScroll.getScrollY();
+    renderCalendar();
+    calendarScroll.post(new Runnable() {
+      @Override
+      public void run() {
+        calendarScroll.scrollTo(0, scrollY);
+      }
+    });
   }
 
   private void renderProfile() {
@@ -591,27 +899,21 @@ public class MainActivity extends Activity {
     });
   }
 
-  /** Зсуває день на {@code delta} у межах дат завантаженого діапазону. */
+  /** Зсуває день на {@code delta} лише в межах активного періоду. */
   private void shiftDay(int delta) {
     if (scheduleDays == null) {
       toast(getString(R.string.schedule_empty));
       return;
     }
 
-    LocalDate today = LocalDate.now();
-    LocalDate first = today;
-    LocalDate last = today;
-    Set<LocalDate> lessonDays = CalendarModel.lessonDays(scheduleDays);
-    if (!lessonDays.isEmpty()) {
-      first = Collections.min(lessonDays);
-      last = Collections.max(lessonDays);
-      // Сьогодні теж лишається досяжним, навіть якщо пар у цей день немає.
-      if (today.isBefore(first)) {
-        first = today;
-      }
-      if (today.isAfter(last)) {
-        last = today;
-      }
+    ScheduleRange range = activeRange();
+    LocalDate first = range.start;
+    LocalDate last = range.end;
+    if (dayDate.isBefore(first) || dayDate.isAfter(last)) {
+      dayDate = dayDate.isBefore(first) ? first : last;
+      renderDay();
+      scrollDayToTop();
+      return;
     }
 
     LocalDate next = dayDate.plusDays(delta);
@@ -622,6 +924,19 @@ public class MainActivity extends Activity {
     dayDate = next;
     renderDay();
     scrollDayToTop();
+  }
+
+  /**
+   * Початковий день для вкладки «Розклад». Для власного періоду, який не
+   * містить сьогодні, це початок вибраного діапазону.
+   */
+  private LocalDate defaultDayDate() {
+    LocalDate today = LocalDate.now();
+    if (period == SchedulePeriod.CUSTOM && customRange != null
+        && !customRange.contains(today)) {
+      return customRange.start;
+    }
+    return today;
   }
 
   private void scrollDayToTop() {
@@ -747,7 +1062,7 @@ public class MainActivity extends Activity {
   // ------------------------------------------------------------------
 
   private void addMonth(LinearLayout container, YearMonth month,
-      Set<LocalDate> lessonDays, LocalDate today) {
+      Set<LocalDate> lessonDays, LocalDate today, boolean pickerMode) {
     TextView title = new TextView(this);
     title.setText(MONTH_FORMAT.format(month));
     title.setTextColor(getColor(R.color.text_on_button));
@@ -766,7 +1081,7 @@ public class MainActivity extends Activity {
           LinearLayout.LayoutParams.MATCH_PARENT,
           LinearLayout.LayoutParams.WRAP_CONTENT));
       for (int column = 0; column < 7; column++) {
-        row.addView(dayCell(cells.get(i + column)));
+        row.addView(dayCell(cells.get(i + column), pickerMode));
       }
       container.addView(row);
     }
@@ -791,7 +1106,7 @@ public class MainActivity extends Activity {
     return row;
   }
 
-  private FrameLayout dayCell(CalendarModel.Cell cell) {
+  private FrameLayout dayCell(CalendarModel.Cell cell, boolean pickerMode) {
     FrameLayout container = new FrameLayout(this);
     container.setLayoutParams(new LinearLayout.LayoutParams(
         0, dp(48), 1f));
@@ -812,24 +1127,48 @@ public class MainActivity extends Activity {
     day.setTextSize(14f);
     day.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
 
-    if (cell.today) {
-      day.setBackgroundResource(R.drawable.bg_calendar_day_today);
-      day.setTextColor(getColor(R.color.text_on_button));
-    } else if (cell.hasLessons) {
-      day.setBackgroundResource(R.drawable.bg_calendar_day_active);
-      day.setTextColor(getColor(R.color.text_on_button));
+    if (pickerMode) {
+      boolean selected = date.equals(pickerStart) || date.equals(pickerEnd);
+      boolean clickable = CalendarModel.isPickerDateClickable(
+          date, pickerStart, pickerChoosingEnd);
+      if (selected) {
+        day.setBackgroundResource(R.drawable.bg_calendar_day_selected);
+        day.setTextColor(getColor(R.color.text_on_button));
+      } else if (!clickable) {
+        day.setBackgroundResource(R.drawable.bg_calendar_day_inactive);
+        day.setTextColor(getColor(R.color.calendar_inactive_text));
+      } else {
+        day.setBackgroundResource(R.drawable.bg_calendar_day_active);
+        day.setTextColor(getColor(R.color.text_on_button));
+      }
+      if (clickable) {
+        day.setOnClickListener(new View.OnClickListener() {
+          @Override
+          public void onClick(View view) {
+            onPickerDateClicked(date);
+          }
+        });
+      }
     } else {
-      day.setBackgroundResource(R.drawable.bg_calendar_day_inactive);
-      day.setTextColor(getColor(R.color.calendar_inactive_text));
-    }
+      if (cell.today) {
+        day.setBackgroundResource(R.drawable.bg_calendar_day_today);
+        day.setTextColor(getColor(R.color.text_on_button));
+      } else if (cell.hasLessons) {
+        day.setBackgroundResource(R.drawable.bg_calendar_day_active);
+        day.setTextColor(getColor(R.color.text_on_button));
+      } else {
+        day.setBackgroundResource(R.drawable.bg_calendar_day_inactive);
+        day.setTextColor(getColor(R.color.calendar_inactive_text));
+      }
 
-    if (cell.hasLessons) {
-      day.setOnClickListener(new View.OnClickListener() {
-        @Override
-        public void onClick(View view) {
-          openDay(date);
-        }
-      });
+      if (cell.hasLessons) {
+        day.setOnClickListener(new View.OnClickListener() {
+          @Override
+          public void onClick(View view) {
+            openDay(date);
+          }
+        });
+      }
     }
 
     container.addView(day);
@@ -1045,8 +1384,10 @@ public class MainActivity extends Activity {
     ReminderReceiver.scheduleReminders(this, null, LocalDate.now());
 
     scheduleDays = null;
-    dayDate = LocalDate.now();
+    scheduleUpdateTime = null;
+    dayDate = defaultDayDate();
     Storage.saveScheduleAll(this, null);
+    Storage.saveScheduleUpdateTime(this, null);
     Storage.saveScheduleFD(this, null);
 
     // Показуємо збережений варіант: група, наприклад, зберігається у
@@ -1070,18 +1411,21 @@ public class MainActivity extends Activity {
   }
 
   /**
-   * Завантажує розклад за типовим діапазоном і зберігає його для UI та
-   * нагадувань.
+   * Завантажує розклад за активним періодом і зберігає його для UI та
+   * нагадувань. Для «Тиждень»/«День» діапазон щоразу рахується від
+   * поточної дати, а для «На вибір» використовується збережений діапазон.
    *
    * @param silent {@code true} — не показувати повідомлення про помилку
    *               (фонове оновлення під час відкриття застосунку)
    */
   private void refreshSchedule(final boolean silent) {
-    if (loading || data == null) {
+    if (data == null) {
       return;
     }
 
     final UserData requestData = data;
+    final ScheduleRange requestRange = activeRange();
+    final int requestId = ++scheduleRequestId;
     loading = true;
     startRefreshAnimation();
     if (!silent) {
@@ -1092,10 +1436,14 @@ public class MainActivity extends Activity {
       @Override
       public void run() {
         try {
-          final List<Schedule> fetched = new RetrieveSchedule().retrieve(requestData);
+          final List<Schedule> fetched =
+              new RetrieveSchedule().retrieve(requestData, requestRange);
           runOnUiThread(new Runnable() {
             @Override
             public void run() {
+              if (requestId != scheduleRequestId) {
+                return;
+              }
               if (requestData != data) {
                 // Дані змінилися, поки тривав запит — результат уже неактуальний.
                 loading = false;
@@ -1104,7 +1452,9 @@ public class MainActivity extends Activity {
                 return;
               }
               scheduleDays = fetched;
+              scheduleUpdateTime = updateTimeOf(fetched);
               Storage.saveScheduleAll(MainActivity.this, scheduleDays);
+              Storage.saveScheduleUpdateTime(MainActivity.this, scheduleUpdateTime);
               ReminderReceiver.scheduleFromDays(MainActivity.this, scheduleDays);
               loading = false;
               stopRefreshAnimation();
@@ -1120,6 +1470,9 @@ public class MainActivity extends Activity {
           runOnUiThread(new Runnable() {
             @Override
             public void run() {
+              if (requestId != scheduleRequestId) {
+                return;
+              }
               loading = false;
               stopRefreshAnimation();
               if (requestData != data) {
@@ -1138,8 +1491,24 @@ public class MainActivity extends Activity {
     }, "update-schedule").start();
   }
 
+  /** Час оновлення з відповіді сервера; якщо днів немає — поточний час. */
+  private static ZonedDateTime updateTimeOf(List<Schedule> days) {
+    if (days != null) {
+      for (Schedule day : days) {
+        if (day != null && day.updateTime != null) {
+          return day.updateTime;
+        }
+      }
+    }
+    return ZonedDateTime.now();
+  }
+
   /** Запускає обертання стрілки оновлення, поки триває запит. */
   private void startRefreshAnimation() {
+    if (refreshAnimation != null) {
+      refreshAnimation.cancel();
+      refreshAnimation = null;
+    }
     refreshButton.setEnabled(false);
     refreshAnimation = ObjectAnimator.ofFloat(refreshButton, View.ROTATION, 0f, 360f);
     refreshAnimation.setDuration(900L);
@@ -1163,6 +1532,9 @@ public class MainActivity extends Activity {
     stopRefreshAnimation();
     if (facultyPopup != null && facultyPopup.isShowing()) {
       facultyPopup.dismiss();
+    }
+    if (periodPopup != null && periodPopup.isShowing()) {
+      periodPopup.dismiss();
     }
     super.onDestroy();
   }

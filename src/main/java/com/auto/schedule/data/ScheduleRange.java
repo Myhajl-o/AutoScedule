@@ -18,7 +18,7 @@ import java.util.Objects;
  */
 public final class ScheduleRange {
 
-  /** Кількість днів після сьогодні, які входять у типовий діапазон. */
+  /** Кількість календарних днів у типовому діапазоні. */
   public static final int DEFAULT_DAYS = 7;
 
   private static final DateTimeFormatter SERVER_DATE =
@@ -55,25 +55,27 @@ public final class ScheduleRange {
   }
 
   /**
-   * Типовий діапазон: від сьогодні до сьогодні + 7 днів включно.
+   * Типовий діапазон: сім днів починаючи зі сьогодні, тобто
+   * {@code [today, today + 7)}.
    *
-   * @return діапазон {@code today .. today + 7}
+   * @return діапазон {@code today .. today + 6}
    */
   public static ScheduleRange current() {
     return current(LocalDate.now());
   }
 
   /**
-   * Типовий діапазон для вказаного «сьогодні».
+   * Типовий діапазон для вказаного «сьогодні»: сім днів починаючи з
+   * {@code today}, тобто {@code [today, today + 7)}.
    *
    * @param today поточна дата
-   * @return діапазон {@code today .. today + 7}
+   * @return діапазон {@code today .. today + 6}
    */
   public static ScheduleRange current(LocalDate today) {
     if (today == null) {
       throw new IllegalArgumentException("Поточна дата не задана");
     }
-    return of(today, today.plusDays(DEFAULT_DAYS));
+    return of(today, today.plusDays(DEFAULT_DAYS - 1));
   }
 
   /**
@@ -116,6 +118,14 @@ public final class ScheduleRange {
   /** @return кінцева дата у форматі сервера {@code dd.MM.yyyy} */
   public String endText() {
     return SERVER_DATE.format(end);
+  }
+
+  /**
+   * @return текст для інтерфейсу: одна дата або {@code start-end}
+   *         без пробілів
+   */
+  public String displayText() {
+    return start.equals(end) ? startText() : startText() + "-" + endText();
   }
 
   /** @return кількість календарних днів у діапазоні включно */

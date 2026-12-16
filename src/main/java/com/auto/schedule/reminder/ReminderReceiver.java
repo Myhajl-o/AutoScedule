@@ -12,14 +12,17 @@ import com.auto.schedule.data.CreateSchedule;
 import com.auto.schedule.data.RetrieveSchedule;
 import com.auto.schedule.data.ScheduleRange;
 import com.auto.schedule.data.Storage;
+import com.auto.schedule.model.Lesson;
 import com.auto.schedule.model.Message;
 import com.auto.schedule.model.Schedule;
+import com.auto.schedule.model.SchedulePeriod;
 import com.auto.schedule.model.UserData;
 
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
@@ -290,11 +293,12 @@ public class ReminderReceiver extends BroadcastReceiver {
   /**
    * Завантажує розклад за діапазоном і зберігає з нього лише потрібний день.
    *
-   * <p>Діапазон завжди містить типовий інтерфейсний діапазон
-   * ({@code today .. today + 7}) і потрібний для нагадувань {@code day}.
-   * Нагадування працюють із денним розкладом: весь діапазон у сховищі
-   * призначений лише для інтерфейсу. Тому після завантаження вибираємо
-   * {@code day} і зберігаємо його як {@code scheduleFD}.</p>
+   * <p>Діапазон завжди містить типовий інтерфейсний тиждень
+   * ({@code today .. today + 6}) і потрібний для нагадувань {@code day}.
+   * Нагадування працюють із денним розкладом, а {@code scheduleAll}
+   * оновлюється лише для режимів «Тиждень»/«День» (для власного діапазону
+   * його оновлює сам інтерфейс). Після завантаження вибираємо {@code day}
+   * і зберігаємо його як {@code scheduleFD}.</p>
    *
    * @return свіжий розклад на {@code day} або {@code null}, якщо оновлення не вдалося
    */
@@ -312,14 +316,57 @@ public class ReminderReceiver extends BroadcastReceiver {
       }
 
       Schedule fetched = CreateSchedule.selectDay(days, day);
-      // Увесь діапазон потрібен інтерфейсу, день — нагадуванням.
-      Storage.saveScheduleAll(context, days);
+      SchedulePeriod period = Storage.loadSchedulePeriod(context);
+      if (period != SchedulePeriod.CUSTOM) {
+        ScheduleRange uiRange = period == SchedulePeriod.DAY
+            ? ScheduleRange.forDay(LocalDate.now())
+            : ScheduleRange.current();
+        Storage.saveScheduleAll(context, sliceDays(days, uiRange));
+        Storage.saveScheduleUpdateTime(context, updateTimeOf(days));
+      }
       Storage.saveScheduleFD(context, fetched);
       return fetched;
     } catch (RuntimeException e) {
       Log.e(TAG, "Не вдалося оновити розклад на " + day, e);
       return null;
     }
+  }
+
+  /** Залишає лише дні, які належать активному діапазону інтерфейсу. */
+  private static List<Schedule> sliceDays(List<Schedule> days, ScheduleRange range) {
+    List<Schedule> result = new ArrayList<>();
+    if (days == null || range == null) {
+      return result;
+    }
+    for (Schedule day : days) {
+      if (day == null || day.sched == null || day.sched.isEmpty()) {
+        continue;
+      }
+      boolean inRange = false;
+      for (Lesson lesson : day.sched) {
+        if (lesson != null && lesson.startsAt != null
+            && range.contains(lesson.startsAt.toLocalDate())) {
+          inRange = true;
+          break;
+        }
+      }
+      if (inRange) {
+        result.add(day);
+      }
+    }
+    return result;
+  }
+
+  /** Час оновлення з відповіді сервера; якщо днів немає — поточний час. */
+  private static ZonedDateTime updateTimeOf(List<Schedule> days) {
+    if (days != null) {
+      for (Schedule day : days) {
+        if (day != null && day.updateTime != null) {
+          return day.updateTime;
+        }
+      }
+    }
+    return ZonedDateTime.now();
   }
 
   /** @return {@code true}, якщо збережений профіль досі збігається з {@code requested} */

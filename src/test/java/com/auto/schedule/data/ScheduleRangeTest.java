@@ -12,14 +12,14 @@ import java.time.LocalDate;
 public class ScheduleRangeTest {
 
   @Test
-  public void currentRangeIsTodayThroughTodayPlusSevenDays() {
+  public void currentRangeCoversSevenDaysFromToday() {
     LocalDate today = LocalDate.of(2026, 11, 11);
 
     ScheduleRange range = ScheduleRange.current(today);
 
     assertEquals(today, range.start);
-    assertEquals(LocalDate.of(2026, 11, 18), range.end);
-    assertEquals(8, range.days());
+    assertEquals(LocalDate.of(2026, 11, 17), range.end);
+    assertEquals(7, range.days());
   }
 
   @Test
@@ -29,7 +29,15 @@ public class ScheduleRangeTest {
 
     assertEquals("11.11.2026", range.startText());
     assertEquals("20.11.2026", range.endText());
+    assertEquals("11.11.2026-20.11.2026", range.displayText());
     assertEquals("11.11.2026 - 20.11.2026", range.toString());
+  }
+
+  @Test
+  public void displayTextShowsSingleDateForOneDay() {
+    ScheduleRange range = ScheduleRange.forDay(LocalDate.of(2026, 12, 17));
+
+    assertEquals("17.12.2026", range.displayText());
   }
 
   @Test
@@ -37,7 +45,7 @@ public class ScheduleRangeTest {
     ScheduleRange range = ScheduleRange.current(LocalDate.of(2027, 1, 5));
 
     assertEquals("05.01.2027", range.startText());
-    assertEquals("12.01.2027", range.endText());
+    assertEquals("11.01.2027", range.endText());
   }
 
   @Test
@@ -72,7 +80,7 @@ public class ScheduleRangeTest {
   @Test
   public void coveringExpandsRangeToIncludeDay() {
     ScheduleRange base = ScheduleRange.of(
-        LocalDate.of(2026, 11, 11), LocalDate.of(2026, 11, 18));
+        LocalDate.of(2026, 11, 11), LocalDate.of(2026, 11, 17));
 
     assertEquals(base, ScheduleRange.covering(base, LocalDate.of(2026, 11, 15)));
 
@@ -82,7 +90,7 @@ public class ScheduleRangeTest {
 
     ScheduleRange earlier = ScheduleRange.covering(base, LocalDate.of(2026, 11, 1));
     assertEquals(LocalDate.of(2026, 11, 1), earlier.start);
-    assertEquals(LocalDate.of(2026, 11, 18), earlier.end);
+    assertEquals(LocalDate.of(2026, 11, 17), earlier.end);
 
     assertEquals(ScheduleRange.forDay(LocalDate.of(2026, 11, 15)),
         ScheduleRange.covering(null, LocalDate.of(2026, 11, 15)));
