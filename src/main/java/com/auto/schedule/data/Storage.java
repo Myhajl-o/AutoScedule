@@ -29,7 +29,7 @@ import java.util.List;
  * </p>
  * <ul>
  *   <li>{@code scheduleFD} — розклад на один день для нагадувань;</li>
- *   <li>{@code scheduleFW} — увесь тиждень для інтерфейсу користувача.</li>
+ *   <li>{@code scheduleAll} — увесь завантажений діапазон для інтерфейсу.</li>
  * </ul>
  *
  * <p>
@@ -43,7 +43,10 @@ public final class Storage {
 
   private static final String KEY_USER_DATA = "userData";
   private static final String KEY_SCHEDULE_FD = "scheduleFD";
-  private static final String KEY_SCHEDULE_FW = "scheduleFW";
+  private static final String KEY_SCHEDULE_ALL = "scheduleAll";
+
+  /** Старий ключ тижневого розкладу; потрібен лише для міграції. */
+  private static final String KEY_SCHEDULE_FW_LEGACY = "scheduleFW";
 
   /** Старий ключ із часами, коли розклад ще зберігався без поділу на день/тиждень. */
   private static final String KEY_LEGACY_SCHEDULE = "schedule";
@@ -137,17 +140,20 @@ public final class Storage {
   }
 
   // ------------------------------------------------------------------
-  // Розклад на тиждень (для інтерфейсу)
+  // Розклад за весь завантажений діапазон (для інтерфейсу)
   // ------------------------------------------------------------------
 
   /**
-   * Зберігає тижневий розклад.
+   * Зберігає розклад за весь завантажений діапазон дат.
    *
    * @param schedule список днів; {@code null} очищає запис
    */
-  public static void saveScheduleFW(Context context, List<Schedule> schedule) {
+  public static void saveScheduleAll(Context context, List<Schedule> schedule) {
     if (schedule == null) {
-      prefs(context).edit().remove(KEY_SCHEDULE_FW).apply();
+      prefs(context).edit()
+          .remove(KEY_SCHEDULE_ALL)
+          .remove(KEY_SCHEDULE_FW_LEGACY)
+          .apply();
       return;
     }
 
@@ -158,15 +164,24 @@ public final class Storage {
       }
     }
     prefs(context).edit()
-        .putString(KEY_SCHEDULE_FW, json.toString())
+        .putString(KEY_SCHEDULE_ALL, json.toString())
+        .remove(KEY_SCHEDULE_FW_LEGACY)
         .apply();
   }
 
   /**
-   * @return збережений тижневий розклад або {@code null}, якщо його ще немає
+   * @return збережений розклад за весь діапазон або {@code null}, якщо його
+   *         ще немає
    */
-  public static List<Schedule> loadScheduleFW(Context context) {
-    String raw = prefs(context).getString(KEY_SCHEDULE_FW, null);
+  public static List<Schedule> loadScheduleAll(Context context) {
+    SharedPreferences shared = prefs(context);
+    String raw = shared.getString(KEY_SCHEDULE_ALL, null);
+    boolean migrated = false;
+    if (raw == null) {
+      // Міграція зі старого ключа, щоб після оновлення не втратити розклад.
+      raw = shared.getString(KEY_SCHEDULE_FW_LEGACY, null);
+      migrated = raw != null;
+    }
     if (raw == null) {
       Schedule legacy = loadLegacySchedule(context);
       return legacy == null ? null : Collections.singletonList(legacy);
@@ -174,14 +189,20 @@ public final class Storage {
 
     try {
       JSONArray json = new JSONArray(raw);
-      List<Schedule> week = new ArrayList<>(json.length());
+      List<Schedule> days = new ArrayList<>(json.length());
       for (int i = 0; i < json.length(); i++) {
         JSONObject day = json.optJSONObject(i);
         if (day != null) {
-          week.add(scheduleFromJson(day));
+          days.add(scheduleFromJson(day));
         }
       }
-      return week;
+      if (migrated) {
+        shared.edit()
+            .putString(KEY_SCHEDULE_ALL, raw)
+            .remove(KEY_SCHEDULE_FW_LEGACY)
+            .apply();
+      }
+      return days;
     } catch (JSONException | RuntimeException e) {
       return null;
     }

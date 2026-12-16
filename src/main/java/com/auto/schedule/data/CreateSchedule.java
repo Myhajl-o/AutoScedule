@@ -22,7 +22,7 @@ import java.util.regex.Pattern;
  * Перетворює HTML-сторінку розкладу (ПС-Розклад v.5.4) у модель
  * {@link Schedule}.
  *
- * <p>Сервер повертає розклад на кілька днів (зазвичай на тиждень), тому
+ * <p>Сервер повертає розклад за запитаний діапазон дат, тому
  * {@link #creating(String)} групує заняття за датами і повертає
  * {@code List<Schedule>} — по одному {@link Schedule} на день. Кожен
  * {@code Schedule}, як і раніше, містить заняття лише за один день.</p>
@@ -185,7 +185,7 @@ public class CreateSchedule {
   }
 
   /**
-   * Повний цикл: HTML → тижневий розклад.
+   * Повний цикл: HTML → розклад за діапазон дат.
    *
    * <p>Заняття групуються за датою; кожен елемент результату містить
    * заняття лише за один день. Дні впорядковані за датою, заняття в
@@ -219,17 +219,17 @@ public class CreateSchedule {
   }
 
   /**
-   * Вибирає з тижневого розкладу заняття за вказаний день.
+   * Вибирає з розкладу заняття за вказаний день.
    *
    * <p>Якщо такого дня у відповіді сервера немає, повертається порожній
-   * {@link Schedule} з часом оновлення тижня — це нормальна ситуація,
-   * наприклад для вихідного дня.</p>
+   * {@link Schedule} з часом оновлення всього розкладу — це нормальна
+   * ситуація, наприклад для вихідного дня.</p>
    *
-   * @param week тижневий розклад; може бути {@code null}
+   * @param days розклад за діапазон; може бути {@code null}
    * @param day  потрібна дата; не може бути {@code null}
    * @return розклад за цей день; ніколи не {@code null}
    */
-  public static Schedule selectDay(List<Schedule> week, LocalDate day) {
+  public static Schedule selectDay(List<Schedule> days, LocalDate day) {
     if (day == null) {
       throw new IllegalArgumentException("Дата розкладу не задана");
     }
@@ -237,8 +237,8 @@ public class CreateSchedule {
     List<Lesson> selected = new ArrayList<>();
     ZonedDateTime updateTime = null;
 
-    if (week != null) {
-      for (Schedule schedule : week) {
+    if (days != null) {
+      for (Schedule schedule : days) {
         if (schedule == null) {
           continue;
         }
@@ -289,12 +289,12 @@ public class CreateSchedule {
     }
 
     ZonedDateTime updateTime = ZonedDateTime.now();
-    List<Schedule> week = new ArrayList<>(byDay.size());
+    List<Schedule> days = new ArrayList<>(byDay.size());
     for (List<Lesson> dayLessons : byDay.values()) {
       Collections.sort(dayLessons, BY_START);
-      week.add(new Schedule(updateTime, dayLessons));
+      days.add(new Schedule(updateTime, dayLessons));
     }
-    return week;
+    return days;
   }
 
   /**

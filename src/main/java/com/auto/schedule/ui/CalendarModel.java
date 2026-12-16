@@ -16,7 +16,7 @@ import java.util.Set;
  *
  * <p>Клас не залежить від Android: його можна перевіряти звичайними
  * JUnit-тестами. Календар показує два місяці, а активними вважаються лише
- * дні, для яких у завантаженому тижні є заняття.</p>
+ * дні, для яких у завантаженому діапазоні дат є заняття.</p>
  */
 public final class CalendarModel {
 
@@ -24,36 +24,36 @@ public final class CalendarModel {
     // утилітарний клас: лише статичні методи
   }
 
-  /** @return дати, для яких у тижневому розкладі є хоча б одна пара */
-  public static Set<LocalDate> lessonDays(List<Schedule> week) {
-    Set<LocalDate> days = new HashSet<>();
-    if (week == null) {
-      return days;
+  /** @return дати, для яких у завантаженому розкладі є хоча б одна пара */
+  public static Set<LocalDate> lessonDays(List<Schedule> days) {
+    Set<LocalDate> result = new HashSet<>();
+    if (days == null) {
+      return result;
     }
 
-    for (Schedule day : week) {
+    for (Schedule day : days) {
       if (day == null || day.sched == null || day.sched.isEmpty()) {
         continue;
       }
       for (Lesson lesson : day.sched) {
         if (lesson != null && lesson.startsAt != null) {
-          days.add(lesson.startsAt.toLocalDate());
+          result.add(lesson.startsAt.toLocalDate());
         }
       }
     }
-    return days;
+    return result;
   }
 
   /**
-   * Перший місяць календаря: місяць найранішої пари в тижні.
+   * Перший місяць календаря: місяць найранішої пари в розкладі.
    *
-   * @param week     тижневий розклад; може бути {@code null}
+   * @param days     розклад за діапазон; може бути {@code null}
    * @param fallback дата, якщо в розкладі немає занять
    */
-  public static YearMonth firstMonth(List<Schedule> week, LocalDate fallback) {
+  public static YearMonth firstMonth(List<Schedule> days, LocalDate fallback) {
     LocalDate earliest = null;
-    if (week != null) {
-      for (Schedule day : week) {
+    if (days != null) {
+      for (Schedule day : days) {
         if (day == null || day.sched == null) {
           continue;
         }

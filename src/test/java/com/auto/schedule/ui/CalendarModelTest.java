@@ -27,24 +27,24 @@ public class CalendarModelTest {
 
   @Test
   public void lessonDaysComeFromLessonsNotFromEmptySchedules() {
-    List<Schedule> week = Arrays.asList(
+    List<Schedule> scheduleDays = Arrays.asList(
         schedule(lesson(LocalDate.of(2026, 12, 5)), lesson(LocalDate.of(2026, 12, 5))),
         schedule(),
         null);
 
-    Set<LocalDate> days = CalendarModel.lessonDays(week);
+    Set<LocalDate> days = CalendarModel.lessonDays(scheduleDays);
 
     assertEquals(Collections.singleton(LocalDate.of(2026, 12, 5)), days);
   }
 
   @Test
   public void firstMonthUsesEarliestLesson() {
-    List<Schedule> week = Arrays.asList(
+    List<Schedule> scheduleDays = Arrays.asList(
         schedule(lesson(LocalDate.of(2027, 1, 4))),
         schedule(lesson(LocalDate.of(2026, 12, 28))));
 
     assertEquals(YearMonth.of(2026, 12),
-        CalendarModel.firstMonth(week, LocalDate.of(2027, 3, 1)));
+        CalendarModel.firstMonth(scheduleDays, LocalDate.of(2027, 3, 1)));
   }
 
   @Test

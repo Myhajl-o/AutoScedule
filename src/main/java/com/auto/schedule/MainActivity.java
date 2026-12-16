@@ -62,9 +62,10 @@ import java.util.TreeSet;
  * Вкладки не перестворюються, а лише перемикають видимість, тому стан
  * (зокрема логотип у шапці дня) зберігається між переходами.</p>
  *
- * <p>Інтерфейс працює з тижневим розкладом ({@code List<Schedule>}), а
- * нагадування — лише з денним ({@code Schedule}). Після кожного оновлення
- * тиждень зберігається для UI, а потрібний день — окремо для нагадувань.</p>
+ * <p>Інтерфейс працює з розкладом за діапазоном дат
+ * ({@code List<Schedule>}), а нагадування — лише з денним
+ * ({@code Schedule}). Після кожного оновлення весь діапазон зберігається
+ * для UI, а потрібний день — окремо для нагадувань.</p>
  */
 public class MainActivity extends Activity {
 
@@ -130,8 +131,8 @@ public class MainActivity extends Activity {
   /** Дані користувача, для якого завантажується розклад. */
   private UserData data;
 
-  /** Останній завантажений тижневий розклад. */
-  private List<Schedule> week;
+  /** Останній завантажений розклад за діапазон дат. */
+  private List<Schedule> scheduleDays;
 
   /** Текст, який показується на вкладці профілю. */
   private String statusText = "";
@@ -278,9 +279,9 @@ public class MainActivity extends Activity {
 
     ReminderReceiver.scheduleDaily(this);
 
-    // Показуємо збережений тиждень одразу, а свіжий підтягуємо у фоні.
+    // Показуємо збережений розклад за діапазон одразу, а свіжий підтягуємо у фоні.
     if (data != null) {
-      refreshWeek(true);
+      refreshSchedule(true);
     }
 
     final Runnable afterSplash = new Runnable() {
@@ -302,12 +303,12 @@ public class MainActivity extends Activity {
   protected void onResume() {
     super.onResume();
 
-    // Фонові job оновлюють тиждень у сховищі. Підхоплюємо ці зміни при
+    // Фонові job оновлюють розклад у сховищі. Підхоплюємо ці зміни при
     // поверненні в застосунок і додатково запускаємо тихе оновлення.
     if (data != null) {
-      week = Storage.loadScheduleFW(this);
+      scheduleDays = Storage.loadScheduleAll(this);
       renderTab();
-      refreshWeek(true);
+      refreshSchedule(true);
     }
   }
 
@@ -417,7 +418,7 @@ public class MainActivity extends Activity {
   /** Підтягує збережені дані з локального сховища. */
   private void loader() {
     data = UserData.fromValues(Storage.loadUserData(this));
-    week = Storage.loadScheduleFW(this);
+    scheduleDays = Storage.loadScheduleAll(this);
   }
 
   /** Оновлює текст унизу профілю: стан розкладу та час оновлення. */
@@ -425,13 +426,13 @@ public class MainActivity extends Activity {
     StringBuilder text = new StringBuilder();
     if (loading) {
       text.append("Завантаження розкладу...");
-    } else if (week == null) {
+    } else if (scheduleDays == null) {
       text.append("Розклад: не завантажено");
     } else {
-      int days = week.size();
+      int dayCount = scheduleDays.size();
       int lessons = 0;
       ZonedDateTime updated = null;
-      for (Schedule day : week) {
+      for (Schedule day : scheduleDays) {
         if (day == null) {
           continue;
         }
@@ -442,8 +443,8 @@ public class MainActivity extends Activity {
           updated = day.updateTime;
         }
       }
-      text.append("Розклад: ").append(days)
-          .append(days == 1 ? " день" : " днів")
+      text.append("Розклад: ").append(dayCount)
+          .append(dayCount == 1 ? " день" : " днів")
           .append(", ").append(lessons)
           .append(lessons == 1 ? " заняття" : " занять");
       if (updated != null) {
@@ -501,12 +502,12 @@ public class MainActivity extends Activity {
     dayNumber.setText(DAY_NUMBER_FORMAT.format(dayDate));
 
     dayContainer.removeAllViews();
-    if (week == null) {
+    if (scheduleDays == null) {
       showEmptyState(dayContainer);
       return;
     }
 
-    List<Lesson> lessons = CreateSchedule.selectDay(week, dayDate).sched;
+    List<Lesson> lessons = CreateSchedule.selectDay(scheduleDays, dayDate).sched;
     Map<LocalTime, List<Lesson>> byStart = groupByStart(lessons);
 
     // Статуси фіксуються на момент малювання екрана.
@@ -520,8 +521,8 @@ public class MainActivity extends Activity {
     calendarContainer.removeAllViews();
 
     LocalDate today = LocalDate.now();
-    Set<LocalDate> lessonDays = CalendarModel.lessonDays(week);
-    YearMonth first = CalendarModel.firstMonth(week, today);
+    Set<LocalDate> lessonDays = CalendarModel.lessonDays(scheduleDays);
+    YearMonth first = CalendarModel.firstMonth(scheduleDays, today);
 
     addMonth(calendarContainer, first, lessonDays, today);
     addMonth(calendarContainer, first.plusMonths(1), lessonDays, today);
@@ -554,7 +555,7 @@ public class MainActivity extends Activity {
 
   /**
    * Горизонтальний свайп по розкладу дня перемикає день у межах
-   * завантаженого тижня. Вертикальний скрол обробляє сам ScrollView.
+   * завантаженого діапазону. Вертикальний скрол обробляє сам ScrollView.
    */
   private void setupDaySwipe() {
     final GestureDetector detector = new GestureDetector(this,
@@ -590,9 +591,9 @@ public class MainActivity extends Activity {
     });
   }
 
-  /** Зсуває день на {@code delta} у межах дат завантаженого тижня. */
+  /** Зсуває день на {@code delta} у межах дат завантаженого діапазону. */
   private void shiftDay(int delta) {
-    if (week == null) {
+    if (scheduleDays == null) {
       toast(getString(R.string.schedule_empty));
       return;
     }
@@ -600,7 +601,7 @@ public class MainActivity extends Activity {
     LocalDate today = LocalDate.now();
     LocalDate first = today;
     LocalDate last = today;
-    Set<LocalDate> lessonDays = CalendarModel.lessonDays(week);
+    Set<LocalDate> lessonDays = CalendarModel.lessonDays(scheduleDays);
     if (!lessonDays.isEmpty()) {
       first = Collections.min(lessonDays);
       last = Collections.max(lessonDays);
@@ -1028,7 +1029,7 @@ public class MainActivity extends Activity {
   /**
    * Зберігає нові дані користувача і перезавантажує розклад.
    *
-   * <p>Старий тиждень і денний розклад належать попереднім даним, тому
+   * <p>Старий розклад за діапазон і денний розклад належать попереднім даним, тому
    * очищаються: інакше після зміни групи чи ролі можна побачити чужий
    * розклад.</p>
    */
@@ -1043,9 +1044,9 @@ public class MainActivity extends Activity {
     // Нагадування попередніх даних більше не актуальні.
     ReminderReceiver.scheduleReminders(this, null, LocalDate.now());
 
-    week = null;
+    scheduleDays = null;
     dayDate = LocalDate.now();
-    Storage.saveScheduleFW(this, null);
+    Storage.saveScheduleAll(this, null);
     Storage.saveScheduleFD(this, null);
 
     // Показуємо збережений варіант: група, наприклад, зберігається у
@@ -1053,7 +1054,7 @@ public class MainActivity extends Activity {
     fillProfileForm();
     renderTab();
     toast(getString(R.string.msg_data_saved));
-    refreshWeek(false);
+    refreshSchedule(false);
   }
 
   // ------------------------------------------------------------------
@@ -1065,16 +1066,17 @@ public class MainActivity extends Activity {
       toast(getString(R.string.user_data_missing));
       return;
     }
-    refreshWeek(false);
+    refreshSchedule(false);
   }
 
   /**
-   * Завантажує тижневий розклад і зберігає його для UI та нагадувань.
+   * Завантажує розклад за типовим діапазоном і зберігає його для UI та
+   * нагадувань.
    *
    * @param silent {@code true} — не показувати повідомлення про помилку
    *               (фонове оновлення під час відкриття застосунку)
    */
-  private void refreshWeek(final boolean silent) {
+  private void refreshSchedule(final boolean silent) {
     if (loading || data == null) {
       return;
     }
@@ -1098,19 +1100,19 @@ public class MainActivity extends Activity {
                 // Дані змінилися, поки тривав запит — результат уже неактуальний.
                 loading = false;
                 stopRefreshAnimation();
-                refreshWeek(true);
+                refreshSchedule(true);
                 return;
               }
-              week = fetched;
-              Storage.saveScheduleFW(MainActivity.this, week);
-              ReminderReceiver.scheduleFromWeek(MainActivity.this, week);
+              scheduleDays = fetched;
+              Storage.saveScheduleAll(MainActivity.this, scheduleDays);
+              ReminderReceiver.scheduleFromDays(MainActivity.this, scheduleDays);
               loading = false;
               stopRefreshAnimation();
               draving();
               renderTab();
               if (!silent) {
-                toast("Розклад оновлено: " + week.size()
-                    + (week.size() == 1 ? " день" : " днів"));
+                toast("Розклад оновлено: " + scheduleDays.size()
+                    + (scheduleDays.size() == 1 ? " день" : " днів"));
               }
             }
           });
@@ -1121,7 +1123,7 @@ public class MainActivity extends Activity {
               loading = false;
               stopRefreshAnimation();
               if (requestData != data) {
-                refreshWeek(true);
+                refreshSchedule(true);
                 return;
               }
               draving();

@@ -22,9 +22,10 @@ import java.util.regex.Pattern;
  * <p>Сервер «ПС-Розклад v.5.4» приймає звичайну HTML-форму
  * ({@code POST /timetable.cgi?n=700}) з полями {@code faculty},
  * {@code teacher}, {@code course}, {@code group}, {@code sdate},
- * {@code edate}, {@code n}. Сторінка віддається у кодуванні
- * <b>windows-1251</b>, тому і параметри форми, і відповідь
- * кодуються/декодуються саме в ньому.</p>
+ * {@code edate}, {@code n}. Дати {@code sdate}/{@code edate} беруться
+ * з {@link ScheduleRange} у форматі {@code dd.MM.yyyy}. Сторінка
+ * віддається у кодуванні <b>windows-1251</b>, тому і параметри форми,
+ * і відповідь кодуються/декодуються саме в ньому.</p>
  *
  * <p>Нащадки знають лише адресу сервера та набір полів для своєї ролі;
  * уся робота з мережею й кодуванням зібрана тут.</p>
@@ -48,16 +49,19 @@ abstract class HttpSchedule implements GetDataSchedule {
       Pattern.DOTALL | Pattern.CASE_INSENSITIVE);
 
   @Override
-  public final String get(UserData data) {
+  public final String get(UserData data, ScheduleRange range) {
     if (data == null) {
       throw new IllegalArgumentException("Дані користувача не задані");
+    }
+    if (range == null) {
+      throw new IllegalArgumentException("Діапазон дат розкладу не заданий");
     }
 
     String url = buildUrl(domen());
     Map<String, String> fields = new LinkedHashMap<>();
     fillFields(fields, url, data);
-    fields.put("sdate", "");
-    fields.put("edate", "");
+    fields.put("sdate", range.startText());
+    fields.put("edate", range.endText());
     fields.put("n", TIMETABLE_PAGE);
     return post(url, fields);
   }
