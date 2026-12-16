@@ -10,15 +10,19 @@ import android.util.Log;
 
 import com.auto.schedule.data.CreateSchedule;
 import com.auto.schedule.data.RetrieveSchedule;
+import com.auto.schedule.data.ScheduleRange;
 import com.auto.schedule.data.Storage;
+import com.auto.schedule.model.Lesson;
 import com.auto.schedule.model.Message;
 import com.auto.schedule.model.Schedule;
+import com.auto.schedule.model.SchedulePeriod;
 import com.auto.schedule.model.UserData;
 
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
@@ -287,17 +291,21 @@ public class ReminderReceiver extends BroadcastReceiver {
   // ------------------------------------------------------------------
 
   /**
-   * Завантажує тижневий розклад і зберігає з нього лише потрібний день.
+   * Завантажує розклад за діапазоном і зберігає з нього лише потрібний день.
    *
-   * <p>Нагадування працюють із денним розкладом: тиждень у сховищі
-   * призначений лише для інтерфейсу. Тому після завантаження тижня
-   * вибираємо {@code day} і зберігаємо його як {@code scheduleFD}.</p>
+   * <p>Діапазон завжди містить типовий інтерфейсний тиждень
+   * ({@code today .. today + 6}) і потрібний для нагадувань {@code day}.
+   * Нагадування працюють із денним розкладом, а {@code scheduleAll}
+   * оновлюється лише для режимів «Тиждень»/«День» (для власного діапазону
+   * його оновлює сам інтерфейс). Після завантаження вибираємо {@code day}
+   * і зберігаємо його як {@code scheduleFD}.</p>
    *
    * @return свіжий розклад на {@code day} або {@code null}, якщо оновлення не вдалося
    */
   private static Schedule fetch(Context context, UserData data, LocalDate day) {
     try {
-      List<Schedule> week = new RetrieveSchedule().retrieve(data);
+      ScheduleRange range = ScheduleRange.covering(ScheduleRange.current(), day);
+      List<Schedule> days = new RetrieveSchedule().retrieve(data, range);
 
       // Поки тривав запит, користувач міг змінити роль/групу. Результат для
       // старих даних не можна зберігати: інакше він перезапише розклад і
@@ -307,15 +315,58 @@ public class ReminderReceiver extends BroadcastReceiver {
         return null;
       }
 
-      Schedule fetched = CreateSchedule.selectDay(week, day);
-      // Тиждень потрібен інтерфейсу, день — нагадуванням.
-      Storage.saveScheduleFW(context, week);
+      Schedule fetched = CreateSchedule.selectDay(days, day);
+      SchedulePeriod period = Storage.loadSchedulePeriod(context);
+      if (period != SchedulePeriod.CUSTOM) {
+        ScheduleRange uiRange = period == SchedulePeriod.DAY
+            ? ScheduleRange.forDay(LocalDate.now())
+            : ScheduleRange.current();
+        Storage.saveScheduleAll(context, sliceDays(days, uiRange));
+        Storage.saveScheduleUpdateTime(context, updateTimeOf(days));
+      }
       Storage.saveScheduleFD(context, fetched);
       return fetched;
     } catch (RuntimeException e) {
       Log.e(TAG, "Не вдалося оновити розклад на " + day, e);
       return null;
     }
+  }
+
+  /** Залишає лише дні, які належать активному діапазону інтерфейсу. */
+  private static List<Schedule> sliceDays(List<Schedule> days, ScheduleRange range) {
+    List<Schedule> result = new ArrayList<>();
+    if (days == null || range == null) {
+      return result;
+    }
+    for (Schedule day : days) {
+      if (day == null || day.sched == null || day.sched.isEmpty()) {
+        continue;
+      }
+      boolean inRange = false;
+      for (Lesson lesson : day.sched) {
+        if (lesson != null && lesson.startsAt != null
+            && range.contains(lesson.startsAt.toLocalDate())) {
+          inRange = true;
+          break;
+        }
+      }
+      if (inRange) {
+        result.add(day);
+      }
+    }
+    return result;
+  }
+
+  /** Час оновлення з відповіді сервера; якщо днів немає — поточний час. */
+  private static ZonedDateTime updateTimeOf(List<Schedule> days) {
+    if (days != null) {
+      for (Schedule day : days) {
+        if (day != null && day.updateTime != null) {
+          return day.updateTime;
+        }
+      }
+    }
+    return ZonedDateTime.now();
   }
 
   /** @return {@code true}, якщо збережений профіль досі збігається з {@code requested} */
@@ -326,22 +377,22 @@ public class ReminderReceiver extends BroadcastReceiver {
   }
 
   /**
-   * Оновлює денний розклад для нагадувань із уже завантаженого тижня.
+   * Оновлює денний розклад для нагадувань із уже завантаженого діапазону.
    *
-   * <p>Викликається з {@code MainActivity} після ручного оновлення: тиждень
-   * зберігається для UI, а день — окремо для нагадувань.</p>
+   * <p>Викликається з {@code MainActivity} після ручного оновлення: увесь
+   * діапазон зберігається для UI, а день — окремо для нагадувань.</p>
    *
    * @param context контекст застосунку
-   * @param week    тижневий розклад; {@code null} ігнорується
+   * @param days    розклад за діапазон; {@code null} ігнорується
    */
-  public static void scheduleFromWeek(Context context, List<Schedule> week) {
-    if (week == null) {
+  public static void scheduleFromDays(Context context, List<Schedule> days) {
+    if (days == null) {
       return;
     }
 
     Context app = context.getApplicationContext();
     LocalDate today = LocalDate.now();
-    Schedule todaySchedule = CreateSchedule.selectDay(week, today);
+    Schedule todaySchedule = CreateSchedule.selectDay(days, today);
 
     Schedule known = Storage.loadScheduleFD(app);
     if (known == null) {
@@ -353,7 +404,7 @@ public class ReminderReceiver extends BroadcastReceiver {
     // плануємо нагадування саме на сьогодні, навіть коли старий розклад
     // уже завершився. Інакше нова пара на 14:20 була б пропущена.
     LocalDate target = ReminderRules.targetDayAfterRefresh(known, todaySchedule);
-    Schedule targetSchedule = CreateSchedule.selectDay(week, target);
+    Schedule targetSchedule = CreateSchedule.selectDay(days, target);
     Storage.saveScheduleFD(app, targetSchedule);
     scheduleReminders(app, targetSchedule, target);
 

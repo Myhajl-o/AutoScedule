@@ -34,7 +34,8 @@ public class RetrieveSchedule {
   }
 
   /**
-   * Завантажує тижневий розклад для користувача.
+   * Завантажує розклад за типовим діапазоном: сім днів починаючи зі
+   * сьогодні, тобто {@code today .. today + 6}.
    *
    * @param user дані користувача; не можуть бути {@code null}
    * @return список днів; кожен {@link Schedule} містить заняття за один день
@@ -42,11 +43,27 @@ public class RetrieveSchedule {
    * @throws IllegalStateException    якщо сервер недоступний або HTML не вдалося розібрати
    */
   public List<Schedule> retrieve(UserData user) {
+    return retrieve(user, ScheduleRange.current());
+  }
+
+  /**
+   * Завантажує розклад за вказаний діапазон дат.
+   *
+   * @param user  дані користувача; не можуть бути {@code null}
+   * @param range діапазон дат; не може бути {@code null}
+   * @return список днів; кожен {@link Schedule} містить заняття за один день
+   * @throws IllegalArgumentException якщо дані, роль або діапазон не задані
+   * @throws IllegalStateException    якщо сервер недоступний або HTML не вдалося розібрати
+   */
+  public List<Schedule> retrieve(UserData user, ScheduleRange range) {
     if (user == null) {
       throw new IllegalArgumentException("Дані користувача не задані");
     }
     if (user.role == null) {
       throw new IllegalArgumentException("Роль користувача не задана");
+    }
+    if (range == null) {
+      throw new IllegalArgumentException("Діапазон дат розкладу не заданий");
     }
 
     GetDataSchedule source = getterSched.get(user.role);
@@ -54,15 +71,15 @@ public class RetrieveSchedule {
       throw new IllegalStateException("Немає джерела розкладу для ролі " + user.role);
     }
 
-    String html = source.get(user);
+    String html = source.get(user, range);
     return new CreateSchedule().creating(html);
   }
 
   /**
    * Завантажує розклад на конкретний день.
    *
-   * <p>Сервер усе одно повертає тиждень, тому спочатку завантажується
-   * тижневий розклад, а потім із нього вибирається потрібний день.</p>
+   * <p>Запит формується саме за цей день, тому попередньо завантажений
+   * діапазон не потрібен.</p>
    *
    * @param user дані користувача
    * @param day  потрібний день; не може бути {@code null}
@@ -72,6 +89,6 @@ public class RetrieveSchedule {
     if (day == null) {
       throw new IllegalArgumentException("Дата розкладу не задана");
     }
-    return CreateSchedule.selectDay(retrieve(user), day);
+    return CreateSchedule.selectDay(retrieve(user, ScheduleRange.forDay(day)), day);
   }
 }

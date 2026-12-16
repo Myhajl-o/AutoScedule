@@ -40,4 +40,15 @@
   <string name="notification_channel_name">Нагадування про пари</string>
   <string name="notification_channel_description">Повідомлення за 10 хвилин до початку пари</string>
   <string name="notification_title">Нагадування про пару</string>
+
+  <!-- Календар: період і вибір діапазону. -->
+  <string name="calendar_period_label">Період:</string>
+  <string name="calendar_period_week">Тиждень</string>
+  <string name="calendar_period_day">День</string>
+  <string name="calendar_period_custom">На вибір</string>
+  <string name="calendar_cancel">скасувати</string>
+  <string name="calendar_done">готово</string>
+  <string name="calendar_pick_from">Виберіть від</string>
+  <string name="calendar_pick_to">Виберіть до</string>
+  <string name="calendar_empty">Немає розкладу за вибраний період</string>
 </resources>

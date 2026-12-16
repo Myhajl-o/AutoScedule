@@ -27,30 +27,58 @@ public class CalendarModelTest {
 
   @Test
   public void lessonDaysComeFromLessonsNotFromEmptySchedules() {
-    List<Schedule> week = Arrays.asList(
+    List<Schedule> scheduleDays = Arrays.asList(
         schedule(lesson(LocalDate.of(2026, 12, 5)), lesson(LocalDate.of(2026, 12, 5))),
         schedule(),
         null);
 
-    Set<LocalDate> days = CalendarModel.lessonDays(week);
+    Set<LocalDate> days = CalendarModel.lessonDays(scheduleDays);
 
     assertEquals(Collections.singleton(LocalDate.of(2026, 12, 5)), days);
   }
 
   @Test
-  public void firstMonthUsesEarliestLesson() {
-    List<Schedule> week = Arrays.asList(
-        schedule(lesson(LocalDate.of(2027, 1, 4))),
-        schedule(lesson(LocalDate.of(2026, 12, 28))));
+  public void monthsWithLessonsAreSortedAndUnique() {
+    Set<LocalDate> days = new java.util.HashSet<>(Arrays.asList(
+        LocalDate.of(2027, 1, 4),
+        LocalDate.of(2026, 12, 28),
+        LocalDate.of(2026, 12, 1)));
 
-    assertEquals(YearMonth.of(2026, 12),
-        CalendarModel.firstMonth(week, LocalDate.of(2027, 3, 1)));
+    assertEquals(Arrays.asList(YearMonth.of(2026, 12), YearMonth.of(2027, 1)),
+        CalendarModel.monthsWithLessons(days));
+    assertTrue(CalendarModel.monthsWithLessons(Collections.<LocalDate>emptySet()).isEmpty());
+    assertTrue(CalendarModel.monthsWithLessons(null).isEmpty());
   }
 
   @Test
-  public void firstMonthFallsBackWhenThereAreNoLessons() {
-    assertEquals(YearMonth.of(2027, 3),
-        CalendarModel.firstMonth(null, LocalDate.of(2027, 3, 1)));
+  public void academicMonthsCoverSeptemberThroughJune() {
+    List<YearMonth> months = CalendarModel.academicMonths(LocalDate.of(2026, 12, 17));
+
+    assertEquals(10, months.size());
+    assertEquals(YearMonth.of(2026, 9), months.get(0));
+    assertEquals(YearMonth.of(2027, 6), months.get(9));
+
+    List<YearMonth> spring = CalendarModel.academicMonths(LocalDate.of(2027, 2, 1));
+    assertEquals(YearMonth.of(2026, 9), spring.get(0));
+    assertEquals(YearMonth.of(2027, 6), spring.get(9));
+
+    List<YearMonth> summer = CalendarModel.academicMonths(LocalDate.of(2027, 8, 1));
+    assertEquals(YearMonth.of(2027, 9), summer.get(0));
+    assertEquals(YearMonth.of(2028, 6), summer.get(9));
+  }
+
+  @Test
+  public void pickerDisablesOnlyDatesBeforeConfirmedStart() {
+    LocalDate start = LocalDate.of(2026, 12, 10);
+
+    assertTrue(CalendarModel.isPickerDateClickable(
+        LocalDate.of(2026, 12, 1), null, false));
+    assertTrue(CalendarModel.isPickerDateClickable(start, start, true));
+    assertTrue(CalendarModel.isPickerDateClickable(
+        LocalDate.of(2026, 12, 11), start, true));
+    assertFalse(CalendarModel.isPickerDateClickable(
+        LocalDate.of(2026, 12, 9), start, true));
+    assertFalse(CalendarModel.isPickerDateClickable(null, start, true));
   }
 
   @Test

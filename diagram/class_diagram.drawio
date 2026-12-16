@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <mxfile host="Electron">
   <diagram name="Page-1" id="autoschedule-class-diagram">
-    <mxGraphModel dx="1600" dy="1200" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1500" pageHeight="1500" math="0" shadow="0">
+    <mxGraphModel dx="688" dy="492" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1500" pageHeight="1500" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -11,7 +11,7 @@
         <mxCell id="class-MainActivity-m0" parent="class-MainActivity" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="- data : UserData" vertex="1">
           <mxGeometry height="25" width="250" y="29" as="geometry" />
         </mxCell>
-        <mxCell id="class-MainActivity-m1" parent="class-MainActivity" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="- week : List&lt;Schedule&gt;" vertex="1">
+        <mxCell id="class-MainActivity-m1" parent="class-MainActivity" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="- scheduleDays : List&lt;Schedule&gt;" vertex="1">
           <mxGeometry height="25" width="250" y="54" as="geometry" />
         </mxCell>
         <mxCell id="class-MainActivity-m2" parent="class-MainActivity" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="- dayDate : LocalDate" vertex="1">
@@ -41,7 +41,7 @@
         <mxCell id="class-MainActivity-m10" parent="class-MainActivity" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="- renderProfile() : void" vertex="1">
           <mxGeometry height="25" width="250" y="279" as="geometry" />
         </mxCell>
-        <mxCell id="class-MainActivity-m11" parent="class-MainActivity" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="- refreshWeek(in silent : boolean) : void" vertex="1">
+        <mxCell id="class-MainActivity-m11" parent="class-MainActivity" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="- refreshSchedule(in silent : boolean) : void" vertex="1">
           <mxGeometry height="31" width="250" y="304" as="geometry" />
         </mxCell>
         <mxCell id="class-MainActivity-m12" parent="class-MainActivity" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="- setupProfileForm() : void" vertex="1">
@@ -60,22 +60,28 @@
           <mxGeometry height="25" width="250" y="447" as="geometry" />
         </mxCell>
         <mxCell id="class-CalendarModel" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=29;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;whiteSpace=wrap;fillColor=#e1d5e7;strokeColor=#9673a6;" value="CalendarModel" vertex="1">
-          <mxGeometry height="173" width="250" x="20" y="610" as="geometry" />
+          <mxGeometry height="261" width="250" x="20" y="610" as="geometry" />
         </mxCell>
         <mxCell id="class-CalendarModel-m0" parent="class-CalendarModel" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="- CalendarModel()" vertex="1">
           <mxGeometry height="25" width="250" y="29" as="geometry" />
         </mxCell>
-        <mxCell id="class-CalendarModel-m1" parent="class-CalendarModel" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="+ lessonDays(in week : List&lt;Schedule&gt;) : Set&lt;LocalDate&gt;" vertex="1">
+        <mxCell id="class-CalendarModel-m1" parent="class-CalendarModel" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="+ lessonDays(in days : List&lt;Schedule&gt;) : Set&lt;LocalDate&gt;" vertex="1">
           <mxGeometry height="31" width="250" y="54" as="geometry" />
         </mxCell>
-        <mxCell id="class-CalendarModel-m2" parent="class-CalendarModel" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="+ firstMonth(in week : List&lt;Schedule&gt;, in fallback : LocalDate) : YearMonth" vertex="1">
+        <mxCell id="class-CalendarModel-m2" parent="class-CalendarModel" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="+ monthsWithLessons(in lessonDays : Set&lt;LocalDate&gt;) : List&lt;YearMonth&gt;" vertex="1">
           <mxGeometry height="44" width="250" y="85" as="geometry" />
         </mxCell>
-        <mxCell id="class-CalendarModel-m3" parent="class-CalendarModel" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="+ month(in month : YearMonth, in lessonDays : Set&lt;LocalDate&gt;, in today : LocalDate) : List&lt;Cell&gt;" vertex="1">
-          <mxGeometry height="44" width="250" y="129" as="geometry" />
+        <mxCell id="class-CalendarModel-m3" parent="class-CalendarModel" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="+ academicMonths(in reference : LocalDate) : List&lt;YearMonth&gt;" vertex="1">
+          <mxGeometry height="31" width="250" y="129" as="geometry" />
+        </mxCell>
+        <mxCell id="class-CalendarModel-m4" parent="class-CalendarModel" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="+ isPickerDateClickable(in date : LocalDate, in start : LocalDate, in choosingEnd : boolean) : boolean" vertex="1">
+          <mxGeometry height="57" width="250" y="160" as="geometry" />
+        </mxCell>
+        <mxCell id="class-CalendarModel-m5" parent="class-CalendarModel" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="+ month(in month : YearMonth, in lessonDays : Set&lt;LocalDate&gt;, in today : LocalDate) : List&lt;Cell&gt;" vertex="1">
+          <mxGeometry height="44" width="250" y="217" as="geometry" />
         </mxCell>
         <mxCell id="class-TerminalButton" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=29;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#666666;" value="TerminalButton" vertex="1">
-          <mxGeometry height="160" width="250" x="20" y="830" as="geometry" />
+          <mxGeometry height="160" width="250" x="20" y="900" as="geometry" />
         </mxCell>
         <mxCell id="class-TerminalButton-m0" parent="class-TerminalButton" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="&lt;&lt;extends&gt;&gt; Button" vertex="1">
           <mxGeometry height="25" width="250" y="29" as="geometry" />
@@ -234,28 +240,28 @@
           <mxGeometry height="31" width="250" y="79" as="geometry" />
         </mxCell>
         <mxCell id="class-GetDataSchedule" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=29;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;whiteSpace=wrap;fillColor=#fff2cc;strokeColor=#d6b656;" value="GetDataSchedule" vertex="1">
-          <mxGeometry height="79" width="250" x="910" y="30" as="geometry" />
+          <mxGeometry height="98" width="250" x="910" y="30" as="geometry" />
         </mxCell>
         <mxCell id="class-GetDataSchedule-m0" parent="class-GetDataSchedule" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="&lt;&lt;interface&gt;&gt;" vertex="1">
           <mxGeometry height="25" width="250" y="29" as="geometry" />
         </mxCell>
-        <mxCell id="class-GetDataSchedule-m1" parent="class-GetDataSchedule" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="+ get(in data : UserData) : String" vertex="1">
-          <mxGeometry height="25" width="250" y="54" as="geometry" />
+        <mxCell id="class-GetDataSchedule-m1" parent="class-GetDataSchedule" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="+ get(in data : UserData, in range : ScheduleRange) : String" vertex="1">
+          <mxGeometry height="44" width="250" y="54" as="geometry" />
         </mxCell>
         <mxCell id="class-HttpSchedule" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=29;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#666666;" value="HttpSchedule" vertex="1">
-          <mxGeometry height="148" width="250" x="910" y="160" as="geometry" />
+          <mxGeometry height="167" width="250" x="910" y="160" as="geometry" />
         </mxCell>
         <mxCell id="class-HttpSchedule-m0" parent="class-HttpSchedule" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="&lt;&lt;abstract&gt;&gt;" vertex="1">
           <mxGeometry height="25" width="250" y="29" as="geometry" />
         </mxCell>
-        <mxCell id="class-HttpSchedule-m1" parent="class-HttpSchedule" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="+ get(in data : UserData) : String" vertex="1">
-          <mxGeometry height="25" width="250" y="54" as="geometry" />
+        <mxCell id="class-HttpSchedule-m1" parent="class-HttpSchedule" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="+ get(in data : UserData, in range : ScheduleRange) : String" vertex="1">
+          <mxGeometry height="44" width="250" y="54" as="geometry" />
         </mxCell>
         <mxCell id="class-HttpSchedule-m2" parent="class-HttpSchedule" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="# domen() : String" vertex="1">
-          <mxGeometry height="25" width="250" y="79" as="geometry" />
+          <mxGeometry height="25" width="250" y="98" as="geometry" />
         </mxCell>
         <mxCell id="class-HttpSchedule-m3" parent="class-HttpSchedule" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="# fillFields(in fields : Map&lt;String, String&gt;, in url : String, in data : UserData) : void" vertex="1">
-          <mxGeometry height="44" width="250" y="104" as="geometry" />
+          <mxGeometry height="44" width="250" y="123" as="geometry" />
         </mxCell>
         <mxCell id="class-GetStudySchedule" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=29;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#666666;" value="GetStudySchedule" vertex="1">
           <mxGeometry height="54" width="250" x="910" y="380" as="geometry" />
@@ -270,7 +276,7 @@
           <mxGeometry height="25" width="250" y="29" as="geometry" />
         </mxCell>
         <mxCell id="class-RetrieveSchedule" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=29;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#666666;" value="RetrieveSchedule" vertex="1">
-          <mxGeometry height="122" width="250" x="910" y="600" as="geometry" />
+          <mxGeometry height="166" width="250" x="910" y="600" as="geometry" />
         </mxCell>
         <mxCell id="class-RetrieveSchedule-m0" parent="class-RetrieveSchedule" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="- getterSched : Map&lt;UserRole, GetDataSchedule&gt;" vertex="1">
           <mxGeometry height="31" width="250" y="29" as="geometry" />
@@ -280,6 +286,9 @@
         </mxCell>
         <mxCell id="class-RetrieveSchedule-m2" parent="class-RetrieveSchedule" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="+ retrieveDay(in user : UserData, in day : LocalDate) : Schedule" vertex="1">
           <mxGeometry height="31" width="250" y="91" as="geometry" />
+        </mxCell>
+        <mxCell id="class-RetrieveSchedule-m3" parent="class-RetrieveSchedule" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="+ retrieve(in user : UserData, in range : ScheduleRange) : List&lt;Schedule&gt;" vertex="1">
+          <mxGeometry height="44" width="250" y="122" as="geometry" />
         </mxCell>
         <mxCell id="class-CreateSchedule" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=29;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#666666;" value="CreateSchedule" vertex="1">
           <mxGeometry height="197" width="250" x="910" y="790" as="geometry" />
@@ -296,11 +305,11 @@
         <mxCell id="class-CreateSchedule-m3" parent="class-CreateSchedule" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="+ creating(in data : String, in day : LocalDate) : Schedule" vertex="1">
           <mxGeometry height="31" width="250" y="122" as="geometry" />
         </mxCell>
-        <mxCell id="class-CreateSchedule-m4" parent="class-CreateSchedule" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="+ selectDay(in week : List&lt;Schedule&gt;, in day : LocalDate) : Schedule" vertex="1">
+        <mxCell id="class-CreateSchedule-m4" parent="class-CreateSchedule" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="+ selectDay(in days : List&lt;Schedule&gt;, in day : LocalDate) : Schedule" vertex="1">
           <mxGeometry height="44" width="250" y="153" as="geometry" />
         </mxCell>
         <mxCell id="class-Storage" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=29;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#666666;" value="Storage" vertex="1">
-          <mxGeometry height="254" width="250" x="910" y="1040" as="geometry" />
+          <mxGeometry height="479" width="250" x="910" y="1040" as="geometry" />
         </mxCell>
         <mxCell id="class-Storage-m0" parent="class-Storage" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="+ saveUserData(in context : Context, in data : List&lt;String&gt;) : void" vertex="1">
           <mxGeometry height="44" width="250" y="29" as="geometry" />
@@ -314,11 +323,29 @@
         <mxCell id="class-Storage-m3" parent="class-Storage" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="+ loadScheduleFD(in context : Context) : Schedule" vertex="1">
           <mxGeometry height="31" width="250" y="148" as="geometry" />
         </mxCell>
-        <mxCell id="class-Storage-m4" parent="class-Storage" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="+ saveScheduleFW(in context : Context, in schedule : List&lt;Schedule&gt;) : void" vertex="1">
+        <mxCell id="class-Storage-m4" parent="class-Storage" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="+ saveScheduleAll(in context : Context, in schedule : List&lt;Schedule&gt;) : void" vertex="1">
           <mxGeometry height="44" width="250" y="179" as="geometry" />
         </mxCell>
-        <mxCell id="class-Storage-m5" parent="class-Storage" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="+ loadScheduleFW(in context : Context) : List&lt;Schedule&gt;" vertex="1">
+        <mxCell id="class-Storage-m5" parent="class-Storage" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="+ loadScheduleAll(in context : Context) : List&lt;Schedule&gt;" vertex="1">
           <mxGeometry height="31" width="250" y="223" as="geometry" />
+        </mxCell>
+        <mxCell id="class-Storage-m6" parent="class-Storage" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="+ saveScheduleUpdateTime(in context : Context, in time : ZonedDateTime) : void" vertex="1">
+          <mxGeometry height="44" width="250" y="254" as="geometry" />
+        </mxCell>
+        <mxCell id="class-Storage-m7" parent="class-Storage" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="+ loadScheduleUpdateTime(in context : Context) : ZonedDateTime" vertex="1">
+          <mxGeometry height="31" width="250" y="298" as="geometry" />
+        </mxCell>
+        <mxCell id="class-Storage-m8" parent="class-Storage" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="+ saveSchedulePeriod(in context : Context, in period : SchedulePeriod) : void" vertex="1">
+          <mxGeometry height="44" width="250" y="329" as="geometry" />
+        </mxCell>
+        <mxCell id="class-Storage-m9" parent="class-Storage" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="+ loadSchedulePeriod(in context : Context) : SchedulePeriod" vertex="1">
+          <mxGeometry height="31" width="250" y="373" as="geometry" />
+        </mxCell>
+        <mxCell id="class-Storage-m10" parent="class-Storage" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="+ saveCustomScheduleRange(in context : Context, in range : ScheduleRange) : void" vertex="1">
+          <mxGeometry height="44" width="250" y="404" as="geometry" />
+        </mxCell>
+        <mxCell id="class-Storage-m11" parent="class-Storage" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="+ loadCustomScheduleRange(in context : Context) : ScheduleRange" vertex="1">
+          <mxGeometry height="31" width="250" y="448" as="geometry" />
         </mxCell>
         <mxCell id="class-ReminderKey" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=29;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#666666;" value="ReminderKey" vertex="1">
           <mxGeometry height="172" width="250" x="1210" y="30" as="geometry" />
@@ -374,7 +401,7 @@
         <mxCell id="class-ReminderReceiver-m1" parent="class-ReminderReceiver" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="+ onReceive(in context : Context, in intent : Intent) : void" vertex="1">
           <mxGeometry height="31" width="250" y="54" as="geometry" />
         </mxCell>
-        <mxCell id="class-ReminderReceiver-m2" parent="class-ReminderReceiver" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="+ scheduleFromWeek(in context : Context, in week : List&lt;Schedule&gt;) : void" vertex="1">
+        <mxCell id="class-ReminderReceiver-m2" parent="class-ReminderReceiver" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="+ scheduleFromDays(in context : Context, in days : List&lt;Schedule&gt;) : void" vertex="1">
           <mxGeometry height="44" width="250" y="85" as="geometry" />
         </mxCell>
         <mxCell id="class-ReminderReceiver-m3" parent="class-ReminderReceiver" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="+ scheduleReminders(in context : Context, in schedule : Schedule, in day : LocalDate) : int" vertex="1">
@@ -428,106 +455,186 @@
         <mxCell id="class-ReminderRules-m4" parent="class-ReminderRules" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="~ isEmpty(in schedule : Schedule) : boolean" vertex="1">
           <mxGeometry height="31" width="250" y="179" as="geometry" />
         </mxCell>
-        <mxCell id="edge-student-userdata" edge="1" parent="1" source="class-Student" target="class-UserData" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=0;">
+        <mxCell id="class-ScheduleRange" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=29;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;whiteSpace=wrap;fillColor=#d5e8d4;strokeColor=#82b366;" value="ScheduleRange" vertex="1">
+          <mxGeometry height="430" width="250" x="610" y="850" as="geometry" />
+        </mxCell>
+        <mxCell id="class-ScheduleRange-m0" parent="class-ScheduleRange" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="+ start : LocalDate" vertex="1">
+          <mxGeometry height="25" width="250" y="29" as="geometry" />
+        </mxCell>
+        <mxCell id="class-ScheduleRange-m1" parent="class-ScheduleRange" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="+ end : LocalDate" vertex="1">
+          <mxGeometry height="25" width="250" y="54" as="geometry" />
+        </mxCell>
+        <mxCell id="class-ScheduleRange-m2" parent="class-ScheduleRange" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="+ current() : ScheduleRange" vertex="1">
+          <mxGeometry height="31" width="250" y="79" as="geometry" />
+        </mxCell>
+        <mxCell id="class-ScheduleRange-m3" parent="class-ScheduleRange" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="+ current(in today : LocalDate) : ScheduleRange" vertex="1">
+          <mxGeometry height="44" width="250" y="110" as="geometry" />
+        </mxCell>
+        <mxCell id="class-ScheduleRange-m4" parent="class-ScheduleRange" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="+ of(in start : LocalDate, in end : LocalDate) : ScheduleRange" vertex="1">
+          <mxGeometry height="44" width="250" y="154" as="geometry" />
+        </mxCell>
+        <mxCell id="class-ScheduleRange-m5" parent="class-ScheduleRange" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="+ forDay(in day : LocalDate) : ScheduleRange" vertex="1">
+          <mxGeometry height="44" width="250" y="198" as="geometry" />
+        </mxCell>
+        <mxCell id="class-ScheduleRange-m6" parent="class-ScheduleRange" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="+ covering(in base : ScheduleRange, in day : LocalDate) : ScheduleRange" vertex="1">
+          <mxGeometry height="44" width="250" y="242" as="geometry" />
+        </mxCell>
+        <mxCell id="class-ScheduleRange-m7" parent="class-ScheduleRange" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="+ startText() : String" vertex="1">
+          <mxGeometry height="25" width="250" y="286" as="geometry" />
+        </mxCell>
+        <mxCell id="class-ScheduleRange-m8" parent="class-ScheduleRange" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="+ endText() : String" vertex="1">
+          <mxGeometry height="25" width="250" y="311" as="geometry" />
+        </mxCell>
+        <mxCell id="class-ScheduleRange-m9" parent="class-ScheduleRange" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="+ displayText() : String" vertex="1">
+          <mxGeometry height="25" width="250" y="336" as="geometry" />
+        </mxCell>
+        <mxCell id="class-ScheduleRange-m10" parent="class-ScheduleRange" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="+ days() : int" vertex="1">
+          <mxGeometry height="25" width="250" y="361" as="geometry" />
+        </mxCell>
+        <mxCell id="class-ScheduleRange-m11" parent="class-ScheduleRange" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="+ contains(in day : LocalDate) : boolean" vertex="1">
+          <mxGeometry height="44" width="250" y="386" as="geometry" />
+        </mxCell>
+        <mxCell id="class-SchedulePeriod" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=29;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;whiteSpace=wrap;fillColor=#fff2cc;strokeColor=#d6b656;" value="SchedulePeriod" vertex="1">
+          <mxGeometry height="160" width="250" x="310" y="900" as="geometry" />
+        </mxCell>
+        <mxCell id="class-SchedulePeriod-m0" parent="class-SchedulePeriod" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="«enumeration»" vertex="1">
+          <mxGeometry height="25" width="250" y="29" as="geometry" />
+        </mxCell>
+        <mxCell id="class-SchedulePeriod-m1" parent="class-SchedulePeriod" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="WEEK" vertex="1">
+          <mxGeometry height="25" width="250" y="54" as="geometry" />
+        </mxCell>
+        <mxCell id="class-SchedulePeriod-m2" parent="class-SchedulePeriod" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="DAY" vertex="1">
+          <mxGeometry height="25" width="250" y="79" as="geometry" />
+        </mxCell>
+        <mxCell id="class-SchedulePeriod-m3" parent="class-SchedulePeriod" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="CUSTOM" vertex="1">
+          <mxGeometry height="25" width="250" y="104" as="geometry" />
+        </mxCell>
+        <mxCell id="class-SchedulePeriod-m4" parent="class-SchedulePeriod" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="+ fromName(in value : String) : SchedulePeriod" vertex="1">
+          <mxGeometry height="31" width="250" y="129" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-student-userdata" edge="1" parent="1" source="class-Student" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=0;" target="class-UserData">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge-teacher-userdata" edge="1" parent="1" source="class-Teacher" target="class-UserData" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=0;">
+        <mxCell id="edge-teacher-userdata" edge="1" parent="1" source="class-Teacher" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=0;" target="class-UserData">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge-userdata-role" edge="1" parent="1" source="class-UserData" target="class-UserRole" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;">
+        <mxCell id="edge-userdata-role" edge="1" parent="1" source="class-UserData" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" target="class-UserRole">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge-lesson-schedule" edge="1" parent="1" source="class-Lesson" target="class-Schedule" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=diamond;endFill=1;">
+        <mxCell id="edge-lesson-schedule" edge="1" parent="1" source="class-Lesson" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=diamond;endFill=1;" target="class-Schedule">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge-main-userdata" edge="1" parent="1" source="class-MainActivity" target="class-UserData" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=0;dashed=1;">
+        <mxCell id="edge-main-userdata" edge="1" parent="1" source="class-MainActivity" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=0;dashed=1;" target="class-UserData">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge-main-schedule" edge="1" parent="1" source="class-MainActivity" target="class-Schedule" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=0;dashed=1;">
+        <mxCell id="edge-main-schedule" edge="1" parent="1" source="class-MainActivity" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=0;dashed=1;" target="class-Schedule">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="580" y="240" />
+              <mxPoint x="580" y="69.5" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-main-calendar" edge="1" parent="1" source="class-MainActivity" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=0;dashed=1;" target="class-CalendarModel">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge-main-calendar" edge="1" parent="1" source="class-MainActivity" target="class-CalendarModel" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=0;dashed=1;">
+        <mxCell id="edge-main-status" edge="1" parent="1" source="class-MainActivity" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=0;dashed=1;" target="class-LessonStatus">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge-main-status" edge="1" parent="1" source="class-MainActivity" target="class-LessonStatus" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=0;dashed=1;">
+        <mxCell id="edge-main-storage" edge="1" parent="1" source="class-MainActivity" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=0;dashed=1;" target="class-Storage">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge-main-storage" edge="1" parent="1" source="class-MainActivity" target="class-Storage" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=0;dashed=1;">
+        <mxCell id="edge-main-retrieve" edge="1" parent="1" source="class-MainActivity" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=0;dashed=1;" target="class-RetrieveSchedule">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge-main-retrieve" edge="1" parent="1" source="class-MainActivity" target="class-RetrieveSchedule" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=0;dashed=1;">
+        <mxCell id="edge-main-reminder" edge="1" parent="1" source="class-MainActivity" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=0;dashed=1;" target="class-ReminderReceiver">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge-main-reminder" edge="1" parent="1" source="class-MainActivity" target="class-ReminderReceiver" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=0;dashed=1;">
+        <mxCell id="edge-main-terminal" edge="1" parent="1" source="class-MainActivity" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=0;dashed=1;" target="class-TerminalButton">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge-main-terminal" edge="1" parent="1" source="class-MainActivity" target="class-TerminalButton" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=0;dashed=1;">
+        <mxCell id="edge-getstudy-http" edge="1" parent="1" source="class-GetStudySchedule" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=0;" target="class-HttpSchedule">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge-getstudy-http" edge="1" parent="1" source="class-GetStudySchedule" target="class-HttpSchedule" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=0;">
+        <mxCell id="edge-getteacher-http" edge="1" parent="1" source="class-GetTeacherSchedule" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=0;" target="class-HttpSchedule">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge-getteacher-http" edge="1" parent="1" source="class-GetTeacherSchedule" target="class-HttpSchedule" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=0;">
+        <mxCell id="edge-http-getdata" edge="1" parent="1" source="class-HttpSchedule" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=0;dashed=1;" target="class-GetDataSchedule">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge-http-getdata" edge="1" parent="1" source="class-HttpSchedule" target="class-GetDataSchedule" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=0;dashed=1;">
+        <mxCell id="edge-retrieve-getdata" edge="1" parent="1" source="class-RetrieveSchedule" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=0;dashed=1;" target="class-GetDataSchedule">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge-retrieve-getdata" edge="1" parent="1" source="class-RetrieveSchedule" target="class-GetDataSchedule" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=0;dashed=1;">
+        <mxCell id="edge-retrieve-create" edge="1" parent="1" source="class-RetrieveSchedule" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=0;dashed=1;" target="class-CreateSchedule">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge-retrieve-create" edge="1" parent="1" source="class-RetrieveSchedule" target="class-CreateSchedule" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=0;dashed=1;">
+        <mxCell id="edge-create-schedule" edge="1" parent="1" source="class-CreateSchedule" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=0;dashed=1;" target="class-Schedule">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge-create-schedule" edge="1" parent="1" source="class-CreateSchedule" target="class-Schedule" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=0;dashed=1;">
+        <mxCell id="edge-create-lesson" edge="1" parent="1" source="class-CreateSchedule" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=0;dashed=1;" target="class-Lesson">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge-create-lesson" edge="1" parent="1" source="class-CreateSchedule" target="class-Lesson" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=0;dashed=1;">
+        <mxCell id="edge-http-constants" edge="1" parent="1" source="class-HttpSchedule" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=0;dashed=1;" target="class-Constants">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge-http-constants" edge="1" parent="1" source="class-HttpSchedule" target="class-Constants" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=0;dashed=1;">
+        <mxCell id="edge-receiver-storage" edge="1" parent="1" source="class-ReminderReceiver" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=0;dashed=1;" target="class-Storage">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge-receiver-storage" edge="1" parent="1" source="class-ReminderReceiver" target="class-Storage" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=0;dashed=1;">
+        <mxCell id="edge-receiver-retrieve" edge="1" parent="1" source="class-ReminderReceiver" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=0;dashed=1;" target="class-RetrieveSchedule">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge-receiver-retrieve" edge="1" parent="1" source="class-ReminderReceiver" target="class-RetrieveSchedule" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=0;dashed=1;">
+        <mxCell id="edge-receiver-forming" edge="1" parent="1" source="class-ReminderReceiver" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=0;dashed=1;" target="class-FormingMessage">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge-receiver-forming" edge="1" parent="1" source="class-ReminderReceiver" target="class-FormingMessage" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=0;dashed=1;">
+        <mxCell id="edge-receiver-factory" edge="1" parent="1" source="class-ReminderReceiver" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=0;dashed=1;" target="class-ReminderFactory">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge-receiver-factory" edge="1" parent="1" source="class-ReminderReceiver" target="class-ReminderFactory" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=0;dashed=1;">
+        <mxCell id="edge-receiver-sender" edge="1" parent="1" source="class-ReminderReceiver" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=0;dashed=1;" target="class-NotificationSender">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge-receiver-sender" edge="1" parent="1" source="class-ReminderReceiver" target="class-NotificationSender" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=0;dashed=1;">
+        <mxCell id="edge-receiver-rules" edge="1" parent="1" source="class-ReminderReceiver" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=0;dashed=1;" target="class-ReminderRules">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge-receiver-rules" edge="1" parent="1" source="class-ReminderReceiver" target="class-ReminderRules" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=0;dashed=1;">
+        <mxCell id="edge-job-receiver" edge="1" parent="1" source="class-ReminderJobService" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=0;dashed=1;" target="class-ReminderReceiver">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge-job-receiver" edge="1" parent="1" source="class-ReminderJobService" target="class-ReminderReceiver" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=0;dashed=1;">
+        <mxCell id="edge-factory-receiver" edge="1" parent="1" source="class-ReminderFactory" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=0;dashed=1;" target="class-ReminderReceiver">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge-factory-receiver" edge="1" parent="1" source="class-ReminderFactory" target="class-ReminderReceiver" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=0;dashed=1;">
+        <mxCell id="edge-factory-key" edge="1" parent="1" source="class-ReminderFactory" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=0;dashed=1;" target="class-ReminderKey">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge-factory-key" edge="1" parent="1" source="class-ReminderFactory" target="class-ReminderKey" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=0;dashed=1;">
+        <mxCell id="edge-forming-key" edge="1" parent="1" source="class-FormingMessage" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=0;dashed=1;" target="class-ReminderKey">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge-forming-key" edge="1" parent="1" source="class-FormingMessage" target="class-ReminderKey" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=0;dashed=1;">
+        <mxCell id="edge-sender-key" edge="1" parent="1" source="class-NotificationSender" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=0;dashed=1;" target="class-ReminderKey">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge-sender-key" edge="1" parent="1" source="class-NotificationSender" target="class-ReminderKey" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=0;dashed=1;">
+        <mxCell id="edge-rules-schedule" edge="1" parent="1" source="class-ReminderRules" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=0;dashed=1;" target="class-Schedule">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge-rules-schedule" edge="1" parent="1" source="class-ReminderRules" target="class-Schedule" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=0;dashed=1;">
+        <mxCell id="edge-key-lesson" edge="1" parent="1" source="class-ReminderKey" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=0;dashed=1;" target="class-Lesson">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge-key-lesson" edge="1" parent="1" source="class-ReminderKey" target="class-Lesson" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=0;dashed=1;">
+        <mxCell id="edge-key-message" edge="1" parent="1" source="class-ReminderKey" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=0;dashed=1;" target="class-Message">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="edge-key-message" edge="1" parent="1" source="class-ReminderKey" target="class-Message" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=0;dashed=1;">
+        <mxCell id="edge-getdata-range" edge="1" parent="1" source="class-GetDataSchedule" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=0;dashed=1;" target="class-ScheduleRange">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-http-range" edge="1" parent="1" source="class-HttpSchedule" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=0;dashed=1;" target="class-ScheduleRange">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-retrieve-range" edge="1" parent="1" source="class-RetrieveSchedule" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=0;dashed=1;" target="class-ScheduleRange">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-receiver-range" edge="1" parent="1" source="class-ReminderReceiver" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=0;dashed=1;" target="class-ScheduleRange">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-main-period" edge="1" parent="1" source="class-MainActivity" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=0;dashed=1;" target="class-SchedulePeriod">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-storage-period" edge="1" parent="1" source="class-Storage" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=0;dashed=1;" target="class-SchedulePeriod">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
       </root>

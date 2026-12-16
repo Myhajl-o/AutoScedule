@@ -5,11 +5,13 @@ import android.content.SharedPreferences;
 
 import com.auto.schedule.model.Lesson;
 import com.auto.schedule.model.Schedule;
+import com.auto.schedule.model.SchedulePeriod;
 
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.time.LocalDate;
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -29,7 +31,7 @@ import java.util.List;
  * </p>
  * <ul>
  *   <li>{@code scheduleFD} — розклад на один день для нагадувань;</li>
- *   <li>{@code scheduleFW} — увесь тиждень для інтерфейсу користувача.</li>
+ *   <li>{@code scheduleAll} — увесь завантажений діапазон для інтерфейсу.</li>
  * </ul>
  *
  * <p>
@@ -43,7 +45,14 @@ public final class Storage {
 
   private static final String KEY_USER_DATA = "userData";
   private static final String KEY_SCHEDULE_FD = "scheduleFD";
-  private static final String KEY_SCHEDULE_FW = "scheduleFW";
+  private static final String KEY_SCHEDULE_ALL = "scheduleAll";
+  private static final String KEY_SCHEDULE_UPDATE_TIME = "scheduleUpdateTime";
+  private static final String KEY_SCHEDULE_PERIOD = "schedulePeriod";
+  private static final String KEY_CUSTOM_RANGE_START = "customRangeStart";
+  private static final String KEY_CUSTOM_RANGE_END = "customRangeEnd";
+
+  /** Старий ключ тижневого розкладу; потрібен лише для міграції. */
+  private static final String KEY_SCHEDULE_FW_LEGACY = "scheduleFW";
 
   /** Старий ключ із часами, коли розклад ще зберігався без поділу на день/тиждень. */
   private static final String KEY_LEGACY_SCHEDULE = "schedule";
@@ -137,17 +146,21 @@ public final class Storage {
   }
 
   // ------------------------------------------------------------------
-  // Розклад на тиждень (для інтерфейсу)
+  // Розклад за весь завантажений діапазон (для інтерфейсу)
   // ------------------------------------------------------------------
 
   /**
-   * Зберігає тижневий розклад.
+   * Зберігає розклад за весь завантажений діапазон дат.
    *
    * @param schedule список днів; {@code null} очищає запис
    */
-  public static void saveScheduleFW(Context context, List<Schedule> schedule) {
+  public static void saveScheduleAll(Context context, List<Schedule> schedule) {
     if (schedule == null) {
-      prefs(context).edit().remove(KEY_SCHEDULE_FW).apply();
+      prefs(context).edit()
+          .remove(KEY_SCHEDULE_ALL)
+          .remove(KEY_SCHEDULE_FW_LEGACY)
+          .remove(KEY_SCHEDULE_UPDATE_TIME)
+          .apply();
       return;
     }
 
@@ -158,15 +171,24 @@ public final class Storage {
       }
     }
     prefs(context).edit()
-        .putString(KEY_SCHEDULE_FW, json.toString())
+        .putString(KEY_SCHEDULE_ALL, json.toString())
+        .remove(KEY_SCHEDULE_FW_LEGACY)
         .apply();
   }
 
   /**
-   * @return збережений тижневий розклад або {@code null}, якщо його ще немає
+   * @return збережений розклад за весь діапазон або {@code null}, якщо його
+   *         ще немає
    */
-  public static List<Schedule> loadScheduleFW(Context context) {
-    String raw = prefs(context).getString(KEY_SCHEDULE_FW, null);
+  public static List<Schedule> loadScheduleAll(Context context) {
+    SharedPreferences shared = prefs(context);
+    String raw = shared.getString(KEY_SCHEDULE_ALL, null);
+    boolean migrated = false;
+    if (raw == null) {
+      // Міграція зі старого ключа, щоб після оновлення не втратити розклад.
+      raw = shared.getString(KEY_SCHEDULE_FW_LEGACY, null);
+      migrated = raw != null;
+    }
     if (raw == null) {
       Schedule legacy = loadLegacySchedule(context);
       return legacy == null ? null : Collections.singletonList(legacy);
@@ -174,15 +196,141 @@ public final class Storage {
 
     try {
       JSONArray json = new JSONArray(raw);
-      List<Schedule> week = new ArrayList<>(json.length());
+      List<Schedule> days = new ArrayList<>(json.length());
       for (int i = 0; i < json.length(); i++) {
         JSONObject day = json.optJSONObject(i);
         if (day != null) {
-          week.add(scheduleFromJson(day));
+          days.add(scheduleFromJson(day));
         }
       }
-      return week;
+      if (migrated) {
+        shared.edit()
+            .putString(KEY_SCHEDULE_ALL, raw)
+            .remove(KEY_SCHEDULE_FW_LEGACY)
+            .apply();
+      }
+      return days;
     } catch (JSONException | RuntimeException e) {
+      return null;
+    }
+  }
+
+  // ------------------------------------------------------------------
+  // Час оновлення розкладу (окремо від днів)
+  // ------------------------------------------------------------------
+
+  /**
+   * Зберігає час останнього успішного оновлення розкладу.
+   *
+   * @param time час оновлення; {@code null} очищає запис
+   */
+  public static void saveScheduleUpdateTime(Context context, ZonedDateTime time) {
+    if (time == null) {
+      prefs(context).edit().remove(KEY_SCHEDULE_UPDATE_TIME).apply();
+      return;
+    }
+    prefs(context).edit()
+        .putString(KEY_SCHEDULE_UPDATE_TIME, timeToString(time))
+        .apply();
+  }
+
+  /**
+   * @return збережений час оновлення розкладу або {@code null}. Для старих
+   *         даних без окремого ключа час один раз береться з
+   *         {@code updateTime} збережених днів.
+   */
+  public static ZonedDateTime loadScheduleUpdateTime(Context context) {
+    SharedPreferences shared = prefs(context);
+    String raw = shared.getString(KEY_SCHEDULE_UPDATE_TIME, null);
+    if (raw != null) {
+      try {
+        return timeFromString(raw);
+      } catch (RuntimeException e) {
+        return null;
+      }
+    }
+
+    ZonedDateTime migrated = legacyUpdateTime(context);
+    if (migrated != null) {
+      shared.edit()
+          .putString(KEY_SCHEDULE_UPDATE_TIME, timeToString(migrated))
+          .apply();
+    }
+    return migrated;
+  }
+
+  /** Час оновлення зі старого запису розкладу; потрібен лише для міграції. */
+  private static ZonedDateTime legacyUpdateTime(Context context) {
+    List<Schedule> days = loadScheduleAll(context);
+    if (days == null) {
+      return null;
+    }
+    for (Schedule day : days) {
+      if (day != null && day.updateTime != null) {
+        return day.updateTime;
+      }
+    }
+    return null;
+  }
+
+  // ------------------------------------------------------------------
+  // Період календаря та власний діапазон
+  // ------------------------------------------------------------------
+
+  /**
+   * Зберігає вибраний період календаря.
+   *
+   * @param period період; {@code null} скидає до тижня
+   */
+  public static void saveSchedulePeriod(Context context, SchedulePeriod period) {
+    if (period == null) {
+      prefs(context).edit().remove(KEY_SCHEDULE_PERIOD).apply();
+      return;
+    }
+    prefs(context).edit()
+        .putString(KEY_SCHEDULE_PERIOD, period.name())
+        .apply();
+  }
+
+  /** @return збережений період календаря; типово {@link SchedulePeriod#WEEK} */
+  public static SchedulePeriod loadSchedulePeriod(Context context) {
+    return SchedulePeriod.fromName(
+        prefs(context).getString(KEY_SCHEDULE_PERIOD, null));
+  }
+
+  /**
+   * Зберігає власний діапазон дат для режиму «На вибір».
+   *
+   * @param range діапазон; {@code null} очищає запис
+   */
+  public static void saveCustomScheduleRange(Context context, ScheduleRange range) {
+    if (range == null) {
+      prefs(context).edit()
+          .remove(KEY_CUSTOM_RANGE_START)
+          .remove(KEY_CUSTOM_RANGE_END)
+          .apply();
+      return;
+    }
+    prefs(context).edit()
+        .putString(KEY_CUSTOM_RANGE_START, range.start.toString())
+        .putString(KEY_CUSTOM_RANGE_END, range.end.toString())
+        .apply();
+  }
+
+  /**
+   * @return збережений власний діапазон або {@code null}, якщо його немає
+   *         чи запис пошкоджений
+   */
+  public static ScheduleRange loadCustomScheduleRange(Context context) {
+    SharedPreferences shared = prefs(context);
+    String start = shared.getString(KEY_CUSTOM_RANGE_START, null);
+    String end = shared.getString(KEY_CUSTOM_RANGE_END, null);
+    if (start == null || end == null) {
+      return null;
+    }
+    try {
+      return ScheduleRange.of(LocalDate.parse(start), LocalDate.parse(end));
+    } catch (RuntimeException e) {
       return null;
     }
   }

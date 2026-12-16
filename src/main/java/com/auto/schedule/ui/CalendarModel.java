@@ -10,13 +10,15 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.TreeSet;
 
 /**
  * Дані для календаря повноекранного розкладу.
  *
  * <p>Клас не залежить від Android: його можна перевіряти звичайними
- * JUnit-тестами. Календар показує два місяці, а активними вважаються лише
- * дні, для яких у завантаженому тижні є заняття.</p>
+ * JUnit-тестами. У звичайному режимі показуються лише місяці, у днях яких
+ * є заняття, а в режимі вибору діапазону — весь навчальний рік
+ * (вересень–червень).</p>
  */
 public final class CalendarModel {
 
@@ -24,51 +26,91 @@ public final class CalendarModel {
     // утилітарний клас: лише статичні методи
   }
 
-  /** @return дати, для яких у тижневому розкладі є хоча б одна пара */
-  public static Set<LocalDate> lessonDays(List<Schedule> week) {
-    Set<LocalDate> days = new HashSet<>();
-    if (week == null) {
-      return days;
+  /** @return дати, для яких у завантаженому розкладі є хоча б одна пара */
+  public static Set<LocalDate> lessonDays(List<Schedule> days) {
+    Set<LocalDate> result = new HashSet<>();
+    if (days == null) {
+      return result;
     }
 
-    for (Schedule day : week) {
+    for (Schedule day : days) {
       if (day == null || day.sched == null || day.sched.isEmpty()) {
         continue;
       }
       for (Lesson lesson : day.sched) {
         if (lesson != null && lesson.startsAt != null) {
-          days.add(lesson.startsAt.toLocalDate());
+          result.add(lesson.startsAt.toLocalDate());
         }
       }
     }
-    return days;
+    return result;
   }
 
   /**
-   * Перший місяць календаря: місяць найранішої пари в тижні.
-   *
-   * @param week     тижневий розклад; може бути {@code null}
-   * @param fallback дата, якщо в розкладі немає занять
+   * @param lessonDays дні з парами
+   * @return відсортовані унікальні місяці, у яких є хоча б один день із парами
    */
-  public static YearMonth firstMonth(List<Schedule> week, LocalDate fallback) {
-    LocalDate earliest = null;
-    if (week != null) {
-      for (Schedule day : week) {
-        if (day == null || day.sched == null) {
-          continue;
-        }
-        for (Lesson lesson : day.sched) {
-          if (lesson == null || lesson.startsAt == null) {
-            continue;
-          }
-          LocalDate date = lesson.startsAt.toLocalDate();
-          if (earliest == null || date.isBefore(earliest)) {
-            earliest = date;
-          }
+  public static List<YearMonth> monthsWithLessons(Set<LocalDate> lessonDays) {
+    Set<YearMonth> months = new TreeSet<>();
+    if (lessonDays != null) {
+      for (LocalDate day : lessonDays) {
+        if (day != null) {
+          months.add(YearMonth.from(day));
         }
       }
     }
-    return YearMonth.from(earliest == null ? fallback : earliest);
+    return new ArrayList<>(months);
+  }
+
+  /**
+   * Місяці навчального року для вибору дати: вересень–червень.
+   *
+   * <p>Для січня–червня це вересень попереднього року, для липня–серпня —
+   * вересень поточного (наступний навчальний рік).</p>
+   *
+   * @param reference будь-яка дата навчального року
+   * @return десять місяців від вересня до червня
+   */
+  public static List<YearMonth> academicMonths(LocalDate reference) {
+    LocalDate date = reference == null ? LocalDate.now() : reference;
+    int year = date.getYear();
+    int month = date.getMonthValue();
+    int startYear;
+    if (month >= 9) {
+      startYear = year;
+    } else if (month <= 6) {
+      startYear = year - 1;
+    } else {
+      startYear = year;
+    }
+
+    List<YearMonth> months = new ArrayList<>(10);
+    for (int offset = 0; offset < 10; offset++) {
+      months.add(YearMonth.of(startYear, 9).plusMonths(offset));
+    }
+    return Collections.unmodifiableList(months);
+  }
+
+  /**
+   * Чи можна натиснути дату в режимі вибору.
+   *
+   * <p>До підтвердження початку доступні всі дати. Після підтвердження
+   * дати до початкової стають недоступними, а сама початкова дата
+   * залишається клікабельною (щоб можна було вибрати один день).</p>
+   *
+   * @param date        дата клітинки
+   * @param start       підтверджена початкова дата; може бути {@code null}
+   * @param choosingEnd {@code true}, якщо вже вибирається кінцева дата
+   */
+  public static boolean isPickerDateClickable(LocalDate date, LocalDate start,
+      boolean choosingEnd) {
+    if (date == null) {
+      return false;
+    }
+    if (!choosingEnd || start == null) {
+      return true;
+    }
+    return !date.isBefore(start);
   }
 
   /**

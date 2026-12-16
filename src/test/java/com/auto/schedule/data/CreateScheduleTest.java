@@ -33,14 +33,14 @@ public class CreateScheduleTest {
         + day(TUESDAY)
         + row(1, "08:00", "09:20", "Історія", "Лек", "ІП-21", "2.200.ауд.");
 
-    List<Schedule> week = creator.creating(html);
+    List<Schedule> days = creator.creating(html);
 
-    assertEquals(2, week.size());
-    assertEquals(2, week.get(0).sched.size());
-    assertTrue(week.get(0).sched.get(0).subject.startsWith("Математика"));
-    assertTrue(week.get(0).sched.get(1).subject.startsWith("Фізика"));
-    assertEquals(1, week.get(1).sched.size());
-    assertTrue(week.get(1).sched.get(0).subject.startsWith("Історія"));
+    assertEquals(2, days.size());
+    assertEquals(2, days.get(0).sched.size());
+    assertTrue(days.get(0).sched.get(0).subject.startsWith("Математика"));
+    assertTrue(days.get(0).sched.get(1).subject.startsWith("Фізика"));
+    assertEquals(1, days.get(1).sched.size());
+    assertTrue(days.get(1).sched.get(0).subject.startsWith("Історія"));
   }
 
   @Test
@@ -54,10 +54,10 @@ public class CreateScheduleTest {
         + "<span class=\"gr_name\">ІПз-25-1</span><br>"
         + " </td></tr>";
 
-    List<Schedule> week = creator.creating(html);
+    List<Schedule> days = creator.creating(html);
 
-    assertEquals(1, week.size());
-    Lesson lesson = week.get(0).sched.get(0);
+    assertEquals(1, days.size());
+    Lesson lesson = days.get(0).sched.get(0);
     assertEquals("ІПз-25-1", lesson.group);
     assertTrue(lesson.subject.contains("Алгоритми"));
     assertTrue(lesson.subject.contains("дистанційно"));
@@ -70,8 +70,8 @@ public class CreateScheduleTest {
         + day(TUESDAY)
         + row(1, "08:00", "09:20", "Історія", "Лек", "ІП-21", "2.200.ауд.");
 
-    List<Schedule> week = creator.creating(html);
-    Schedule tuesday = CreateSchedule.selectDay(week, TUESDAY);
+    List<Schedule> days = creator.creating(html);
+    Schedule tuesday = CreateSchedule.selectDay(days, TUESDAY);
 
     assertEquals(1, tuesday.sched.size());
     assertTrue(tuesday.sched.get(0).subject.startsWith("Історія"));
@@ -82,8 +82,8 @@ public class CreateScheduleTest {
     String html = day(MONDAY)
         + row(1, "08:00", "09:20", "Математика", "Пр", "ІП-21", "1.101.ауд.");
 
-    List<Schedule> week = creator.creating(html);
-    Schedule sunday = CreateSchedule.selectDay(week, LocalDate.of(2026, 12, 13));
+    List<Schedule> days = creator.creating(html);
+    Schedule sunday = CreateSchedule.selectDay(days, LocalDate.of(2026, 12, 13));
 
     assertTrue(sunday.sched.isEmpty());
   }
