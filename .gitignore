@@ -1,7 +1,7 @@
 # Build output
 /target
 /text
-
+/tasks
 
 *.apk
 
