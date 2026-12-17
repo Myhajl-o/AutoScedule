@@ -53,7 +53,7 @@ jar cf target/classes.jar -C target/classes .
   target/classes.jar
 (
   cd "$DEX_DIR"
-  zip -q -j "../$(basename "$UNSIGNED_APK")" classes.dex
+  "$AAPT" add "../$(basename "$UNSIGNED_APK")" classes.dex
 )
 
 echo "== 3/5 Alignment"
