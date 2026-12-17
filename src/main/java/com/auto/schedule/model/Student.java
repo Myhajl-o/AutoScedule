@@ -5,7 +5,6 @@ import com.auto.schedule.constants.Constants;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -21,9 +20,9 @@ public class Student extends UserData {
     super(UserRole.STUDENT);
     this.faculty = faculty;
     this.studyYear = studyYear;
-    // Сервер очікує назву групи у верхньому регістрі, тому нормалізуємо
-    // одразу в моделі — і для запиту, і для збереження, і для показу.
-    this.group = group == null ? null : group.trim().toUpperCase(Locale.ROOT);
+    // Зберігаємо назву групи так, як її ввів користувач (лише обрізаємо
+    // пробіли), без примусової зміни регістру.
+    this.group = group == null ? null : group.trim();
   }
 
   /**

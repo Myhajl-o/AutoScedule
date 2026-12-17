@@ -1453,8 +1453,8 @@ public class MainActivity extends Activity {
     Storage.saveScheduleUpdateTime(this, null);
     Storage.saveScheduleFD(this, null);
 
-    // Показуємо збережений варіант: група, наприклад, зберігається у
-    // верхньому регістрі.
+    // Показуємо збережений варіант: група зберігається так, як її ввів
+    // користувач.
     fillProfileForm();
     renderTab();
     toast(getString(R.string.msg_data_saved));

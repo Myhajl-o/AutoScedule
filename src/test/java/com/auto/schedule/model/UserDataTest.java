@@ -40,12 +40,12 @@ public class UserDataTest {
   }
 
   @Test
-  public void studentGroupIsUppercased() {
+  public void studentGroupPreservesInputCase() {
     Student student = new Student("1015", "2", " іп-21 ");
 
-    assertEquals("ІП-21", student.group);
-    assertEquals("ІП-21", student.scheduleParams().get("group"));
-    assertEquals("ІП-21", student.toValues().get(3));
+    assertEquals("іп-21", student.group);
+    assertEquals("іп-21", student.scheduleParams().get("group"));
+    assertEquals("іп-21", student.toValues().get(3));
   }
 
   @Test

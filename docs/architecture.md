@@ -34,7 +34,7 @@
 
 ## Profile flow
 
-- Form supports `Student` (faculty id from `Constants.FACULTIES`, course 1–6, group) and `Teacher` (free-form name). `Student` constructor trims and uppercases group (`Locale.ROOT`); `Teacher` stores trimmed raw input.
+- Form supports `Student` (faculty id from `Constants.FACULTIES`, course 1–6, group) and `Teacher` (free-form name). `Student` trims the group but preserves the user's letter case; `Teacher` stores trimmed raw input.
 - `UserData.toValues()` yields `[role, ...fields]`; `UserData.fromValues()` restores the subclass, including legacy student-only format without role. Stored via `Storage.saveUserData()` in prefs `auto_schedule`.
 - `MainActivity.applyUserData()` clears cached schedule (`scheduleAll`, `scheduleUpdateTime`, `scheduleFD`), cancels/replaces old reminders, refills form, and refetches schedule.
 - Profile state status line shows loaded day/lesson counts and `scheduleUpdateTime` via `draving()`.
