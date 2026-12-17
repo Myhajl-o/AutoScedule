@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Full AutoSchedule build: packaging → alignment → signing → verification.
+# Full AutoSchedule build: compile/test → package → alignment → signing → verification.
 #
 # Result: app-signed.apk in the project root.
 #
@@ -11,16 +11,22 @@ set -euo pipefail
 
 cd "$(dirname "$0")"
 
-BUILD_TOOLS="$ANDROID_HOME/build-tools/30.0.3"
+BUILD_TOOLS="$ANDROID_HOME/build-tools/36.0.0"
+PLATFORM_JAR="$ANDROID_HOME/platforms/android-36/android.jar"
+AAPT="$BUILD_TOOLS/aapt"
+D8="$BUILD_TOOLS/d8"
 ZIPALIGN="$BUILD_TOOLS/zipalign"
 APKSIGNER="$BUILD_TOOLS/apksigner"
 KEYTOOL="keytool"
 
 OUTPUT_APK="app-signed.apk"
+UNSIGNED_APK="target/autoschedule-unsigned.apk"
+ALIGNED_APK="target/autoschedule-aligned.apk"
+DEX_DIR="target/dex"
 
 # debug.keystore лежить у репозиторії; якщо його немає — створюємо локальний.
 if [ ! -f debug.keystore ]; then
-  echo "== 0/4 Creating debug.keystore"
+  echo "== 0/5 Creating debug.keystore"
   "$KEYTOOL" -genkeypair -v \
     -keystore debug.keystore \
     -storepass android -keypass android \
@@ -29,31 +35,33 @@ if [ ! -f debug.keystore ]; then
     -dname "CN=Android Debug,O=Android,C=US" >/dev/null
 fi
 
-echo "== 1/4 Packaging"
-mvn -B clean package
+echo "== 1/5 Compile and test"
+mvn -B clean test
 
-# Знаходимо APK, який щойно створив Maven, без прив'язки до версії.
-INPUT_APK="$(find target -maxdepth 1 -type f -name 'autoschedule-*.apk' \
-  ! -name '*-aligned.apk' -print -quit)"
-if [ -z "$INPUT_APK" ]; then
-  echo "APK not found in target/ — did Maven package succeed?" >&2
-  exit 1
-fi
-ALIGNED_APK="${INPUT_APK%.apk}-aligned.apk"
+echo "== 2/5 Packaging resources and DEX"
+mkdir -p "$DEX_DIR"
+"$AAPT" package -f --no-crunch \
+  -M src/main/AndroidManifest.xml \
+  -S src/main/res \
+  -I "$PLATFORM_JAR" \
+  -F "$UNSIGNED_APK"
+jar cf target/classes.jar -C target/classes .
+"$D8" --release \
+  --lib "$PLATFORM_JAR" \
+  --min-api 26 \
+  --output "$DEX_DIR" \
+  target/classes.jar
+(
+  cd "$DEX_DIR"
+  zip -q -j "../$(basename "$UNSIGNED_APK")" classes.dex
+)
 
-# Moho's zipalign saves the result to a separate file; if for some reason
-# it is missing — align manually.
-if [ ! -f "$ALIGNED_APK" ]; then
-  echo "== 2/4 Alignment (manual, Moho did not create $ALIGNED_APK)"
-  "$ZIPALIGN" -f -p 4 "$INPUT_APK" "$ALIGNED_APK"
-else
-  echo "== 2/4 Alignment (done during mvn package)"
-fi
-
+echo "== 3/5 Alignment"
+"$ZIPALIGN" -f -p 4 "$UNSIGNED_APK" "$ALIGNED_APK"
 "$ZIPALIGN" -c 4 "$ALIGNED_APK" >/dev/null
 echo "   alignment OK"
 
-echo "== 3/4 Signing"
+echo "== 4/5 Signing"
 "$APKSIGNER" sign \
   --ks debug.keystore \
   --ks-pass pass:android \
@@ -61,7 +69,7 @@ echo "== 3/4 Signing"
   --out "$OUTPUT_APK" \
   "$ALIGNED_APK"
 
-echo "== 4/4 Verification"
+echo "== 5/5 Verification"
 "$APKSIGNER" verify "$OUTPUT_APK"
 "$ZIPALIGN" -c 4 "$OUTPUT_APK" >/dev/null
 

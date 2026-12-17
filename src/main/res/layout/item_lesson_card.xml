@@ -2,7 +2,7 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="16dp"
+    android:layout_marginBottom="46dp"
     android:background="@drawable/bg_lesson_card"
     android:orientation="vertical"
     android:padding="12dp">

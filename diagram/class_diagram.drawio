@@ -6,7 +6,7 @@
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
         <mxCell id="class-MainActivity" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=29;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#666666;" value="MainActivity" vertex="1">
-          <mxGeometry height="472" width="250" x="20" y="60" as="geometry" />
+          <mxGeometry height="597" width="250" x="20" y="60" as="geometry" />
         </mxCell>
         <mxCell id="class-MainActivity-m0" parent="class-MainActivity" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="- data : UserData" vertex="1">
           <mxGeometry height="25" width="250" y="29" as="geometry" />
@@ -23,44 +23,59 @@
         <mxCell id="class-MainActivity-m4" parent="class-MainActivity" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="- loading : boolean" vertex="1">
           <mxGeometry height="25" width="250" y="129" as="geometry" />
         </mxCell>
-        <mxCell id="class-MainActivity-m5" parent="class-MainActivity" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="- loader() : void" vertex="1">
+        <mxCell id="class-MainActivity-profileLogo" parent="class-MainActivity" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="- profileLogo : View" vertex="1">
           <mxGeometry height="25" width="250" y="154" as="geometry" />
         </mxCell>
-        <mxCell id="class-MainActivity-m6" parent="class-MainActivity" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="- draving() : void" vertex="1">
+        <mxCell id="class-MainActivity-selectedCourse" parent="class-MainActivity" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="- selectedCourse : int" vertex="1">
           <mxGeometry height="25" width="250" y="179" as="geometry" />
         </mxCell>
-        <mxCell id="class-MainActivity-m7" parent="class-MainActivity" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="- showTab(in target : Tab) : void" vertex="1">
+        <mxCell id="class-MainActivity-m5" parent="class-MainActivity" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="- loader() : void" vertex="1">
           <mxGeometry height="25" width="250" y="204" as="geometry" />
         </mxCell>
-        <mxCell id="class-MainActivity-m8" parent="class-MainActivity" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="- renderDay() : void" vertex="1">
+        <mxCell id="class-MainActivity-m6" parent="class-MainActivity" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="- draving() : void" vertex="1">
           <mxGeometry height="25" width="250" y="229" as="geometry" />
         </mxCell>
-        <mxCell id="class-MainActivity-m9" parent="class-MainActivity" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="- renderCalendar() : void" vertex="1">
+        <mxCell id="class-MainActivity-m7" parent="class-MainActivity" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="- showTab(in target : Tab) : void" vertex="1">
           <mxGeometry height="25" width="250" y="254" as="geometry" />
         </mxCell>
-        <mxCell id="class-MainActivity-m10" parent="class-MainActivity" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="- renderProfile() : void" vertex="1">
+        <mxCell id="class-MainActivity-m8" parent="class-MainActivity" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="- renderDay() : void" vertex="1">
           <mxGeometry height="25" width="250" y="279" as="geometry" />
         </mxCell>
+        <mxCell id="class-MainActivity-m9" parent="class-MainActivity" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="- renderCalendar() : void" vertex="1">
+          <mxGeometry height="25" width="250" y="304" as="geometry" />
+        </mxCell>
+        <mxCell id="class-MainActivity-m10" parent="class-MainActivity" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="- renderProfile() : void" vertex="1">
+          <mxGeometry height="25" width="250" y="329" as="geometry" />
+        </mxCell>
         <mxCell id="class-MainActivity-m11" parent="class-MainActivity" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="- refreshSchedule(in silent : boolean) : void" vertex="1">
-          <mxGeometry height="31" width="250" y="304" as="geometry" />
+          <mxGeometry height="31" width="250" y="354" as="geometry" />
         </mxCell>
         <mxCell id="class-MainActivity-m12" parent="class-MainActivity" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="- setupProfileForm() : void" vertex="1">
-          <mxGeometry height="25" width="250" y="335" as="geometry" />
+          <mxGeometry height="25" width="250" y="385" as="geometry" />
         </mxCell>
         <mxCell id="class-MainActivity-m13" parent="class-MainActivity" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="- saveProfile() : void" vertex="1">
-          <mxGeometry height="25" width="250" y="360" as="geometry" />
+          <mxGeometry height="25" width="250" y="410" as="geometry" />
+        </mxCell>
+        <mxCell id="class-MainActivity-selectCourse" parent="class-MainActivity" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="- selectCourse(in course : int) : void" vertex="1">
+          <mxGeometry height="25" width="250" y="435" as="geometry" />
+        </mxCell>
+        <mxCell id="class-MainActivity-updateCourseSelection" parent="class-MainActivity" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="- updateCourseSelection() : void" vertex="1">
+          <mxGeometry height="25" width="250" y="460" as="geometry" />
+        </mxCell>
+        <mxCell id="class-MainActivity-parseCourse" parent="class-MainActivity" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="- parseCourse(in value : String) : int" vertex="1">
+          <mxGeometry height="25" width="250" y="485" as="geometry" />
         </mxCell>
         <mxCell id="class-MainActivity-m14" parent="class-MainActivity" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="- applyUserData(in entered : UserData) : void" vertex="1">
-          <mxGeometry height="31" width="250" y="385" as="geometry" />
+          <mxGeometry height="31" width="250" y="510" as="geometry" />
         </mxCell>
         <mxCell id="class-MainActivity-m15" parent="class-MainActivity" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="# onCreate(in savedInstanceState : Bundle) : void" vertex="1">
-          <mxGeometry height="31" width="250" y="416" as="geometry" />
+          <mxGeometry height="31" width="250" y="541" as="geometry" />
         </mxCell>
         <mxCell id="class-MainActivity-m16" parent="class-MainActivity" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="# onDestroy() : void" vertex="1">
-          <mxGeometry height="25" width="250" y="447" as="geometry" />
+          <mxGeometry height="25" width="250" y="572" as="geometry" />
         </mxCell>
         <mxCell id="class-CalendarModel" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=29;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;whiteSpace=wrap;fillColor=#e1d5e7;strokeColor=#9673a6;" value="CalendarModel" vertex="1">
-          <mxGeometry height="261" width="250" x="20" y="610" as="geometry" />
+          <mxGeometry height="261" width="250" x="20" y="700" as="geometry" />
         </mxCell>
         <mxCell id="class-CalendarModel-m0" parent="class-CalendarModel" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="- CalendarModel()" vertex="1">
           <mxGeometry height="25" width="250" y="29" as="geometry" />
@@ -81,7 +96,7 @@
           <mxGeometry height="44" width="250" y="217" as="geometry" />
         </mxCell>
         <mxCell id="class-TerminalButton" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=29;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#666666;" value="TerminalButton" vertex="1">
-          <mxGeometry height="160" width="250" x="20" y="900" as="geometry" />
+          <mxGeometry height="160" width="250" x="20" y="990" as="geometry" />
         </mxCell>
         <mxCell id="class-TerminalButton-m0" parent="class-TerminalButton" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="&lt;&lt;extends&gt;&gt; Button" vertex="1">
           <mxGeometry height="25" width="250" y="29" as="geometry" />

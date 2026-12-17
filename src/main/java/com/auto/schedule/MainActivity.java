@@ -102,6 +102,16 @@ public class MainActivity extends Activity {
       "пн", "вт", "ср", "чт", "пт", "сб", "нд"
   };
 
+  /** Клітинки вибору курсу 1–6 у порядку зростання. */
+  private static final int[] COURSE_VIEW_IDS = {
+      R.id.profile_course_1,
+      R.id.profile_course_2,
+      R.id.profile_course_3,
+      R.id.profile_course_4,
+      R.id.profile_course_5,
+      R.id.profile_course_6
+  };
+
   /** Код запиту дозволу на повідомлення (Android 13+). */
   private static final int REQUEST_NOTIFICATIONS = 1;
 
@@ -155,8 +165,9 @@ public class MainActivity extends Activity {
   /** Текст, який показується на вкладці профілю. */
   private String statusText = "";
 
-  /** Логотип у шапці дня, куди прилітає логотип зі стартового екрана. */
+  /** Логотипи в шапках дня та профілю, куди прилітає стартовий логотип. */
   private View headerLogo;
+  private View profileLogo;
 
   /** Шар стартового екрана та логотип, що летить. */
   private View splashOverlay;
@@ -199,8 +210,9 @@ public class MainActivity extends Activity {
   private TextView facultyField;
   private ListPopupWindow facultyPopup;
   private ArrayAdapter<String> facultyAdapter;
-  private int facultySelection;
-  private EditText courseInput;
+  private int facultySelection = -1;
+  private final TextView[] courseButtons = new TextView[COURSE_VIEW_IDS.length];
+  private int selectedCourse;
   private EditText groupInput;
   private EditText teacherNameInput;
   private View studentFields;
@@ -221,6 +233,7 @@ public class MainActivity extends Activity {
     setContentView(R.layout.activity_main);
 
     headerLogo = findViewById(R.id.header_logo);
+    profileLogo = findViewById(R.id.profile_logo);
     splashOverlay = findViewById(R.id.splash_overlay);
     splashLogo = findViewById(R.id.splash_logo);
 
@@ -252,7 +265,6 @@ public class MainActivity extends Activity {
     roleStudent = findViewById(R.id.profile_role_student);
     roleTeacher = findViewById(R.id.profile_role_teacher);
     facultyField = findViewById(R.id.profile_faculty);
-    courseInput = findViewById(R.id.profile_course);
     groupInput = findViewById(R.id.profile_group);
     teacherNameInput = findViewById(R.id.profile_teacher_name);
     studentFields = findViewById(R.id.profile_student_fields);
@@ -374,13 +386,14 @@ public class MainActivity extends Activity {
   // ------------------------------------------------------------------
 
   /**
-   * Показує стартовий екран і переносить логотип у шапку.
+   * Показує стартовий екран і переносить логотип у шапку активного екрана.
    *
    * @param onFinished дія, яку треба виконати після зникнення стартового екрана
    */
   private void playSplash(final Runnable onFinished) {
     splashOverlay.setVisibility(View.VISIBLE);
     headerLogo.setAlpha(0f);
+    profileLogo.setAlpha(0f);
 
     // Чекаємо першого layout, щоб знати точну позицію логотипа в шапці.
     splashOverlay.getViewTreeObserver().addOnPreDrawListener(
@@ -403,15 +416,16 @@ public class MainActivity extends Activity {
         });
   }
 
-  /** Анімує логотип з центру в його місце в шапці. */
+  /** Анімує логотип з центру в його місце в шапці активного екрана. */
   private void flyLogoToHeader(final Runnable onFinished) {
+    final View targetLogo = tab == Tab.PROFILE ? profileLogo : headerLogo;
     int[] headerLocation = new int[2];
     int[] splashLocation = new int[2];
-    headerLogo.getLocationInWindow(headerLocation);
+    targetLogo.getLocationInWindow(headerLocation);
     splashLogo.getLocationInWindow(splashLocation);
 
-    float headerCenterX = headerLocation[0] + headerLogo.getWidth() / 2f;
-    float headerCenterY = headerLocation[1] + headerLogo.getHeight() / 2f;
+    float headerCenterX = headerLocation[0] + targetLogo.getWidth() / 2f;
+    float headerCenterY = headerLocation[1] + targetLogo.getHeight() / 2f;
     float splashCenterX = splashLocation[0] + splashLogo.getWidth() / 2f;
     float splashCenterY = splashLocation[1] + splashLogo.getHeight() / 2f;
 
@@ -429,8 +443,9 @@ public class MainActivity extends Activity {
               return;
             }
 
-            // Логотип уже на місці: показуємо справжній і прибираємо шар.
+            // Логотип уже на місці: показуємо справжні обидві шапки й прибираємо шар.
             headerLogo.setAlpha(1f);
+            profileLogo.setAlpha(1f);
             splashOverlay.animate()
                 .alpha(0f)
                 .setDuration(SPLASH_FADE_MS)
@@ -987,8 +1002,24 @@ public class MainActivity extends Activity {
       List<Lesson> lessons, ZonedDateTime now) {
     View row = getLayoutInflater().inflate(R.layout.item_timeline_row, parent, false);
 
+    LocalTime endsAt = null;
+    if (lessons != null) {
+      for (Lesson lesson : lessons) {
+        if (lesson != null && lesson.endsAt != null) {
+          LocalTime end = minuteOf(lesson.endsAt.toLocalTime());
+          if (endsAt == null || end.isAfter(endsAt)) {
+            endsAt = end;
+          }
+        }
+      }
+    }
+
     TextView time = row.findViewById(R.id.slot_time);
-    time.setText(TIME_FORMAT.format(startsAt));
+    String timeLabel = TIME_FORMAT.format(startsAt);
+    if (endsAt != null) {
+      timeLabel += "\n" + TIME_FORMAT.format(endsAt);
+    }
+    time.setText(timeLabel);
 
     LinearLayout cards = row.findViewById(R.id.slot_cards);
     // Порожній слот лишається порожнім — картку не створюємо.
@@ -1201,10 +1232,19 @@ public class MainActivity extends Activity {
       }
     });
 
+    for (int i = 0; i < courseButtons.length; i++) {
+      courseButtons[i] = findViewById(COURSE_VIEW_IDS[i]);
+      final int course = i + 1;
+      courseButtons[i].setOnClickListener(new View.OnClickListener() {
+        @Override
+        public void onClick(View view) {
+          selectCourse(course);
+        }
+      });
+    }
+
     facultyNames.clear();
     facultyIds.clear();
-    facultyIds.add(null);
-    facultyNames.add(getString(R.string.faculty_placeholder));
     for (Map.Entry<String, String> entry : Constants.FACULTIES.entrySet()) {
       facultyIds.add(entry.getKey());
       facultyNames.add(entry.getValue());
@@ -1259,10 +1299,12 @@ public class MainActivity extends Activity {
     }
   }
 
-  /** Виставляє факультет за індексом у списку. */
+  /** Виставляє факультет за індексом у списку; -1 — показати підказку. */
   private void setFacultySelection(int position) {
     if (position < 0 || position >= facultyNames.size()) {
-      position = 0;
+      facultySelection = -1;
+      facultyField.setText(R.string.faculty_placeholder);
+      return;
     }
     facultySelection = position;
     facultyField.setText(facultyNames.get(position));
@@ -1298,6 +1340,7 @@ public class MainActivity extends Activity {
   /** Заповнює форму збереженими даними користувача. */
   private void fillProfileForm() {
     teacherSelected = data instanceof Teacher;
+    selectedCourse = 0;
 
     if (teacherSelected) {
       String name = ((Teacher) data).name;
@@ -1305,12 +1348,42 @@ public class MainActivity extends Activity {
     } else if (data instanceof Student) {
       Student student = (Student) data;
       int index = facultyIds.indexOf(student.faculty == null ? null : student.faculty.trim());
-      setFacultySelection(index > 0 ? index : 0);
-      courseInput.setText(student.studyYear == null ? "" : student.studyYear);
+      setFacultySelection(index);
+      selectedCourse = parseCourse(student.studyYear);
       groupInput.setText(student.group == null ? "" : student.group);
     }
 
+    updateCourseSelection();
     updateRoleFields();
+  }
+
+  /** Вибирає курс 1–6; повторний клік залишає вибір активним. */
+  private void selectCourse(int course) {
+    if (course < 1 || course > COURSE_VIEW_IDS.length || selectedCourse == course) {
+      return;
+    }
+    selectedCourse = course;
+    updateCourseSelection();
+  }
+
+  /** Підсвічує вибрану цифру курсу; якщо курс не вибрано — жодна не активна. */
+  private void updateCourseSelection() {
+    for (int i = 0; i < courseButtons.length; i++) {
+      courseButtons[i].setSelected(selectedCourse == i + 1);
+    }
+  }
+
+  /** Перетворює збережений курс у 1–6; некоректне значення означає «не вибрано». */
+  private static int parseCourse(String value) {
+    if (value == null) {
+      return 0;
+    }
+    try {
+      int course = Integer.parseInt(value.trim());
+      return course >= 1 && course <= COURSE_VIEW_IDS.length ? course : 0;
+    } catch (NumberFormatException e) {
+      return 0;
+    }
   }
 
   /** Показує поля вибраної ролі та підсвічує відповідну половину. */
@@ -1334,35 +1407,25 @@ public class MainActivity extends Activity {
       entered = new Teacher(name);
     } else {
       int position = facultySelection;
-      String course = courseInput.getText().toString().trim();
       String group = groupInput.getText().toString().trim();
 
-      if (position <= 0) {
+      if (position < 0) {
         toast(getString(R.string.faculty_placeholder));
         return;
       }
-      if (!isValidCourse(course)) {
-        toast(getString(R.string.msg_invalid_course));
+      if (selectedCourse == 0) {
+        toast(getString(R.string.msg_course_required));
         return;
       }
       if (group.isEmpty()) {
         toast(getString(R.string.msg_group_required));
         return;
       }
-      entered = new Student(facultyIds.get(position), course, group);
+      entered = new Student(facultyIds.get(position),
+          String.valueOf(selectedCourse), group);
     }
 
     applyUserData(entered);
-  }
-
-  /** Курс — це рядок за моделлю, але вводити можна лише 1–6. */
-  private boolean isValidCourse(String value) {
-    try {
-      int course = Integer.parseInt(value);
-      return course >= 1 && course <= 6;
-    } catch (NumberFormatException e) {
-      return false;
-    }
   }
 
   /**
