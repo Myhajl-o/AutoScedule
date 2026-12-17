@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Вкладка нижньої панелі: активна має закруглену підсвітку, інші прозорі. -->
-<selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <item
-        android:drawable="@drawable/bg_tab_active"
-        android:state_selected="true" />
-    <item android:drawable="@android:color/transparent" />
-</selector>
