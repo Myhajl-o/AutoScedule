@@ -5,6 +5,27 @@
     android:background="@color/screen_bg"
     android:orientation="vertical">
 
+    <!-- Шапка профілю: логотип університету зверху, як у шапці дня. -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="56dp"
+        android:paddingStart="20dp"
+        android:paddingTop="8dp"
+        android:paddingEnd="20dp">
+
+        <ImageView
+            android:id="@+id/profile_logo"
+            android:layout_width="@dimen/day_logo_size"
+            android:layout_height="@dimen/day_logo_size"
+            android:layout_gravity="start|center_vertical"
+            android:adjustViewBounds="true"
+            android:contentDescription="@string/header_logo_description"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ifntung" />
+
+    </FrameLayout>
+
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
@@ -77,12 +98,45 @@
                         style="@style/Widget.AutoSchedule.Label"
                         android:text="@string/label_course" />
 
-                    <EditText
-                        android:id="@+id/profile_course"
-                        style="@style/Widget.AutoSchedule.Input"
-                        android:hint="@string/hint_course"
-                        android:inputType="number"
-                        android:maxLength="1" />
+                    <LinearLayout
+                        android:id="@+id/profile_course_selector"
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/profile_segment_height"
+                        android:layout_marginTop="6dp"
+                        android:background="@drawable/bg_course_selector"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/profile_course_1"
+                            style="@style/Widget.AutoSchedule.CourseNumber"
+                            android:text="1" />
+
+                        <TextView
+                            android:id="@+id/profile_course_2"
+                            style="@style/Widget.AutoSchedule.CourseNumber"
+                            android:text="2" />
+
+                        <TextView
+                            android:id="@+id/profile_course_3"
+                            style="@style/Widget.AutoSchedule.CourseNumber"
+                            android:text="3" />
+
+                        <TextView
+                            android:id="@+id/profile_course_4"
+                            style="@style/Widget.AutoSchedule.CourseNumber"
+                            android:text="4" />
+
+                        <TextView
+                            android:id="@+id/profile_course_5"
+                            style="@style/Widget.AutoSchedule.CourseNumber"
+                            android:text="5" />
+
+                        <TextView
+                            android:id="@+id/profile_course_6"
+                            style="@style/Widget.AutoSchedule.CourseNumber"
+                            android:text="6" />
+
+                    </LinearLayout>
 
                     <TextView
                         style="@style/Widget.AutoSchedule.Label"

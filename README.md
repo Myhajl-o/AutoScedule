@@ -11,6 +11,7 @@ An Android app that shows a university timetable and reminds you about lessons.
 - Sends a notification 10 minutes before a lesson starts
 - Refreshes the schedule automatically every day at 7:30
 - After the last lesson, loads the next day's schedule and schedules its reminders
+- Profile, cached schedule, selected period and reminders are stored only on the device, are excluded from backups and device-to-device transfer, and are removed when the app is uninstalled
 
 ## Screenshots
 

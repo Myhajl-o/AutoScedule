@@ -19,11 +19,10 @@
   <string name="label_group">Група</string>
   <string name="label_teacher_name">ПІБ викладача</string>
 
-  <string name="hint_course">1–6</string>
   <string name="hint_teacher_name">Прізвище Ім\'я</string>
 
   <string name="msg_teacher_name_required">Введіть ім\'я викладача</string>
-  <string name="msg_invalid_course">Курс має бути числом від 1 до 6</string>
+  <string name="msg_course_required">Виберіть курс</string>
   <string name="msg_group_required">Вкажіть групу</string>
   <string name="msg_data_saved">Дані збережено</string>
 

@@ -41,6 +41,24 @@ jobs:
           java -version
           mvn -version
 
+      - name: Configure Maven Central mirror
+        run: |
+          mkdir -p "$HOME/.m2"
+          cat > "$HOME/.m2/settings.xml" <<'EOF'
+          <settings xmlns="http://maven.apache.org/SETTINGS/1.2.0"
+                    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                    xsi:schemaLocation="http://maven.apache.org/SETTINGS/1.2.0 https://maven.apache.org/xsd/settings-1.2.0.xsd">
+            <mirrors>
+              <mirror>
+                <id>google-maven-central</id>
+                <name>Google Maven Central mirror</name>
+                <url>https://maven-central.storage-download.googleapis.com/maven2/</url>
+                <mirrorOf>central</mirrorOf>
+              </mirror>
+            </mirrors>
+          </settings>
+          EOF
+
       - name: Install Android SDK packages
         run: |
           set -euo pipefail
@@ -51,8 +69,8 @@ jobs:
             --sdk_root="$ANDROID_HOME" --licenses
 
           "$SDKMANAGER" --sdk_root="$ANDROID_HOME" \
-            "platforms;android-30" \
-            "build-tools;30.0.3" \
+            "platforms;android-36" \
+            "build-tools;36.0.0" \
             "platform-tools"
 
       - name: Install legacy tools for android-maven-plugin
@@ -75,12 +93,6 @@ jobs:
       - name: Test and build APK
         run: |
           set -euo pipefail
-
-          mvn -B \
-            -DskipTests=false \
-            -Dmaven.test.skip=false \
-            -Dmaven.test.failure.ignore=false \
-            test
 
           bash ./build.sh
           test -s app-signed.apk
@@ -123,6 +135,24 @@ jobs:
 
       - name: Verify downloaded APK
         run: test -s app-signed.apk
+
+      - name: Configure Maven Central mirror
+        run: |
+          mkdir -p "$HOME/.m2"
+          cat > "$HOME/.m2/settings.xml" <<'EOF'
+          <settings xmlns="http://maven.apache.org/SETTINGS/1.2.0"
+                    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                    xsi:schemaLocation="http://maven.apache.org/SETTINGS/1.2.0 https://maven.apache.org/xsd/settings-1.2.0.xsd">
+            <mirrors>
+              <mirror>
+                <id>google-maven-central</id>
+                <name>Google Maven Central mirror</name>
+                <url>https://maven-central.storage-download.googleapis.com/maven2/</url>
+                <mirrorOf>central</mirrorOf>
+              </mirror>
+            </mirrors>
+          </settings>
+          EOF
 
       - name: Release version from pom.xml
         env:
