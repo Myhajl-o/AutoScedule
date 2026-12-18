@@ -1,11 +1,11 @@
 package com.auto.schedule.reminder;
 
+import com.auto.schedule.constants.Constants;
 import com.auto.schedule.model.Lesson;
 import com.auto.schedule.model.Schedule;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
-import java.time.ZoneId;
 import java.time.ZonedDateTime;
 
 /**
@@ -39,7 +39,8 @@ public final class ReminderRules {
    * @return день, за який треба завантажити розклад
    */
   public static LocalDate targetDay(Schedule known) {
-    return targetDay(known, LocalDate.now(), LocalTime.now());
+    ZonedDateTime now = ZonedDateTime.now(Constants.UNIVERSITY_ZONE);
+    return targetDay(known, now.toLocalDate(), now.toLocalTime());
   }
 
   /** Тестовий варіант {@link #targetDay(Schedule)} із явними датою й часом. */
@@ -52,7 +53,7 @@ public final class ReminderRules {
 
     ZonedDateTime lastEnd = lastLessonEndToday(known, today);
     boolean finished = lastEnd != null
-        ? ZonedDateTime.of(today, time, ZoneId.systemDefault()).isAfter(lastEnd)
+        ? ZonedDateTime.of(today, time, Constants.UNIVERSITY_ZONE).isAfter(lastEnd)
         : !time.isBefore(LocalTime.of(NO_LESSONS_HOUR, 0));
     return finished ? today.plusDays(1) : today;
   }
@@ -70,7 +71,8 @@ public final class ReminderRules {
    * @return день, за який треба планувати нагадування
    */
   public static LocalDate targetDayAfterRefresh(Schedule known, Schedule todaySchedule) {
-    return targetDayAfterRefresh(known, todaySchedule, LocalDate.now(), LocalTime.now());
+    ZonedDateTime now = ZonedDateTime.now(Constants.UNIVERSITY_ZONE);
+    return targetDayAfterRefresh(known, todaySchedule, now.toLocalDate(), now.toLocalTime());
   }
 
   /** Тестовий варіант {@link #targetDayAfterRefresh(Schedule, Schedule)}. */
@@ -86,7 +88,7 @@ public final class ReminderRules {
   static boolean hasUnfinishedLessons(Schedule schedule, LocalDate day, LocalTime time) {
     ZonedDateTime lastEnd = lastLessonEndToday(schedule, day);
     return lastEnd != null
-        && ZonedDateTime.of(day, time, ZoneId.systemDefault()).isBefore(lastEnd);
+        && ZonedDateTime.of(day, time, Constants.UNIVERSITY_ZONE).isBefore(lastEnd);
   }
 
   /** @return найперший день із занять розкладу або {@code null} */
@@ -113,16 +115,18 @@ public final class ReminderRules {
    *         (або 16:00, якщо пар немає)
    */
   public static long afterLessonsMillis(Schedule schedule) {
-    return afterLessonsMillis(schedule, ZonedDateTime.now());
+    return afterLessonsMillis(schedule, ZonedDateTime.now(Constants.UNIVERSITY_ZONE));
   }
 
   /** Тестовий варіант {@link #afterLessonsMillis(Schedule)} із явним «зараз». */
   static long afterLessonsMillis(Schedule schedule, ZonedDateTime now) {
-    ZonedDateTime lastEnd = lastLessonEndToday(schedule, now.toLocalDate());
+    ZonedDateTime universityNow = now.withZoneSameInstant(Constants.UNIVERSITY_ZONE);
+    ZonedDateTime lastEnd = lastLessonEndToday(schedule, universityNow.toLocalDate());
 
     ZonedDateTime at = lastEnd != null
         ? lastEnd.plusMinutes(AFTER_LESSONS_DELAY_MINUTES)
-        : now.toLocalDate().atTime(NO_LESSONS_HOUR, 0).atZone(now.getZone());
+        : universityNow.toLocalDate().atTime(NO_LESSONS_HOUR, 0)
+            .atZone(Constants.UNIVERSITY_ZONE);
     return at.toInstant().toEpochMilli();
   }
 
@@ -160,7 +164,8 @@ public final class ReminderRules {
       // Порожній розклад довіряємо, лише якщо його завантажили сьогодні.
       return schedule != null
           && schedule.updateTime != null
-          && schedule.updateTime.toLocalDate().equals(day);
+          && schedule.updateTime.withZoneSameInstant(Constants.UNIVERSITY_ZONE)
+              .toLocalDate().equals(day);
     }
 
     boolean hasLessons = false;

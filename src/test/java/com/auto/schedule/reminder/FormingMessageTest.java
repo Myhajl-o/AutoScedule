@@ -34,7 +34,7 @@ public class FormingMessageTest {
 
     assertEquals(1, messages.size());
     assertEquals(at(DAY, 8, 50), messages.get(0).time);
-    assertTrue(messages.get(0).msg.contains("In 10 min"));
+    assertTrue(messages.get(0).msg.contains("Через 10 хв"));
     assertTrue(messages.get(0).msg.contains("09:00"));
   }
 
@@ -80,7 +80,7 @@ public class FormingMessageTest {
 
     assertEquals(1, messages.size());
     assertEquals(now, messages.get(0).time);
-    assertTrue(messages.get(0).msg.contains("In 5 min"));
+    assertTrue(messages.get(0).msg.contains("Через 5 хв"));
   }
 
   @Test
@@ -109,6 +109,16 @@ public class FormingMessageTest {
     assertEquals(2, messages.size());
     assertEquals(at(DAY, 8, 50), messages.get(0).time);
     assertEquals(at(DAY, 9, 50), messages.get(1).time);
+  }
+
+  @Test
+  public void formatsUkrainianGroupAndFallbackSubject() {
+    Lesson lesson = new Lesson(DAY + "#1", " ", at(DAY, 9, 0),
+        at(DAY, 10, 20), " ГР-1 ", null);
+
+    java.util.List<Message> messages = forming.forming(schedule(lesson), DAY, at(DAY, 8, 0));
+
+    assertEquals("Через 10 хв: Пара о 09:00\nГрупа: ГР-1", messages.get(0).msg);
   }
 
   @Test

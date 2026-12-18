@@ -9,6 +9,9 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.util.Log;
 
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
 /**
  * Виконує мережеві оновлення розкладу у фоні.
  *
@@ -29,6 +32,20 @@ public class ReminderJobService extends JobService {
 
   /** Пауза між повторами. */
   private static final long RETRY_BACKOFF_MS = 15L * 60L * 1000L;
+
+  /** Активні виконання job, щоб onStopJob міг зупинити саме свій потік. */
+  private final Map<Integer, JobExecution> activeJobs = new ConcurrentHashMap<>();
+
+  /** Стан одного фонового виконання job. */
+  private static final class JobExecution {
+    final JobParameters params;
+    volatile Thread thread;
+    boolean cancelled;
+
+    JobExecution(JobParameters params) {
+      this.params = params;
+    }
+  }
 
   /** Щоденна перевірка о 7:30. */
   public static final int JOB_DAILY = 1001;
@@ -77,9 +94,15 @@ public class ReminderJobService extends JobService {
   @Override
   public boolean onStartJob(final JobParameters params) {
     final int jobId = params.getJobId();
+    final JobExecution execution = new JobExecution(params);
     Log.i(TAG, "Job " + jobId + " почалася");
 
-    new Thread(new Runnable() {
+    JobExecution previous = activeJobs.put(jobId, execution);
+    if (previous != null) {
+      stopExecution(previous);
+    }
+
+    Thread worker = new Thread(new Runnable() {
       @Override
       public void run() {
         boolean success;
@@ -90,17 +113,28 @@ public class ReminderJobService extends JobService {
           success = false;
         }
 
-        if (success) {
-          clearRetries(jobId);
-        }
+        synchronized (execution) {
+          if (execution.cancelled || Thread.currentThread().isInterrupted()) {
+            Log.i(TAG, "Job " + jobId + " зупинено");
+            return;
+          }
 
-        boolean retry = !success && countRetry(jobId);
-        Log.i(TAG, "Job " + jobId + (success
-            ? " завершена"
-            : retry ? " буде повторена" : " остаточно не вдалася"));
-        jobFinished(params, retry);
+          if (success) {
+            clearRetries(jobId);
+          }
+
+          boolean retry = !success && countRetry(jobId);
+          Log.i(TAG, "Job " + jobId + (success
+              ? " завершена"
+              : retry ? " буде повторена" : " остаточно не вдалася"));
+          activeJobs.remove(jobId, execution);
+          jobFinished(params, retry);
+        }
       }
-    }, "reminder-job").start();
+    }, "reminder-job-" + jobId);
+
+    execution.thread = worker;
+    worker.start();
 
     // Робота продовжується у фоні — повідомимо систему пізніше.
     return true;
@@ -108,8 +142,29 @@ public class ReminderJobService extends JobService {
 
   @Override
   public boolean onStopJob(JobParameters params) {
-    // Якщо систему зупинила job, не втрачаємо спробу.
+    int jobId = params.getJobId();
+    JobExecution execution = activeJobs.remove(jobId);
+    if (execution != null) {
+      stopExecution(execution);
+      Log.i(TAG, "Job " + jobId + " зупинено системою");
+    }
+    // Повертаємо true, щоб система повторила перервану job пізніше.
     return true;
+  }
+
+  /** Позначає виконання скасованим і перериває його фоновий потік. */
+  private void stopExecution(JobExecution execution) {
+    Thread worker;
+    synchronized (execution) {
+      if (execution.cancelled) {
+        return;
+      }
+      execution.cancelled = true;
+      worker = execution.thread;
+    }
+    if (worker != null) {
+      worker.interrupt();
+    }
   }
 
   private boolean runJob(int jobId) {

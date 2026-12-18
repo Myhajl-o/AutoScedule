@@ -1,5 +1,7 @@
 package com.auto.schedule.data;
 
+import com.auto.schedule.constants.Constants;
+
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
@@ -61,7 +63,7 @@ public final class ScheduleRange {
    * @return діапазон {@code today .. today + 6}
    */
   public static ScheduleRange current() {
-    return current(LocalDate.now());
+    return current(LocalDate.now(Constants.UNIVERSITY_ZONE));
   }
 
   /**

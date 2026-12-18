@@ -1,5 +1,6 @@
 package com.auto.schedule.reminder;
 
+import com.auto.schedule.constants.Constants;
 import com.auto.schedule.model.Lesson;
 import com.auto.schedule.model.Message;
 import com.auto.schedule.model.Schedule;
@@ -36,7 +37,7 @@ public class FormingMessage {
    * @return нагадування, відсортовані за часом; ніколи не {@code null}
    */
   public List<Message> forming(Schedule sched) {
-    return forming(sched, LocalDate.now());
+    return forming(sched, LocalDate.now(Constants.UNIVERSITY_ZONE));
   }
 
   /**
@@ -47,7 +48,7 @@ public class FormingMessage {
    * @return нагадування, відсортовані за часом; ніколи не {@code null}
    */
   public List<Message> forming(Schedule sched, LocalDate day) {
-    return forming(sched, day, ZonedDateTime.now());
+    return forming(sched, day, ZonedDateTime.now(Constants.UNIVERSITY_ZONE));
   }
 
   /** Тестовий варіант {@link #forming(Schedule, LocalDate)} із явним «зараз». */
@@ -102,17 +103,17 @@ public class FormingMessage {
   /** Текст повідомлення: назва пари вже містить тип і аудиторію. */
   private String text(Lesson lesson, int minutesBefore) {
     String subject = lesson.subject == null || lesson.subject.trim().isEmpty()
-        ? "Lesson"
+        ? "Пара"
         : lesson.subject;
 
     StringBuilder text = new StringBuilder()
-        .append("In ").append(minutesBefore).append(" min: ")
+        .append("Через ").append(minutesBefore).append(" хв: ")
         .append(subject)
-        .append(" at ").append(TIME_FORMAT.format(lesson.startsAt));
+        .append(" о ").append(TIME_FORMAT.format(lesson.startsAt));
 
     // Сервер не друкує групу, якщо пара саме для групи студента.
     if (lesson.group != null && !lesson.group.trim().isEmpty()) {
-      text.append('\n').append("Group: ").append(lesson.group.trim());
+      text.append('\n').append("Група: ").append(lesson.group.trim());
     }
     return text.toString();
   }
