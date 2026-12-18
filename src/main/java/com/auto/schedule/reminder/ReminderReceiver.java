@@ -8,6 +8,7 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.util.Log;
 
+import com.auto.schedule.constants.Constants;
 import com.auto.schedule.data.CreateSchedule;
 import com.auto.schedule.data.RetrieveSchedule;
 import com.auto.schedule.data.ScheduleRange;
@@ -20,7 +21,6 @@ import com.auto.schedule.model.UserData;
 
 import java.time.Instant;
 import java.time.LocalDate;
-import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -143,7 +143,7 @@ public class ReminderReceiver extends BroadcastReceiver {
     LocalDate target = ReminderRules.targetDay(stored);
 
     int count = scheduleReminders(app, stored, target);
-    if (target.equals(LocalDate.now())) {
+    if (target.equals(universityToday())) {
       // Вечірнє оновлення теж має існувати навіть без мережі вранці.
       scheduleAfterLessons(app, stored);
     }
@@ -173,6 +173,11 @@ public class ReminderReceiver extends BroadcastReceiver {
    * @return {@code true}, якщо перевірку завершено; {@code false} — треба повторити
    */
   static boolean dailyCheck(Context context) {
+    if (Thread.currentThread().isInterrupted()) {
+      Log.i(TAG, "Щоденну перевірку зупинено");
+      return false;
+    }
+
     Context app = context.getApplicationContext();
     UserData data = UserData.fromValues(Storage.loadUserData(app));
     if (data == null) {
@@ -180,13 +185,20 @@ public class ReminderReceiver extends BroadcastReceiver {
       return true;
     }
 
-    LocalDate today = LocalDate.now();
+    LocalDate today = universityToday();
     Schedule stored = Storage.loadScheduleFD(app);
-    Schedule fetched = fetch(app, data, today);
+    List<Schedule> fetchedDays = fetchDays(app, data, today);
+    if (Thread.currentThread().isInterrupted()) {
+      Log.i(TAG, "Щоденну перевірку зупинено");
+      return false;
+    }
+    Schedule fetched = fetchedDays == null
+        ? null
+        : CreateSchedule.selectDay(fetchedDays, today);
 
     // Чи варто повторити запит, щоб отримати свіжіший розклад.
     boolean stale = false;
-    if (fetched == null) {
+    if (fetchedDays == null) {
       if (!isSameProfile(app, data)) {
         // Профіль змінився, поки тривав запит: старі нагадування вже
         // неактуальні, а новий профіль оновиться окремо.
@@ -206,11 +218,13 @@ public class ReminderReceiver extends BroadcastReceiver {
         && ReminderRules.usableAsFallback(stored, today)) {
       // Порожня відповідь може бути тимчасовим збоєм сервера. Не втрачаємо
       // вже відомі пари на сьогодні: плануємо нагадування за збереженим
-      // розкладом і повторимо запит пізніше.
+      // розкладом і повторимо запит пізніше. Порожній результат не пишемо
+      // у сховище, щоб не зіпсувати кеш UI та час оновлення.
       Log.w(TAG, "Сервер повернув порожній розклад — використовуємо збережений на " + today);
-      Storage.saveScheduleFD(app, stored);
       fetched = stored;
       stale = true;
+    } else {
+      persistFetched(app, fetchedDays, fetched);
     }
 
     int count = scheduleReminders(app, fetched, today);
@@ -236,7 +250,7 @@ public class ReminderReceiver extends BroadcastReceiver {
   static boolean bootCheck(Context context) {
     Context app = context.getApplicationContext();
     LocalDate target = ReminderRules.targetDay(Storage.loadScheduleFD(app));
-    if (target.equals(LocalDate.now())) {
+    if (target.equals(universityToday())) {
       return dailyCheck(app);
     }
     return silentRefresh(app);
@@ -256,6 +270,11 @@ public class ReminderReceiver extends BroadcastReceiver {
    * @return {@code true}, якщо оновлення вдалося; {@code false} — треба повторити
    */
   static boolean silentRefresh(Context context) {
+    if (Thread.currentThread().isInterrupted()) {
+      Log.i(TAG, "Тихе оновлення зупинено");
+      return false;
+    }
+
     Context app = context.getApplicationContext();
     UserData data = UserData.fromValues(Storage.loadUserData(app));
     if (data == null) {
@@ -264,16 +283,22 @@ public class ReminderReceiver extends BroadcastReceiver {
     }
 
     LocalDate day = ReminderRules.targetDay(Storage.loadScheduleFD(app));
-    LocalDate today = LocalDate.now();
+    LocalDate today = universityToday();
     if (day.isBefore(today)) {
       day = today;
     }
 
-    Schedule fetched = fetch(app, data, day);
-    if (fetched == null) {
+    List<Schedule> fetchedDays = fetchDays(app, data, day);
+    if (Thread.currentThread().isInterrupted()) {
+      Log.i(TAG, "Тихе оновлення зупинено");
+      return false;
+    }
+    if (fetchedDays == null) {
       Log.w(TAG, "Тихе оновлення не вдалося: " + day);
       return false;
     }
+    Schedule fetched = CreateSchedule.selectDay(fetchedDays, day);
+    persistFetched(app, fetchedDays, fetched);
 
     int count = scheduleReminders(app, fetched, day);
     Log.i(TAG, "Тихе оновлення " + day + ": занять — "
@@ -291,20 +316,20 @@ public class ReminderReceiver extends BroadcastReceiver {
   // ------------------------------------------------------------------
 
   /**
-   * Завантажує розклад за діапазоном і зберігає з нього лише потрібний день.
+   * Завантажує розклад за діапазоном, який містить потрібний день.
    *
    * <p>Діапазон завжди містить типовий інтерфейсний тиждень
    * ({@code today .. today + 6}) і потрібний для нагадувань {@code day}.
-   * Нагадування працюють із денним розкладом, а {@code scheduleAll}
-   * оновлюється лише для режимів «Тиждень»/«День» (для власного діапазону
-   * його оновлює сам інтерфейс). Після завантаження вибираємо {@code day}
-   * і зберігаємо його як {@code scheduleFD}.</p>
+   * Метод нічого не зберігає: рішення про fallback у разі порожньої
+   * відповіді приймає викликач, і лише потім результат потрапляє у
+   * сховище через {@link #persistFetched(Context, List, Schedule)}.</p>
    *
-   * @return свіжий розклад на {@code day} або {@code null}, якщо оновлення не вдалося
+   * @return завантажені дні або {@code null}, якщо оновлення не вдалося
    */
-  private static Schedule fetch(Context context, UserData data, LocalDate day) {
+  private static List<Schedule> fetchDays(Context context, UserData data, LocalDate day) {
     try {
-      ScheduleRange range = ScheduleRange.covering(ScheduleRange.current(), day);
+      LocalDate today = universityToday();
+      ScheduleRange range = ScheduleRange.covering(ScheduleRange.current(today), day);
       List<Schedule> days = new RetrieveSchedule().retrieve(data, range);
 
       // Поки тривав запит, користувач міг змінити роль/групу. Результат для
@@ -314,22 +339,31 @@ public class ReminderReceiver extends BroadcastReceiver {
         Log.w(TAG, "Дані користувача змінилися — результат запиту відкинуто");
         return null;
       }
-
-      Schedule fetched = CreateSchedule.selectDay(days, day);
-      SchedulePeriod period = Storage.loadSchedulePeriod(context);
-      if (period != SchedulePeriod.CUSTOM) {
-        ScheduleRange uiRange = period == SchedulePeriod.DAY
-            ? ScheduleRange.forDay(LocalDate.now())
-            : ScheduleRange.current();
-        Storage.saveScheduleAll(context, sliceDays(days, uiRange));
-        Storage.saveScheduleUpdateTime(context, updateTimeOf(days));
-      }
-      Storage.saveScheduleFD(context, fetched);
-      return fetched;
+      return days;
     } catch (RuntimeException e) {
       Log.e(TAG, "Не вдалося оновити розклад на " + day, e);
       return null;
     }
+  }
+
+  /**
+   * Зберігає щойно завантажений розклад для інтерфейсу та нагадувань.
+   *
+   * <p>Для режимів «Тиждень»/«День» оновлюється також {@code scheduleAll}
+   * та час оновлення; для власного діапазону інтерфейс оновлює себе сам.</p>
+   */
+  private static void persistFetched(Context context, List<Schedule> days,
+      Schedule fetched) {
+    SchedulePeriod period = Storage.loadSchedulePeriod(context);
+    if (period != SchedulePeriod.CUSTOM) {
+      LocalDate today = universityToday();
+      ScheduleRange uiRange = period == SchedulePeriod.DAY
+          ? ScheduleRange.forDay(today)
+          : ScheduleRange.current(today);
+      Storage.saveScheduleAll(context, sliceDays(days, uiRange));
+      Storage.saveScheduleUpdateTime(context, updateTimeOf(days));
+    }
+    Storage.saveScheduleFD(context, fetched);
   }
 
   /** Залишає лише дні, які належать активному діапазону інтерфейсу. */
@@ -366,7 +400,7 @@ public class ReminderReceiver extends BroadcastReceiver {
         }
       }
     }
-    return ZonedDateTime.now();
+    return ZonedDateTime.now(Constants.UNIVERSITY_ZONE);
   }
 
   /** @return {@code true}, якщо збережений профіль досі збігається з {@code requested} */
@@ -382,16 +416,26 @@ public class ReminderReceiver extends BroadcastReceiver {
    * <p>Викликається з {@code MainActivity} після ручного оновлення: увесь
    * діапазон зберігається для UI, а день — окремо для нагадувань.</p>
    *
-   * @param context контекст застосунку
-   * @param days    розклад за діапазон; {@code null} ігнорується
+   * @param context        контекст застосунку
+   * @param days           розклад за діапазон; {@code null} ігнорується
+   * @param requestedRange діапазон, за який щойно завантажено {@code days};
+   *                       потрібен, щоб не робити висновків про дні поза ним
    */
-  public static void scheduleFromDays(Context context, List<Schedule> days) {
-    if (days == null) {
+  public static void scheduleFromDays(Context context, List<Schedule> days,
+      ScheduleRange requestedRange) {
+    if (days == null || requestedRange == null) {
       return;
     }
 
     Context app = context.getApplicationContext();
-    LocalDate today = LocalDate.now();
+    LocalDate today = universityToday();
+    if (!requestedRange.contains(today)) {
+      // Діапазон не містить сьогодні, тому з нього не можна робити висновки
+      // про нагадування на сьогодні/завтра. Старий scheduleFD не чіпаємо,
+      // інакше оновлення архіву чи майбутнього періоду стерло б нагадування.
+      return;
+    }
+
     Schedule todaySchedule = CreateSchedule.selectDay(days, today);
 
     Schedule known = Storage.loadScheduleFD(app);
@@ -404,13 +448,24 @@ public class ReminderReceiver extends BroadcastReceiver {
     // плануємо нагадування саме на сьогодні, навіть коли старий розклад
     // уже завершився. Інакше нова пара на 14:20 була б пропущена.
     LocalDate target = ReminderRules.targetDayAfterRefresh(known, todaySchedule);
-    Schedule targetSchedule = CreateSchedule.selectDay(days, target);
-    Storage.saveScheduleFD(app, targetSchedule);
-    scheduleReminders(app, targetSchedule, target);
 
     // Вечірнє оновлення плануємо за сьогоднішнім розкладом, навіть якщо
     // нагадування вже стосуються наступного дня.
     scheduleAfterLessons(app, todaySchedule);
+
+    if (!requestedRange.contains(target)) {
+      // Цільовий день (зазвичай завтра) не входив у запит, тому не маємо
+      // права перезаписувати його збережений розклад порожнім результатом.
+      return;
+    }
+
+    Schedule targetSchedule = CreateSchedule.selectDay(days, target);
+    Storage.saveScheduleFD(app, targetSchedule);
+    scheduleReminders(app, targetSchedule, target);
+  }
+
+  private static LocalDate universityToday() {
+    return LocalDate.now(Constants.UNIVERSITY_ZONE);
   }
 
   // ------------------------------------------------------------------
@@ -447,19 +502,36 @@ public class ReminderReceiver extends BroadcastReceiver {
     // Та сама пара могла бути перепланована кілька разів (щоденна
     // перевірка, тихе оновлення, ручне оновлення). Показуємо лише перше
     // нагадування, інакше користувач отримує два повідомлення поспіль.
+    // Ключ прив'язаний до профілю, щоб після зміни групи/викладача пара в
+    // тому самому слоті не вважалася вже показаною.
     String key = intent.getStringExtra(EXTRA_KEY);
-    if (key != null && isDelivered(context, key, now)) {
+    String deliveredKey = scopedDeliveredKey(context, key);
+    if (deliveredKey != null && isDelivered(context, deliveredKey, now)) {
       Log.i(TAG, "Нагадування вже показано: " + key);
       return;
     }
 
     ZonedDateTime when = time > 0
-        ? Instant.ofEpochMilli(time).atZone(ZoneId.systemDefault())
-        : ZonedDateTime.now();
+        ? Instant.ofEpochMilli(time).atZone(Constants.UNIVERSITY_ZONE)
+        : ZonedDateTime.now(Constants.UNIVERSITY_ZONE);
     if (new NotificationSender(context).send(new Message(key, message, when))
-        && key != null) {
-      markDelivered(context, key, now);
+        && deliveredKey != null) {
+      markDelivered(context, deliveredKey, now);
     }
+  }
+
+  /** Ключ доставленого нагадування з урахуванням поточного профілю. */
+  private static String scopedDeliveredKey(Context context, String key) {
+    if (key == null) {
+      return null;
+    }
+    List<String> profile = Storage.loadUserData(context);
+    return String.valueOf(profile) + "|" + key;
+  }
+
+  /** Забуває показані нагадування, наприклад після зміни профілю. */
+  public static void clearDelivered(Context context) {
+    deliveredPrefs(context).edit().remove(KEY_DELIVERED).apply();
   }
 
   /** @return {@code true}, якщо нагадування з цим ключем уже показували */
@@ -503,7 +575,8 @@ public class ReminderReceiver extends BroadcastReceiver {
   }
 
   private static SharedPreferences deliveredPrefs(Context context) {
-    return context.getSharedPreferences(PREFS_DELIVERED, Context.MODE_PRIVATE);
+    return context.getApplicationContext()
+        .getSharedPreferences(PREFS_DELIVERED, Context.MODE_PRIVATE);
   }
 
   // ------------------------------------------------------------------
@@ -535,6 +608,16 @@ public class ReminderReceiver extends BroadcastReceiver {
 
     ReminderFactory.setAlarm(alarmManager, triggerAt, pendingIntent);
     Log.i(TAG, "Тихе оновлення заплановано на " + triggerAt);
+  }
+
+  /** Скасовує заплановане тихе оновлення, наприклад після зміни профілю. */
+  public static void cancelAfterLessons(Context context) {
+    Context app = context.getApplicationContext();
+    AlarmManager alarmManager = (AlarmManager) app.getSystemService(Context.ALARM_SERVICE);
+    if (alarmManager == null) {
+      return;
+    }
+    alarmManager.cancel(afterLessonsIntent(app));
   }
 
   private static PendingIntent afterLessonsIntent(Context app) {
@@ -570,7 +653,7 @@ public class ReminderReceiver extends BroadcastReceiver {
 
   /** @return найближчі 7:30 у поточному часовому поясі */
   private static long nextDailyCheckMillis() {
-    ZonedDateTime now = ZonedDateTime.now();
+    ZonedDateTime now = ZonedDateTime.now(Constants.UNIVERSITY_ZONE);
     ZonedDateTime next = now.withHour(CHECK_HOUR)
         .withMinute(CHECK_MINUTE)
         .withSecond(0)

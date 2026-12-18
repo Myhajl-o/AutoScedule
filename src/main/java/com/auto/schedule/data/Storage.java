@@ -119,12 +119,16 @@ public final class Storage {
    */
   public static void saveScheduleFD(Context context, Schedule schedule) {
     if (schedule == null) {
-      prefs(context).edit().remove(KEY_SCHEDULE_FD).apply();
+      prefs(context).edit()
+          .remove(KEY_SCHEDULE_FD)
+          .remove(KEY_LEGACY_SCHEDULE)
+          .apply();
       return;
     }
 
     prefs(context).edit()
         .putString(KEY_SCHEDULE_FD, scheduleToJson(schedule).toString())
+        .remove(KEY_LEGACY_SCHEDULE)
         .apply();
   }
 
@@ -159,6 +163,7 @@ public final class Storage {
       prefs(context).edit()
           .remove(KEY_SCHEDULE_ALL)
           .remove(KEY_SCHEDULE_FW_LEGACY)
+          .remove(KEY_LEGACY_SCHEDULE)
           .remove(KEY_SCHEDULE_UPDATE_TIME)
           .apply();
       return;
@@ -173,6 +178,7 @@ public final class Storage {
     prefs(context).edit()
         .putString(KEY_SCHEDULE_ALL, json.toString())
         .remove(KEY_SCHEDULE_FW_LEGACY)
+        .remove(KEY_LEGACY_SCHEDULE)
         .apply();
   }
 

@@ -132,6 +132,10 @@ public class MainActivity extends Activity {
 
   private static final String STATE_TAB = "tab";
   private static final String STATE_DATE = "date";
+  private static final String STATE_PICKER_OPEN = "pickerOpen";
+  private static final String STATE_PICKER_CHOOSING_END = "pickerChoosingEnd";
+  private static final String STATE_PICKER_START = "pickerStart";
+  private static final String STATE_PICKER_END = "pickerEnd";
 
   /** Вкладки нижньої навігації. */
   private enum Tab {
@@ -224,7 +228,7 @@ public class MainActivity extends Activity {
 
   /** Активна вкладка, день на вкладці «Розклад» і стан завантаження. */
   private Tab tab = Tab.DAY;
-  private LocalDate dayDate = LocalDate.now();
+  private LocalDate dayDate = LocalDate.now(Constants.UNIVERSITY_ZONE);
   private boolean loading;
 
   @Override
@@ -273,6 +277,10 @@ public class MainActivity extends Activity {
     if (savedInstanceState != null) {
       tab = parseTab(savedInstanceState.getString(STATE_TAB));
       dayDate = readDate(savedInstanceState.getString(STATE_DATE));
+      pickerOpen = savedInstanceState.getBoolean(STATE_PICKER_OPEN);
+      pickerChoosingEnd = savedInstanceState.getBoolean(STATE_PICKER_CHOOSING_END);
+      pickerStart = readOptionalDate(savedInstanceState.getString(STATE_PICKER_START));
+      pickerEnd = readOptionalDate(savedInstanceState.getString(STATE_PICKER_END));
     }
 
     tabDay.setOnClickListener(new View.OnClickListener() {
@@ -316,6 +324,9 @@ public class MainActivity extends Activity {
     setupCalendarPeriod();
 
     loader();
+    if (savedInstanceState == null) {
+      dayDate = defaultDayDate();
+    }
     setupProfileForm();
     fillProfileForm();
     draving();
@@ -327,11 +338,6 @@ public class MainActivity extends Activity {
     showTab(tab);
 
     ReminderReceiver.scheduleDaily(this);
-
-    // Показуємо збережений розклад за діапазон одразу, а свіжий підтягуємо у фоні.
-    if (data != null) {
-      refreshSchedule(true);
-    }
 
     final Runnable afterSplash = new Runnable() {
       @Override
@@ -353,12 +359,15 @@ public class MainActivity extends Activity {
     super.onResume();
 
     // Фонові job оновлюють розклад у сховищі. Підхоплюємо ці зміни при
-    // поверненні в застосунок і додатково запускаємо тихе оновлення.
+    // поверненні в застосунок і, якщо запит ще не триває, запускаємо
+    // тихе оновлення. Активний фоновий запит не дублюємо.
     if (data != null) {
       scheduleDays = Storage.loadScheduleAll(this);
       scheduleUpdateTime = Storage.loadScheduleUpdateTime(this);
       renderTab();
-      refreshSchedule(true);
+      if (!loading) {
+        refreshSchedule(true);
+      }
     }
   }
 
@@ -367,10 +376,21 @@ public class MainActivity extends Activity {
     super.onSaveInstanceState(outState);
     outState.putString(STATE_TAB, tab.name());
     outState.putString(STATE_DATE, dayDate.toString());
+    outState.putBoolean(STATE_PICKER_OPEN, pickerOpen);
+    outState.putBoolean(STATE_PICKER_CHOOSING_END, pickerChoosingEnd);
+    outState.putString(STATE_PICKER_START,
+        pickerStart == null ? null : pickerStart.toString());
+    outState.putString(STATE_PICKER_END,
+        pickerEnd == null ? null : pickerEnd.toString());
   }
 
   @Override
   public void onBackPressed() {
+    // Під час вибору діапазону «назад» закриває пікер, не залишаючи календар.
+    if (tab == Tab.CALENDAR && pickerOpen) {
+      cancelPicker();
+      return;
+    }
     // З календаря та профілю «назад» повертає на початковий день періоду.
     if (tab != Tab.DAY) {
       dayDate = defaultDayDate();
@@ -525,6 +545,9 @@ public class MainActivity extends Activity {
 
   /** Перемикає видимість екранів і підсвічує активну вкладку. */
   private void showTab(Tab target) {
+    if (pickerOpen && target != Tab.CALENDAR) {
+      cancelPicker();
+    }
     tab = target;
 
     screenDay.setVisibility(target == Tab.DAY ? View.VISIBLE : View.GONE);
@@ -567,7 +590,7 @@ public class MainActivity extends Activity {
     Map<LocalTime, List<Lesson>> byStart = groupByStart(lessons);
 
     // Статуси фіксуються на момент малювання екрана.
-    ZonedDateTime now = ZonedDateTime.now();
+    ZonedDateTime now = ZonedDateTime.now(Constants.UNIVERSITY_ZONE);
     for (LocalTime time : slotTimes(lessons)) {
       dayContainer.addView(slotRow(dayContainer, time, byStart.get(time), now));
     }
@@ -621,7 +644,7 @@ public class MainActivity extends Activity {
       return;
     }
 
-    LocalDate today = LocalDate.now();
+    LocalDate today = LocalDate.now(Constants.UNIVERSITY_ZONE);
     for (YearMonth month : months) {
       addMonth(calendarContainer, month, lessonDays, today, false);
     }
@@ -629,7 +652,7 @@ public class MainActivity extends Activity {
 
   /** Календар вибору діапазону: увесь навчальний рік, вересень–червень. */
   private void renderPickerCalendar() {
-    LocalDate today = LocalDate.now();
+    LocalDate today = LocalDate.now(Constants.UNIVERSITY_ZONE);
     Set<LocalDate> lessonDays = CalendarModel.lessonDays(scheduleDays);
     for (YearMonth month : CalendarModel.academicMonths(today)) {
       addMonth(calendarContainer, month, lessonDays, today, true);
@@ -653,7 +676,7 @@ public class MainActivity extends Activity {
   private ScheduleRange activeRange() {
     switch (period) {
       case DAY:
-        return ScheduleRange.forDay(LocalDate.now());
+        return ScheduleRange.forDay(LocalDate.now(Constants.UNIVERSITY_ZONE));
       case CUSTOM:
         return customRange == null ? ScheduleRange.current() : customRange;
       case WEEK:
@@ -946,7 +969,7 @@ public class MainActivity extends Activity {
    * містить сьогодні, це початок вибраного діапазону.
    */
   private LocalDate defaultDayDate() {
-    LocalDate today = LocalDate.now();
+    LocalDate today = LocalDate.now(Constants.UNIVERSITY_ZONE);
     if (period == SchedulePeriod.CUSTOM && customRange != null
         && !customRange.contains(today)) {
       return customRange.start;
@@ -1444,7 +1467,10 @@ public class MainActivity extends Activity {
     Storage.saveUserData(this, entered.toValues());
 
     // Нагадування попередніх даних більше не актуальні.
-    ReminderReceiver.scheduleReminders(this, null, LocalDate.now());
+    ReminderReceiver.scheduleReminders(this, null,
+        LocalDate.now(Constants.UNIVERSITY_ZONE));
+    ReminderReceiver.cancelAfterLessons(this);
+    ReminderReceiver.clearDelivered(this);
 
     scheduleDays = null;
     scheduleUpdateTime = null;
@@ -1491,9 +1517,8 @@ public class MainActivity extends Activity {
     final int requestId = ++scheduleRequestId;
     loading = true;
     startRefreshAnimation();
-    if (!silent) {
-      renderTab();
-    }
+    draving();
+    renderTab();
 
     new Thread(new Runnable() {
       @Override
@@ -1505,6 +1530,8 @@ public class MainActivity extends Activity {
             @Override
             public void run() {
               if (requestId != scheduleRequestId) {
+                // Новіший запит уже запущено: саме він відповідає за loading
+                // і анімацію, тож старий результат їх не скидає.
                 return;
               }
               if (requestData != data) {
@@ -1518,7 +1545,8 @@ public class MainActivity extends Activity {
               scheduleUpdateTime = updateTimeOf(fetched);
               Storage.saveScheduleAll(MainActivity.this, scheduleDays);
               Storage.saveScheduleUpdateTime(MainActivity.this, scheduleUpdateTime);
-              ReminderReceiver.scheduleFromDays(MainActivity.this, scheduleDays);
+              ReminderReceiver.scheduleFromDays(MainActivity.this, scheduleDays,
+                  requestRange);
               loading = false;
               stopRefreshAnimation();
               draving();
@@ -1534,6 +1562,8 @@ public class MainActivity extends Activity {
             @Override
             public void run() {
               if (requestId != scheduleRequestId) {
+                // Новіший запит уже запущено: саме він відповідає за loading
+                // і анімацію, тож старий результат їх не скидає.
                 return;
               }
               loading = false;
@@ -1563,7 +1593,7 @@ public class MainActivity extends Activity {
         }
       }
     }
-    return ZonedDateTime.now();
+    return ZonedDateTime.now(Constants.UNIVERSITY_ZONE);
   }
 
   /** Запускає обертання стрілки оновлення, поки триває запит. */
@@ -1667,13 +1697,18 @@ public class MainActivity extends Activity {
   }
 
   private LocalDate readDate(String value) {
+    LocalDate parsed = readOptionalDate(value);
+    return parsed != null ? parsed : LocalDate.now(Constants.UNIVERSITY_ZONE);
+  }
+
+  private static LocalDate readOptionalDate(String value) {
     if (value != null) {
       try {
         return LocalDate.parse(value);
       } catch (RuntimeException ignored) {
-        // пошкоджене значення — показуємо сьогодні
+        // пошкоджене значення — дата відсутня
       }
     }
-    return LocalDate.now();
+    return null;
   }
 }

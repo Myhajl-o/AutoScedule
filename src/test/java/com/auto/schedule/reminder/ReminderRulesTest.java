@@ -4,6 +4,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
+import com.auto.schedule.constants.Constants;
 import com.auto.schedule.model.Lesson;
 import com.auto.schedule.model.Schedule;
 
@@ -16,10 +17,11 @@ import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.TimeZone;
 
 public class ReminderRulesTest {
 
-  private static final ZoneId ZONE = ZoneId.systemDefault();
+  private static final ZoneId ZONE = Constants.UNIVERSITY_ZONE;
   private static final LocalDate DAY = LocalDate.of(2026, 11, 27);
   private static final LocalDate NEXT_DAY = DAY.plusDays(1);
 
@@ -145,6 +147,39 @@ public class ReminderRulesTest {
 
     assertEquals(NEXT_DAY, ReminderRules.targetDayAfterRefresh(
         known, freshToday, DAY, LocalTime.of(12, 0)));
+  }
+
+  @Test
+  public void rulesUseUniversityZoneRegardlessOfDeviceZone() {
+    TimeZone original = TimeZone.getDefault();
+    try {
+      TimeZone.setDefault(TimeZone.getTimeZone("UTC"));
+      Schedule schedule = schedule(lesson(DAY, 9, 0, 10, 30));
+
+      assertEquals(DAY, ReminderRules.targetDay(schedule, DAY, LocalTime.of(10, 0)));
+      assertEquals(NEXT_DAY, ReminderRules.targetDay(schedule, DAY, LocalTime.of(10, 31)));
+      assertTrue(ReminderRules.hasUnfinishedLessons(schedule, DAY, LocalTime.of(10, 0)));
+      assertFalse(ReminderRules.hasUnfinishedLessons(schedule, DAY, LocalTime.of(10, 31)));
+    } finally {
+      TimeZone.setDefault(original);
+    }
+  }
+
+  @Test
+  public void fallbackComparesUpdateTimeInUniversityZone() {
+    TimeZone original = TimeZone.getDefault();
+    try {
+      TimeZone.setDefault(TimeZone.getTimeZone("UTC"));
+      // 27.11 23:30 UTC — це вже 28.11 01:30 за київським часом.
+      ZonedDateTime updateTime = ZonedDateTime.of(
+          DAY, LocalTime.of(23, 30), ZoneId.of("UTC"));
+      Schedule empty = new Schedule(updateTime, Collections.<Lesson>emptyList());
+
+      assertTrue(ReminderRules.usableAsFallback(empty, NEXT_DAY));
+      assertFalse(ReminderRules.usableAsFallback(empty, DAY));
+    } finally {
+      TimeZone.setDefault(original);
+    }
   }
 
   private static Schedule schedule(Lesson... lessons) {
