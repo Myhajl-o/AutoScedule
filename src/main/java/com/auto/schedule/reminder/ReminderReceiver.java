@@ -13,7 +13,6 @@ import com.auto.schedule.data.CreateSchedule;
 import com.auto.schedule.data.RetrieveSchedule;
 import com.auto.schedule.data.ScheduleRange;
 import com.auto.schedule.data.Storage;
-import com.auto.schedule.model.Lesson;
 import com.auto.schedule.model.Message;
 import com.auto.schedule.model.Schedule;
 import com.auto.schedule.model.SchedulePeriod;
@@ -22,7 +21,6 @@ import com.auto.schedule.model.UserData;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZonedDateTime;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
@@ -349,8 +347,9 @@ public class ReminderReceiver extends BroadcastReceiver {
   /**
    * Зберігає щойно завантажений розклад для інтерфейсу та нагадувань.
    *
-   * <p>Для режимів «Тиждень»/«День» оновлюється також {@code scheduleAll}
-   * та час оновлення; для власного діапазону інтерфейс оновлює себе сам.</p>
+   * <p>Для режимів «Тиждень»/«День» дні зберігаються з прив'язкою до
+   * відповідного діапазону (щоб інтерфейс міг гортати порожні дні в його
+   * межах); для власного діапазону інтерфейс оновлює себе сам.</p>
    */
   private static void persistFetched(Context context, List<Schedule> days,
       Schedule fetched) {
@@ -360,47 +359,9 @@ public class ReminderReceiver extends BroadcastReceiver {
       ScheduleRange uiRange = period == SchedulePeriod.DAY
           ? ScheduleRange.forDay(today)
           : ScheduleRange.current(today);
-      Storage.saveScheduleAll(context, sliceDays(days, uiRange));
-      Storage.saveScheduleUpdateTime(context, updateTimeOf(days));
+      Storage.saveScheduleWeek(context, days, uiRange);
     }
     Storage.saveScheduleFD(context, fetched);
-  }
-
-  /** Залишає лише дні, які належать активному діапазону інтерфейсу. */
-  private static List<Schedule> sliceDays(List<Schedule> days, ScheduleRange range) {
-    List<Schedule> result = new ArrayList<>();
-    if (days == null || range == null) {
-      return result;
-    }
-    for (Schedule day : days) {
-      if (day == null || day.sched == null || day.sched.isEmpty()) {
-        continue;
-      }
-      boolean inRange = false;
-      for (Lesson lesson : day.sched) {
-        if (lesson != null && lesson.startsAt != null
-            && range.contains(lesson.startsAt.toLocalDate())) {
-          inRange = true;
-          break;
-        }
-      }
-      if (inRange) {
-        result.add(day);
-      }
-    }
-    return result;
-  }
-
-  /** Час оновлення з відповіді сервера; якщо днів немає — поточний час. */
-  private static ZonedDateTime updateTimeOf(List<Schedule> days) {
-    if (days != null) {
-      for (Schedule day : days) {
-        if (day != null && day.updateTime != null) {
-          return day.updateTime;
-        }
-      }
-    }
-    return ZonedDateTime.now(Constants.UNIVERSITY_ZONE);
   }
 
   /** @return {@code true}, якщо збережений профіль досі збігається з {@code requested} */
