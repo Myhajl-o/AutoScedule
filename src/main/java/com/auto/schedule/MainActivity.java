@@ -27,7 +27,6 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import com.auto.schedule.constants.Constants;
-import com.auto.schedule.data.CreateSchedule;
 import com.auto.schedule.data.RetrieveSchedule;
 import com.auto.schedule.data.ScheduleRange;
 import com.auto.schedule.data.Storage;
@@ -47,6 +46,7 @@ import java.time.YearMonth;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -147,11 +147,8 @@ public class MainActivity extends Activity {
   /** Дані користувача, для якого завантажується розклад. */
   private UserData data;
 
-  /** Останній завантажений розклад за діапазон дат. */
-  private List<Schedule> scheduleDays;
-
-  /** Час оновлення розкладу зберігається й читається окремо від днів. */
-  private ZonedDateTime scheduleUpdateTime;
+  /** Поточне триденне вікно розкладу (день-1, день, день+1) зі сховища. */
+  private Map<LocalDate, Schedule> window = Collections.emptyMap();
 
   /** Активний період календаря та власний діапазон для «На вибір». */
   private SchedulePeriod period = SchedulePeriod.WEEK;
@@ -287,6 +284,7 @@ public class MainActivity extends Activity {
       @Override
       public void onClick(View view) {
         dayDate = defaultDayDate();
+        loadWindow(dayDate);
         showTab(Tab.DAY);
         scrollDayToTop();
       }
@@ -327,6 +325,7 @@ public class MainActivity extends Activity {
     if (savedInstanceState == null) {
       dayDate = defaultDayDate();
     }
+    loadWindow(dayDate);
     setupProfileForm();
     fillProfileForm();
     draving();
@@ -362,8 +361,7 @@ public class MainActivity extends Activity {
     // поверненні в застосунок і, якщо запит ще не триває, запускаємо
     // тихе оновлення. Активний фоновий запит не дублюємо.
     if (data != null) {
-      scheduleDays = Storage.loadScheduleAll(this);
-      scheduleUpdateTime = Storage.loadScheduleUpdateTime(this);
+      loadWindow(dayDate);
       renderTab();
       if (!loading) {
         refreshSchedule(true);
@@ -394,6 +392,7 @@ public class MainActivity extends Activity {
     // З календаря та профілю «назад» повертає на початковий день періоду.
     if (tab != Tab.DAY) {
       dayDate = defaultDayDate();
+      loadWindow(dayDate);
       showTab(Tab.DAY);
       scrollDayToTop();
       return;
@@ -488,17 +487,21 @@ public class MainActivity extends Activity {
   // Дані
   // ------------------------------------------------------------------
 
-  /** Підтягує збережені дані з локального сховища. */
+  /** Підтягує збережені дані та налаштування календаря зі сховища. */
   private void loader() {
     data = UserData.fromValues(Storage.loadUserData(this));
-    scheduleDays = Storage.loadScheduleAll(this);
-    scheduleUpdateTime = Storage.loadScheduleUpdateTime(this);
     period = Storage.loadSchedulePeriod(this);
     customRange = Storage.loadCustomScheduleRange(this);
     if (period == SchedulePeriod.CUSTOM && customRange == null) {
       period = SchedulePeriod.WEEK;
       Storage.saveSchedulePeriod(this, period);
     }
+  }
+
+  /** Завантажує з диска триденне вікно навколо вказаної дати. */
+  private void loadWindow(LocalDate date) {
+    Map<LocalDate, Schedule> loaded = Storage.loadSchedule3Days(this, date);
+    window = loaded == null ? Collections.<LocalDate, Schedule>emptyMap() : loaded;
   }
 
   /**
@@ -509,22 +512,20 @@ public class MainActivity extends Activity {
     StringBuilder text = new StringBuilder();
     if (loading) {
       text.append("Завантаження розкладу...");
-    } else if (scheduleDays == null) {
-      text.append("Розклад: не завантажено");
     } else {
-      int dayCount = scheduleDays.size();
-      int lessons = 0;
-      for (Schedule day : scheduleDays) {
-        if (day != null && day.sched != null) {
-          lessons += day.sched.size();
+      int dayCount = Storage.countScheduleDays(this);
+      int lessons = Storage.countLessons(this);
+      ZonedDateTime updated = Storage.loadScheduleUpdateTime(this);
+      if (updated == null && dayCount == 0 && lessons == 0) {
+        text.append("Розклад: не завантажено");
+      } else {
+        text.append("Розклад: ").append(dayCount)
+            .append(dayCount == 1 ? " день" : " днів")
+            .append(", ").append(lessons)
+            .append(lessons == 1 ? " заняття" : " занять");
+        if (updated != null) {
+          text.append("\nОновлено: ").append(STAMP_FORMAT.format(updated));
         }
-      }
-      text.append("Розклад: ").append(dayCount)
-          .append(dayCount == 1 ? " день" : " днів")
-          .append(", ").append(lessons)
-          .append(lessons == 1 ? " заняття" : " занять");
-      if (scheduleUpdateTime != null) {
-        text.append("\nОновлено: ").append(STAMP_FORMAT.format(scheduleUpdateTime));
       }
     }
 
@@ -581,12 +582,13 @@ public class MainActivity extends Activity {
     dayNumber.setText(DAY_NUMBER_FORMAT.format(dayDate));
 
     dayContainer.removeAllViews();
-    if (scheduleDays == null) {
+    Schedule day = window.get(dayDate);
+    if (day == null) {
       showEmptyState(dayContainer);
       return;
     }
 
-    List<Lesson> lessons = CreateSchedule.selectDay(scheduleDays, dayDate).sched;
+    List<Lesson> lessons = day.sched;
     Map<LocalTime, List<Lesson>> byStart = groupByStart(lessons);
 
     // Статуси фіксуються на момент малювання екрана.
@@ -637,7 +639,7 @@ public class MainActivity extends Activity {
 
   /** Звичайний календар: лише місяці, у яких є заняття. */
   private void renderNormalCalendar() {
-    Set<LocalDate> lessonDays = CalendarModel.lessonDays(scheduleDays);
+    Set<LocalDate> lessonDays = Storage.loadLessonDays(this);
     List<YearMonth> months = CalendarModel.monthsWithLessons(lessonDays);
     if (months.isEmpty()) {
       showCalendarEmptyState();
@@ -653,7 +655,7 @@ public class MainActivity extends Activity {
   /** Календар вибору діапазону: увесь навчальний рік, вересень–червень. */
   private void renderPickerCalendar() {
     LocalDate today = LocalDate.now(Constants.UNIVERSITY_ZONE);
-    Set<LocalDate> lessonDays = CalendarModel.lessonDays(scheduleDays);
+    Set<LocalDate> lessonDays = Storage.loadLessonDays(this);
     for (YearMonth month : CalendarModel.academicMonths(today)) {
       addMonth(calendarContainer, month, lessonDays, today, true);
     }
@@ -855,10 +857,8 @@ public class MainActivity extends Activity {
   }
 
   private void clearSavedSchedule() {
-    scheduleDays = null;
-    scheduleUpdateTime = null;
-    Storage.saveScheduleAll(this, null);
-    Storage.saveScheduleUpdateTime(this, null);
+    window = Collections.emptyMap();
+    Storage.saveScheduleWeek(this, null);
     draving();
   }
 
@@ -939,27 +939,26 @@ public class MainActivity extends Activity {
 
   /** Зсуває день на {@code delta} лише в межах активного періоду. */
   private void shiftDay(int delta) {
-    if (scheduleDays == null) {
-      toast(getString(R.string.schedule_empty));
-      return;
-    }
-
     ScheduleRange range = activeRange();
-    LocalDate first = range.start;
-    LocalDate last = range.end;
-    if (dayDate.isBefore(first) || dayDate.isAfter(last)) {
-      dayDate = dayDate.isBefore(first) ? first : last;
-      renderDay();
-      scrollDayToTop();
+    LocalDate target;
+    if (dayDate.isBefore(range.start)) {
+      target = range.start;
+    } else if (dayDate.isAfter(range.end)) {
+      target = range.end;
+    } else {
+      target = dayDate.plusDays(delta);
+      if (target.isBefore(range.start) || target.isAfter(range.end)) {
+        return;
+      }
+    }
+
+    Map<LocalDate, Schedule> nextWindow = Storage.loadSchedule3Days(this, target);
+    if (!nextWindow.containsKey(target)) {
       return;
     }
 
-    LocalDate next = dayDate.plusDays(delta);
-    if (next.isBefore(first) || next.isAfter(last)) {
-      return;
-    }
-
-    dayDate = next;
+    dayDate = target;
+    window = nextWindow;
     renderDay();
     scrollDayToTop();
   }
@@ -1232,6 +1231,7 @@ public class MainActivity extends Activity {
   /** Відкриває вибраний у календарі день на вкладці «Розклад». */
   private void openDay(LocalDate date) {
     dayDate = date;
+    loadWindow(dayDate);
     showTab(Tab.DAY);
     scrollDayToTop();
   }
@@ -1472,12 +1472,9 @@ public class MainActivity extends Activity {
     ReminderReceiver.cancelAfterLessons(this);
     ReminderReceiver.clearDelivered(this);
 
-    scheduleDays = null;
-    scheduleUpdateTime = null;
+    window = Collections.emptyMap();
     dayDate = defaultDayDate();
-    Storage.saveScheduleAll(this, null);
-    Storage.saveScheduleUpdateTime(this, null);
-    Storage.saveScheduleFD(this, null);
+    Storage.clearSchedule(this);
 
     // Показуємо збережений варіант: група зберігається так, як її ввів
     // користувач.
@@ -1541,19 +1538,18 @@ public class MainActivity extends Activity {
                 refreshSchedule(true);
                 return;
               }
-              scheduleDays = fetched;
-              scheduleUpdateTime = updateTimeOf(fetched);
-              Storage.saveScheduleAll(MainActivity.this, scheduleDays);
-              Storage.saveScheduleUpdateTime(MainActivity.this, scheduleUpdateTime);
-              ReminderReceiver.scheduleFromDays(MainActivity.this, scheduleDays,
+              Storage.saveScheduleWeek(MainActivity.this, fetched, requestRange);
+              ReminderReceiver.scheduleFromDays(MainActivity.this, fetched,
                   requestRange);
+              loadWindow(dayDate);
               loading = false;
               stopRefreshAnimation();
               draving();
               renderTab();
               if (!silent) {
-                toast("Розклад оновлено: " + scheduleDays.size()
-                    + (scheduleDays.size() == 1 ? " день" : " днів"));
+                int days = Storage.countScheduleDays(MainActivity.this);
+                toast("Розклад оновлено: " + days
+                    + (days == 1 ? " день" : " днів"));
               }
             }
           });
@@ -1582,18 +1578,6 @@ public class MainActivity extends Activity {
         }
       }
     }, "update-schedule").start();
-  }
-
-  /** Час оновлення з відповіді сервера; якщо днів немає — поточний час. */
-  private static ZonedDateTime updateTimeOf(List<Schedule> days) {
-    if (days != null) {
-      for (Schedule day : days) {
-        if (day != null && day.updateTime != null) {
-          return day.updateTime;
-        }
-      }
-    }
-    return ZonedDateTime.now(Constants.UNIVERSITY_ZONE);
   }
 
   /** Запускає обертання стрілки оновлення, поки триває запит. */

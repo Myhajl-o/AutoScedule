@@ -47,6 +47,25 @@ public final class CalendarModel {
   }
 
   /**
+   * Повертає місяць найранішого дня з парами, не завантажуючи розклад.
+   *
+   * @param lessonDays дні з парами; може бути {@code null}
+   * @param fallback   дата, місяць якої повертається, якщо днів немає
+   * @return місяць найранішої дати з {@code lessonDays} або місяць {@code fallback}
+   */
+  public static YearMonth firstMonth(Set<LocalDate> lessonDays, LocalDate fallback) {
+    LocalDate earliest = null;
+    if (lessonDays != null) {
+      for (LocalDate day : lessonDays) {
+        if (day != null && (earliest == null || day.isBefore(earliest))) {
+          earliest = day;
+        }
+      }
+    }
+    return YearMonth.from(earliest == null ? fallback : earliest);
+  }
+
+  /**
    * @param lessonDays дні з парами
    * @return відсортовані унікальні місяці, у яких є хоча б один день із парами
    */

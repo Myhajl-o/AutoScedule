@@ -38,6 +38,28 @@ public class CalendarModelTest {
   }
 
   @Test
+  public void firstMonthFromLessonDaySetUsesEarliestDay() {
+    Set<LocalDate> days = new java.util.HashSet<>(Arrays.asList(
+        null,
+        LocalDate.of(2027, 1, 4),
+        LocalDate.of(2026, 12, 28),
+        LocalDate.of(2026, 12, 1)));
+
+    assertEquals(YearMonth.of(2026, 12),
+        CalendarModel.firstMonth(days, LocalDate.of(2027, 3, 1)));
+  }
+
+  @Test
+  public void firstMonthFromEmptyLessonDaySetFallsBack() {
+    LocalDate fallback = LocalDate.of(2027, 3, 1);
+
+    assertEquals(YearMonth.of(2027, 3),
+        CalendarModel.firstMonth(Collections.<LocalDate>emptySet(), fallback));
+    assertEquals(YearMonth.of(2027, 3),
+        CalendarModel.firstMonth((Set<LocalDate>) null, fallback));
+  }
+
+  @Test
   public void monthsWithLessonsAreSortedAndUnique() {
     Set<LocalDate> days = new java.util.HashSet<>(Arrays.asList(
         LocalDate.of(2027, 1, 4),

@@ -7,7 +7,7 @@
 | `com.auto.schedule` (`MainActivity`) | Single Activity with splash animation, three tabs/screens, day timeline, calendar UI, profile form, manual/background refresh, notification permission handling. |
 | `com.auto.schedule.constants` (`Constants`) | Server URL, `UNIVERSITY_ZONE` (`Europe/Kiev`), faculty id→name map, faculty name lookup. |
 | `com.auto.schedule.model` | Plain data models/enums: `UserData` (abstract), `Student`, `Teacher`, `UserRole`, `Lesson`, `Schedule`, `LessonStatus`, `SchedulePeriod`, `Message`. Mostly Android-independent. |
-| `com.auto.schedule.data` | Network + parsing + persistence: `GetDataSchedule` interface, `HttpSchedule` base, `GetStudySchedule`, `GetTeacherSchedule`, `RetrieveSchedule`, `CreateSchedule`, `ScheduleRange`, `Storage`. |
+| `com.auto.schedule.data` | Network + parsing + persistence: `GetDataSchedule` interface, `HttpSchedule` base, `GetStudySchedule`, `GetTeacherSchedule`, `RetrieveSchedule`, `CreateSchedule`, `ScheduleRange`, `Storage`, `ScheduleDatabaseHelper`. |
 | `com.auto.schedule.reminder` | `ReminderReceiver` (BroadcastReceiver/scheduler coordination), `ReminderJobService` (JobService background work), `ReminderRules` (pure day/time rules), `FormingMessage` (reminder message creation), `ReminderKey` (stable ids), `ReminderFactory` (AlarmManager scheduling), `NotificationSender` (notification channel/posting). |
 | `com.auto.schedule.ui` | `CalendarModel` (Android-free calendar grid/month/picker helpers), `TerminalButton` (custom monospace button). |
 | `src/main/res` | XML layouts, drawables, colors/dimens/strings/styles, `xml/data_extraction_rules.xml`. |
@@ -16,32 +16,33 @@
 
 ## Key classes
 
-- **`MainActivity`** — owns UI state (`data`, `scheduleDays`, `scheduleUpdateTime`, `period`, `customRange`, `dayDate`, active `Tab`), loads persisted data in `loader()`, renders active tab, starts network refresh in a background thread with `scheduleRequestId`/profile guards, saves range to `scheduleAll` and delegates reminders to `ReminderReceiver.scheduleFromDays()`.
+- **`MainActivity`** — owns UI state (`data`, three-day `window` map `date-1 .. date+1`, `period`, `customRange`, `dayDate`, active `Tab`). `loader()` restores user data and period/range settings; `loadWindow(date)` loads only the three needed days from disk via `Storage.loadSchedule3Days()`; tab/day/back/swipe/calendar-open navigation reads from `Storage` only and never triggers a network request. `refreshSchedule()` runs the network request in a background thread with `scheduleRequestId`/profile guards, persists the fetched range per day with `Storage.saveScheduleWeek(context, fetched, requestRange)`, delegates reminders to `ReminderReceiver.scheduleFromDays()`, reloads the window and releases the fetched list.
 - **`RetrieveSchedule`** — maps `UserRole` to a `GetDataSchedule` implementation via `EnumMap` (`STUDENT` → `GetStudySchedule`, `TEACHER` → `GetTeacherSchedule`), fetches HTML, delegates parsing to `CreateSchedule`. `retrieveDay()` fetches a single-day range and selects that day.
 - **`HttpSchedule`** — shared POST to `/timetable.cgi?n=700` with `sdate`/`edate` (`dd.MM.yyyy`) and role-specific form fields; encodes/decodes `windows-1251`; resolves faculty name to numeric server id by GET-ing the form page when needed. `GetStudySchedule` sends `faculty`, `teacher=""`, `course`, `group`; `GetTeacherSchedule` sends `faculty=0`, `teacher`, `course=0`, `group=""`.
 - **`CreateSchedule`** — two-stage HTML parser: `parsing()` extracts tab-separated records (`date`, day, lesson number, start/end, cell HTML); `forming()` splits cells by repeated `p_name` spans into `Lesson`s, composes subject with type/room/`дистанційно`, assigns stable id `date#number#index`; `creating()` groups by day sorted by date/time; `selectDay()` filters a range to one date.
 - **`ScheduleRange`** — immutable inclusive date range; `current()` is 7 days from today (`today..today+6`), `forDay()`, `covering()`, formatting `dd.MM.yyyy` for server/UI. Daily/Monthly rules in `CalendarModel` are Android-free.
-- **`Storage`** — stateless SharedPreferences wrapper (detailed below).
+- **`Storage`** — stateless facade over SQLite (`auto_schedule.db`, via `ScheduleDatabaseHelper`) and SharedPreferences (detailed below). Schedule APIs: `saveScheduleFD()`/`loadScheduleFD()` (single reminder snapshot), `saveScheduleDay()`/`loadScheduleDay()`, `saveScheduleDays()`, `loadSchedule3Days(context, day)`, `saveScheduleWeek(context, List<Schedule>)` and `saveScheduleWeek(context, List<Schedule>, ScheduleRange)`, `loadLessonDays()`, `countScheduleDays()`, `countLessons()`, `loadScheduleUpdateTime()`, `clearSchedule()`. Preference APIs: `saveUserData()`/`loadUserData()`, `saveSchedulePeriod()`/`loadSchedulePeriod()`, `saveCustomScheduleRange()`/`loadCustomScheduleRange()`.
 - **`ReminderReceiver` / `ReminderJobService`** — alarm/broadcast entry points and background job execution; see reminder flow.
-- **`CalendarModel`** — `lessonDays()`, `monthsWithLessons()`, `academicMonths()` (September–June; July/August point to next academic year), `month()` builds Monday-first cells, `isPickerDateClickable()` prevents picking an end before start.
+- **`CalendarModel`** — `lessonDays()`, `monthsWithLessons()`, `firstMonth()` (month of earliest lesson day with fallback), `academicMonths()` (September–June; July/August point to next academic year), `month()` builds Monday-first cells, `isPickerDateClickable()` prevents picking an end before start.
 
 ## Schedule flow (manual / UI refresh)
 
 1. `MainActivity` determines active range from `SchedulePeriod`: `WEEK` → `ScheduleRange.current()`, `DAY` → today only, `CUSTOM` → stored `ScheduleRange` (fallback to current week if missing).
-2. `refreshSchedule(silent)` runs `new RetrieveSchedule().retrieve(data, range)` on a background thread. Stale responses are dropped via `scheduleRequestId`; if profile changed during request, the result is discarded and retried.
-3. Result `List<Schedule>` (one `Schedule` per day) is stored in `Storage.saveScheduleAll()` and update time in `Storage.saveScheduleUpdateTime()`. `ReminderReceiver.scheduleFromDays()` selects/stores the reminder target day (`scheduleFD`) and plans alarms. UI re-renders.
-4. Parse failures/timeouts surface as `RuntimeException`; non-silent refresh shows a Ukrainian toast.
+2. `refreshSchedule(silent)` runs `new RetrieveSchedule().retrieve(data, range)` on a background thread and keeps the returned `List<Schedule>` only transiently. Stale responses are dropped via `scheduleRequestId`; if profile changed during request, the result is discarded and retried.
+3. The fetched range is stored per calendar day in SQLite via `Storage.saveScheduleWeek(context, fetched, requestRange)` (one row per date in the range, including cached empty days at range edges/gaps). `ReminderReceiver.scheduleFromDays()` selects/stores the reminder target day (`scheduleFD`) and plans alarms. `MainActivity` then reloads only the 3-day window (`date-1`, `date`, `date+1`) from disk and releases the fetched list, so raw schedule JSON is never retained in memory.
+4. Day swipe/click, tab switches, back navigation and calendar day opens only query SQLite (`Storage.loadSchedule3Days()`, `loadLessonDays()`, `loadScheduleDay()`); they never start network requests. Vertical scroll/day rendering uses the in-memory 3-day window only.
+5. Parse failures/timeouts surface as `RuntimeException`; non-silent refresh shows a Ukrainian toast with `Storage.countScheduleDays()`.
 
 ## Profile flow
 
 - Form supports `Student` (faculty id from `Constants.FACULTIES`, course 1–6, group) and `Teacher` (free-form name). `Student` trims the group but preserves the user's letter case; `Teacher` stores trimmed raw input.
 - `UserData.toValues()` yields `[role, ...fields]`; `UserData.fromValues()` restores the subclass, including legacy student-only format without role. Stored via `Storage.saveUserData()` in prefs `auto_schedule`.
-- `MainActivity.applyUserData()` clears cached schedule (`scheduleAll`, `scheduleUpdateTime`, `scheduleFD`), cancels/replaces old reminders, refills form, and refetches schedule.
-- Profile state status line shows loaded day/lesson counts and `scheduleUpdateTime` via `draving()`.
+- `MainActivity.applyUserData()` clears the in-memory window and all schedule tables (`Storage.clearSchedule()`), cancels/replaces old reminders, refills form, and refetches schedule.
+- Profile state status line shows loaded day/lesson counts and update time via `draving()` using `Storage.countScheduleDays()`, `Storage.countLessons()` and `Storage.loadScheduleUpdateTime()`.
 
 ## Calendar flow
 
-- `CalendarModel.lessonDays(scheduleDays)` derives dates that actually have lessons (not empty `Schedule` entries); normal calendar renders only `monthsWithLessons()`.
+- `CalendarModel.lessonDays(List<Schedule>)` derives dates that actually have lessons (not empty `Schedule` entries). `MainActivity` instead uses the lightweight SQL query `Storage.loadLessonDays()` (`lesson_count > 0`) so the calendar never loads full schedules into memory; normal calendar renders only `monthsWithLessons()`. `CalendarModel.firstMonth()` provides the earliest lesson month with a fallback date.
 - Picker mode renders `academicMonths(today)` and allows two-step inclusive start/end selection; confirming saves `CUSTOM` period/range via `Storage`, clears cached schedule (it belonged to the old period), and refetches.
 - Changing between `WEEK`/`DAY`/`CUSTOM` persists `schedulePeriod`, clears cached schedule, and refetches. `Storage.loadSchedulePeriod()` defaults to `WEEK`; custom period without range falls back to `WEEK`.
 
@@ -49,8 +50,8 @@
 
 - **Constants:** remind 10 minutes before lesson (`FormingMessage.REMIND_BEFORE_MINUTES`); daily check 7:30 (`ReminderReceiver`); after-lessons refresh 5 minutes after last lesson end, or 16:00 if no lessons (`ReminderRules`); stale reminder threshold 30 minutes; delivered-key TTL 6 hours.
 - **Scheduling:** `ReminderReceiver.scheduleDaily()` sets an exact-ish `AlarmManager` alarm for next 7:30 (`REQUEST_DAILY`). After-last-lesson alarm uses `REQUEST_AFTER_LESSONS` and action `ACTION_REFRESH_AFTER_LESSONS`.
-- **Daily 7:30 (`ACTION_DAILY_CHECK`):** schedules next daily alarm immediately, restores reminders from stored `scheduleFD` without network, enqueues `ReminderJobService.JOB_DAILY`. Job calls `dailyCheck()`: fetches fresh schedule for today via `RetrieveSchedule` using a range covering today..today+6 and target day; validates profile unchanged; persists fresh `scheduleFD` (and for non-CUSTOM UI periods `scheduleAll`/update time); plans reminders; schedules after-lessons alarm (or immediately runs `silentRefresh()` if that time already passed). If network fails or returns an empty schedule while a usable stored schedule exists, it uses the fallback without overwriting the cached UI data; otherwise it retries via job backoff.
-- **After last lesson (`ACTION_REFRESH_AFTER_LESSONS`):** enqueues `JOB_SILENT` → `silentRefresh()` fetches target day (today or next day per `ReminderRules.targetDay()`), stores `scheduleFD`, plans reminders, and ensures next daily alarm. Profile changes cancel this alarm.
+- **Daily 7:30 (`ACTION_DAILY_CHECK`):** schedules next daily alarm immediately, restores reminders from stored `scheduleFD` without network, enqueues `ReminderJobService.JOB_DAILY`. Job calls `dailyCheck()`: fetches fresh schedule for today via `RetrieveSchedule` using a range covering today..today+6 and target day; validates profile unchanged; persists fresh `scheduleFD` and, for non-CUSTOM UI periods, saves the fetched range per day with `Storage.saveScheduleWeek(context, days, uiRange)` (UI period `WEEK` → current week, `DAY` → today; `CUSTOM` leaves UI schedule update to `MainActivity`); plans reminders; schedules after-lessons alarm (or immediately runs `silentRefresh()` if that time already passed). If network fails or returns an empty schedule while a usable stored schedule exists, it uses the fallback without overwriting the cached UI data; otherwise it retries via job backoff.
+- **After last lesson (`ACTION_REFRESH_AFTER_LESSONS`):** enqueues `JOB_SILENT` → `silentRefresh()` fetches target day (today or next day per `ReminderRules.targetDay()`), saves fetched non-CUSTOM UI range per day plus `scheduleFD`, plans reminders, and ensures next daily alarm. Profile changes cancel this alarm.
 - **Boot / app update / time or timezone change:** `ReminderReceiver` handles manifest intents, restores daily alarm + stored reminders, and enqueues `JOB_BOOT` → `bootCheck()`.
 - **Message/notification creation:** `FormingMessage.forming(schedule, day, now)` filters to that day's unstarted lessons; if less than 10 minutes remain, reminder time becomes now; text is Ukrainian and includes subject and time (e.g. `Через 10 хв: ... о 09:00`). `Message` carries stable `key` from `ReminderKey.of(lesson)` (`lesson.id`, else subject/start fallback).
 - **Alarm booking:** `ReminderFactory.run()` cancels previously recorded request codes (`auto_schedule_reminders` prefs), dedupes by request code/stable key, schedules via `setExactAndAllowWhileIdle` with fallback to `setAndAllowWhileIdle` on `SecurityException`; past trigger times become now+1s. `ReminderReceiver` shows alarm via `NotificationSender`, skips duplicates in `auto_schedule_delivered` pref (entries are scoped by current profile and cleared on profile change) and stale deliveries.
@@ -59,15 +60,17 @@
 
 ## Persistence and backup/uninstall behavior
 
-All persistence is private `SharedPreferences`:
+Schedule data is stored per calendar day in private SQLite database `auto_schedule.db` (helper `ScheduleDatabaseHelper`); user data and UI settings remain in private `SharedPreferences`, so raw schedule JSON strings are not held in memory or across whole ranges in preferences:
 
-- `auto_schedule`:
-  - `userData` — JSON array `[role, ...]` (`scheduleFD` etc. below).
-  - `scheduleFD` — single-day `Schedule` JSON used for reminders.
-  - `scheduleAll` — JSON array of day `Schedule`s for UI range; migration also reads legacy `scheduleFW`/`schedule`.
-  - `scheduleUpdateTime` — ISO-8601 `ZonedDateTime` string; migrates from day data if absent.
+- `auto_schedule.db`:
+  - `schedule_days(day TEXT PRIMARY KEY, schedule_json TEXT NOT NULL, update_time TEXT, lesson_count INTEGER NOT NULL)` — one row per date (`LocalDate.toString()`), including cached empty days inside saved UI ranges; `lesson_count` supports lightweight calendar queries and counts without parsing JSON.
+  - `schedule_meta(meta_key TEXT PRIMARY KEY, meta_value TEXT)` — `update_time` holds latest schedule update timestamp.
+  - `schedule_reminder(id INTEGER PRIMARY KEY CHECK (id = 1), schedule_json TEXT NOT NULL, update_time TEXT)` — single-day reminder snapshot written by `saveScheduleFD()`, preserving reminder fallback behavior.
+- `auto_schedule` (SharedPreferences):
+  - `userData` — JSON array `[role, ...fields]`.
   - `schedulePeriod` — `WEEK`/`DAY`/`CUSTOM` enum name.
   - `customRangeStart` / `customRangeEnd` — ISO `LocalDate` strings.
+  - Legacy schedule keys are lazily migrated on first `Storage` access and then removed: `scheduleFD` → `schedule_reminder`; `scheduleAll` (or legacy `scheduleFW`/`schedule`) → `schedule_days` grouped by lesson date with cached empty days filling gaps between lesson dates and today; `scheduleUpdateTime` → `schedule_meta.update_time`. Existing DB data is never overwritten by stale legacy keys. Corruption is treated as missing data.
   - JSON model fields: `Schedule{updateTime, sched[]}`, `Lesson{id, subject, startsAt, endsAt, group, teacher}`; timestamps use `ZonedDateTime.toString()`/`parse`.
 - `auto_schedule_reminders` — `scheduled_codes` set of AlarmManager request codes.
 - `auto_schedule_delivered` — `delivered` set of `timestamp|key` entries for duplicate suppression.
