@@ -1,9 +1,13 @@
 package com.auto.schedule.reminder;
 
+import android.content.Context;
+
+import com.auto.schedule.R;
 import com.auto.schedule.constants.Constants;
 import com.auto.schedule.model.Lesson;
 import com.auto.schedule.model.Message;
 import com.auto.schedule.model.Schedule;
+import com.auto.schedule.settings.AppLocale;
 
 import java.time.Duration;
 import java.time.LocalDate;
@@ -53,6 +57,30 @@ public class FormingMessage {
 
   /** Тестовий варіант {@link #forming(Schedule, LocalDate)} із явним «зараз». */
   List<Message> forming(Schedule sched, LocalDate day, ZonedDateTime now) {
+    return formingInternal(sched, day, now, null);
+  }
+
+  /**
+   * Локалізований варіант створення нагадувань для вказаного дня.
+   *
+   * <p>Текст береться з ресурсів вибраної в налаштуваннях мови; назва
+   * пари не перекладається.</p>
+   */
+  public List<Message> forming(Context context, Schedule sched, LocalDate day) {
+    Context localized = context == null ? null : AppLocale.localize(context);
+    return formingInternal(sched, day,
+        ZonedDateTime.now(Constants.UNIVERSITY_ZONE), localized);
+  }
+
+  /** Тестовий локалізований варіант із явним «зараз». */
+  List<Message> forming(Context context, Schedule sched, LocalDate day,
+      ZonedDateTime now) {
+    Context localized = context == null ? null : AppLocale.localize(context);
+    return formingInternal(sched, day, now, localized);
+  }
+
+  private List<Message> formingInternal(Schedule sched, LocalDate day,
+      ZonedDateTime now, Context localizedContext) {
     List<Message> messages = new ArrayList<>();
     if (sched == null || sched.sched == null || day == null || now == null) {
       return messages;
@@ -82,7 +110,8 @@ public class FormingMessage {
       int minutesBefore = immediately
           ? minutesUntil(now, lesson.startsAt)
           : REMIND_BEFORE_MINUTES;
-      messages.add(new Message(ReminderKey.of(lesson), text(lesson, minutesBefore), remindAt));
+      messages.add(new Message(ReminderKey.of(lesson),
+          text(lesson, minutesBefore, localizedContext), remindAt));
     }
 
     Collections.sort(messages, new Comparator<Message>() {
@@ -114,6 +143,26 @@ public class FormingMessage {
     // Сервер не друкує групу, якщо пара саме для групи студента.
     if (lesson.group != null && !lesson.group.trim().isEmpty()) {
       text.append('\n').append("Група: ").append(lesson.group.trim());
+    }
+    return text.toString();
+  }
+
+  /** Локалізований текст повідомлення з ресурсів вибраної мови. */
+  private String text(Lesson lesson, int minutesBefore, Context context) {
+    if (context == null) {
+      return text(lesson, minutesBefore);
+    }
+    String subject = lesson.subject == null || lesson.subject.trim().isEmpty()
+        ? context.getString(R.string.reminder_subject_fallback)
+        : lesson.subject;
+
+    StringBuilder text = new StringBuilder(context.getString(R.string.reminder_text,
+        minutesBefore, subject, TIME_FORMAT.format(lesson.startsAt)));
+
+    // Сервер не друкує групу, якщо пара саме для групи студента.
+    if (lesson.group != null && !lesson.group.trim().isEmpty()) {
+      text.append('\n').append(context.getString(R.string.reminder_group,
+          lesson.group.trim()));
     }
     return text.toString();
   }

@@ -16,6 +16,7 @@ import android.util.Log;
 import com.auto.schedule.MainActivity;
 import com.auto.schedule.R;
 import com.auto.schedule.model.Message;
+import com.auto.schedule.settings.AppLocale;
 import com.auto.schedule.settings.SettingsStore;
 
 /**
@@ -44,7 +45,12 @@ public class NotificationSender {
   private final Context context;
 
   public NotificationSender(Context context) {
-    this.context = context.getApplicationContext();
+    if (context == null) {
+      this.context = null;
+      return;
+    }
+    Context app = context.getApplicationContext();
+    this.context = AppLocale.localize(app == null ? context : app);
   }
 
   /**
@@ -79,7 +85,7 @@ public class NotificationSender {
    * @return {@code true}, якщо повідомлення справді показано
    */
   public boolean send(Message msg) {
-    if (!SettingsStore.isNotificationsEnabled(context)) {
+    if (context == null || !SettingsStore.isNotificationsEnabled(context)) {
       return false;
     }
     if (msg == null || msg.msg == null || msg.msg.trim().isEmpty()) {

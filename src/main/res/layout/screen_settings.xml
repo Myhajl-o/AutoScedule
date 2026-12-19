@@ -114,4 +114,18 @@
 
     </ScrollView>
 
+    <!-- Стан розкладу: перенесено знизу профілю, завжди внизу налаштувань. -->
+    <TextView
+        android:id="@+id/profile_info"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:fontFamily="monospace"
+        android:lineSpacingExtra="4dp"
+        android:paddingStart="20dp"
+        android:paddingTop="8dp"
+        android:paddingEnd="20dp"
+        android:paddingBottom="12dp"
+        android:textColor="@color/text_on_light"
+        android:textSize="13sp" />
+
 </LinearLayout>
