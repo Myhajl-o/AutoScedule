@@ -138,6 +138,29 @@
 
                     </LinearLayout>
 
+                    <!-- Вибір підгрупи: показується лише після вибору факультету,
+                         коли в списку сервера є більше ніж одна підгрупа. -->
+                    <LinearLayout
+                        android:id="@+id/profile_subgroup_section"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:visibility="gone">
+
+                        <TextView
+                            style="@style/Widget.AutoSchedule.Label"
+                            android:text="@string/label_subgroup" />
+
+                        <LinearLayout
+                            android:id="@+id/profile_subgroup_selector"
+                            android:layout_width="match_parent"
+                            android:layout_height="@dimen/profile_segment_height"
+                            android:layout_marginTop="6dp"
+                            android:background="@drawable/bg_course_selector"
+                            android:orientation="horizontal" />
+
+                    </LinearLayout>
+
                     <TextView
                         style="@style/Widget.AutoSchedule.Label"
                         android:text="@string/label_group" />

@@ -6,7 +6,7 @@ AutoSchedule (**Розклад ІФНТУНГ**) is a native Android app that di
 
 ## Target users
 
-- **Students** — select faculty and course (1–6), then choose a group from the list loaded for that faculty (the list narrows with the selected course).
+- **Students** — select faculty, course (1–6), and subgroup (only when the course's groups have more than one subgroup; trailing letters near the subgroup like `ІП-25-1К` are ignored for subgroup classification), then choose a group from the list loaded for that faculty (the list narrows with the selected course and subgroup).
 - **Teachers** — select a department, then choose a teacher name from the list loaded for that department (server format `Прізвище І.Б.`).
 
 ## Main features

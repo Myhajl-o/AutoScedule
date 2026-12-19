@@ -16,6 +16,7 @@
   <string name="label_faculty">Факультет</string>
   <string name="faculty_placeholder">Оберіть факультет</string>
   <string name="label_course">Курс</string>
+  <string name="label_subgroup">Підгрупа</string>
   <string name="label_group">Група</string>
   <string name="group_placeholder">Оберіть групу</string>
   <string name="label_department">Кафедра</string>
@@ -28,6 +29,7 @@
   <string name="msg_teacher_required">Оберіть викладача</string>
   <string name="msg_teacher_name_required">Введіть ім\'я викладача</string>
   <string name="msg_course_required">Виберіть курс</string>
+  <string name="msg_subgroup_required">Виберіть підгрупу</string>
   <string name="msg_group_required">Оберіть групу</string>
   <string name="msg_data_saved">Дані збережено</string>
 
