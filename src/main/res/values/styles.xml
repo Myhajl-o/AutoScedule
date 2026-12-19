@@ -146,4 +146,65 @@
     <item name="android:textStyle">bold</item>
   </style>
 
+  <!-- Заголовок екрана налаштувань. -->
+  <style name="Widget.AutoSchedule.ScreenTitle" parent="">
+    <item name="android:layout_width">wrap_content</item>
+    <item name="android:layout_height">wrap_content</item>
+    <item name="android:fontFamily">monospace</item>
+    <item name="android:textColor">@color/text_on_light</item>
+    <item name="android:textSize">@dimen/settings_title_size</item>
+    <item name="android:textStyle">bold</item>
+  </style>
+
+  <!-- Кнопка «Назад» у шапці екрана налаштувань. -->
+  <style name="Widget.AutoSchedule.SettingsBack" parent="">
+    <item name="android:layout_width">@dimen/settings_back_size</item>
+    <item name="android:layout_height">@dimen/settings_back_size</item>
+    <item name="android:background">@drawable/bg_back_button</item>
+    <item name="android:padding">10dp</item>
+    <item name="android:scaleType">fitCenter</item>
+    <item name="android:clickable">true</item>
+    <item name="android:focusable">true</item>
+  </style>
+
+  <!-- Підпис рядка налаштувань: займає вільну ширину, праворуч — перемикач. -->
+  <style name="Widget.AutoSchedule.SettingsLabel" parent="">
+    <item name="android:layout_width">0dp</item>
+    <item name="android:layout_height">wrap_content</item>
+    <item name="android:layout_weight">1</item>
+    <item name="android:fontFamily">monospace</item>
+    <item name="android:textColor">@color/settings_label</item>
+    <item name="android:textSize">@dimen/settings_label_text_size</item>
+    <item name="android:textStyle">bold</item>
+  </style>
+
+  <!-- Круглий перемикач налаштування: стан задається через android:selected. -->
+  <style name="Widget.AutoSchedule.SettingsToggle" parent="">
+    <item name="android:layout_width">@dimen/settings_toggle_size</item>
+    <item name="android:layout_height">@dimen/settings_toggle_size</item>
+    <item name="android:background">@drawable/bg_setting_toggle</item>
+    <item name="android:clickable">true</item>
+    <item name="android:focusable">true</item>
+  </style>
+
+  <!-- Кнопка вибору мови: заокруглена заливка #DDA180 із чорним підписом. -->
+  <style name="Widget.AutoSchedule.SettingsLanguageButton" parent="">
+    <item name="android:layout_width">wrap_content</item>
+    <item name="android:layout_height">wrap_content</item>
+    <item name="android:background">@drawable/bg_language_button</item>
+    <item name="android:clickable">true</item>
+    <item name="android:focusable">true</item>
+    <item name="android:fontFamily">monospace</item>
+    <item name="android:gravity">center</item>
+    <item name="android:minHeight">@dimen/settings_row_min_height</item>
+    <item name="android:minWidth">@dimen/settings_language_min_width</item>
+    <item name="android:paddingStart">@dimen/settings_language_padding_h</item>
+    <item name="android:paddingTop">@dimen/settings_language_padding_v</item>
+    <item name="android:paddingEnd">@dimen/settings_language_padding_h</item>
+    <item name="android:paddingBottom">@dimen/settings_language_padding_v</item>
+    <item name="android:textColor">@color/text_on_button</item>
+    <item name="android:textSize">@dimen/settings_language_text_size</item>
+    <item name="android:textStyle">bold</item>
+  </style>
+
 </resources>

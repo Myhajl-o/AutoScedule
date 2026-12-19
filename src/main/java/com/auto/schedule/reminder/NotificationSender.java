@@ -16,6 +16,7 @@ import android.util.Log;
 import com.auto.schedule.MainActivity;
 import com.auto.schedule.R;
 import com.auto.schedule.model.Message;
+import com.auto.schedule.settings.SettingsStore;
 
 /**
  * Показує нагадування про пару в системному лотку повідомлень.
@@ -47,12 +48,40 @@ public class NotificationSender {
   }
 
   /**
+   * Прибирає всі показані повідомлення застосунку.
+   *
+   * <p>Використовується, коли нагадування вимикають у налаштуваннях:
+   * заплановані будильники скасовуються, а вже показані в лотку
+   * повідомлення також зникають.</p>
+   */
+  public static void cancelAll(Context context) {
+    if (context == null) {
+      return;
+    }
+    Context app = context.getApplicationContext();
+    Context target = app == null ? context : app;
+    NotificationManager manager = (NotificationManager)
+        target.getSystemService(Context.NOTIFICATION_SERVICE);
+    if (manager == null) {
+      return;
+    }
+    try {
+      manager.cancelAll();
+    } catch (RuntimeException e) {
+      Log.w(TAG, "Не вдалося прибрати показані повідомлення", e);
+    }
+  }
+
+  /**
    * Показує повідомлення.
    *
    * @param msg нагадування; {@code null} або без тексту ігнорується
    * @return {@code true}, якщо повідомлення справді показано
    */
   public boolean send(Message msg) {
+    if (!SettingsStore.isNotificationsEnabled(context)) {
+      return false;
+    }
     if (msg == null || msg.msg == null || msg.msg.trim().isEmpty()) {
       return false;
     }

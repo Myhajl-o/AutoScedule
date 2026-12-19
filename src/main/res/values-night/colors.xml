@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Темна тема. Тут перекриваються лише ті кольори, які мають
+       відрізнятися від світлої гами. -->
+
+  <!-- Обов'язкові відповідності фону та акценту:
+       фон екрана FFFBF0 (світла тема) -> 242220 (темна тема);
+       акцент кнопок і перемикачів DDA180 -> 6F4E37.
+       Ті самі значення використано для рамок і розділювачів, щоб
+       акцентні елементи залишалися впізнаваними. -->
+  <color name="screen_bg">#242220</color>
+  <color name="button_bg">#6F4E37</color>
+  <color name="button_border">#6F4E37</color>
+  <color name="divider_on_light">#6F4E37</color>
+
+  <!-- Решта токенів адаптує текст та іконки для читабельності
+       на темному фоні: світлий основний текст, приглушений
+       другорядний текст і нейтральні неактивні елементи. -->
+  <color name="text_on_light">#E8E2DD</color>
+  <color name="text_dim_on_light">#B8B0AA</color>
+  <color name="text_on_button">#F5EFEA</color>
+  <color name="calendar_inactive_bg">#3A3634</color>
+  <color name="calendar_inactive_text">#8F8782</color>
+  <color name="timeline_line">#6F6763</color>
+  <color name="settings_icon">#C7BFB9</color>
+
+  <!-- Рядки налаштувань у темній темі: світлі підписи та кільце перемикача. -->
+  <color name="settings_label">#F5EFEA</color>
+  <color name="settings_toggle_ring">#F5EFEA</color>
+</resources>

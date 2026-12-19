@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Перемикач вимкнено: порожнє коло з рамкою. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item
+        android:bottom="@dimen/settings_toggle_inset"
+        android:left="@dimen/settings_toggle_inset"
+        android:right="@dimen/settings_toggle_inset"
+        android:top="@dimen/settings_toggle_inset">
+        <shape android:shape="oval">
+            <solid android:color="@android:color/transparent" />
+            <stroke
+                android:width="@dimen/settings_toggle_stroke"
+                android:color="@color/settings_toggle_ring" />
+        </shape>
+    </item>
+
+</layer-list>

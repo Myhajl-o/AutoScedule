@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Стан перемикача налаштування: увімкнено — крапка всередині, вимкнено — лише коло. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item
+        android:drawable="@drawable/bg_setting_toggle_on"
+        android:state_selected="true" />
+
+    <item android:drawable="@drawable/bg_setting_toggle_off" />
+
+</selector>

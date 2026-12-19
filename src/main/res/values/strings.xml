@@ -33,6 +33,11 @@
   <string name="msg_group_required">Оберіть групу</string>
   <string name="msg_data_saved">Дані збережено</string>
 
+  <string name="msg_schedule_updated_day">Розклад оновлено: %1$d день</string>
+  <string name="msg_schedule_updated_days">Розклад оновлено: %1$d днів</string>
+  <string name="msg_schedule_update_failed">Не вдалося оновити розклад: %1$s</string>
+  <string name="msg_notifications_disabled">Повідомлення вимкнено: нагадування не з\'являться</string>
+
   <string name="loading_groups">Завантаження груп…</string>
   <string name="loading_teachers">Завантаження викладачів…</string>
   <string name="groups_empty">Немає груп</string>
@@ -48,6 +53,25 @@
   <string name="status_past">минула</string>
   <string name="status_ongoing">триває</string>
   <string name="status_upcoming">не почалася</string>
+
+  <!-- Стан розкладу внизу профілю та скорочені дні тижня. -->
+  <string name="profile_status_loading">Завантаження розкладу…</string>
+  <string name="profile_status_empty">Розклад: не завантажено</string>
+  <string name="profile_status_summary">Розклад: %1$d %2$s, %3$d %4$s</string>
+  <string name="profile_days_one">день</string>
+  <string name="profile_days_many">днів</string>
+  <string name="profile_lessons_one">заняття</string>
+  <string name="profile_lessons_many">занять</string>
+  <string name="profile_updated">Оновлено: %1$s</string>
+  <string-array name="weekdays_short">
+    <item>пн</item>
+    <item>вт</item>
+    <item>ср</item>
+    <item>чт</item>
+    <item>пт</item>
+    <item>сб</item>
+    <item>нд</item>
+  </string-array>
 
   <string name="action_save">Зберегти</string>
 
@@ -65,4 +89,16 @@
   <string name="calendar_pick_from">Виберіть від</string>
   <string name="calendar_pick_to">Виберіть до</string>
   <string name="calendar_empty">Немає розкладу за вибраний період</string>
+
+  <!-- Екран налаштувань. -->
+  <string name="settings_title">Налаштування</string>
+  <string name="action_settings">Налаштування</string>
+  <string name="action_back">Назад</string>
+
+  <!-- Рядки налаштувань і вибір мови інтерфейсу. -->
+  <string name="settings_notifications">Сповіщення</string>
+  <string name="settings_theme">Тема</string>
+  <string name="settings_language">Мова</string>
+  <string name="language_uk">Укр</string>
+  <string name="language_eng">Eng</string>
 </resources>
