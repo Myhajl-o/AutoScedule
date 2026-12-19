@@ -142,10 +142,10 @@
                         style="@style/Widget.AutoSchedule.Label"
                         android:text="@string/label_group" />
 
-                    <EditText
+                    <TextView
                         android:id="@+id/profile_group"
-                        style="@style/Widget.AutoSchedule.Input"
-                        android:inputType="textCapCharacters" />
+                        style="@style/Widget.AutoSchedule.DropDown"
+                        android:text="@string/group_placeholder" />
 
                 </LinearLayout>
 
@@ -160,13 +160,21 @@
                     <TextView
                         style="@style/Widget.AutoSchedule.Label"
                         android:layout_marginTop="0dp"
+                        android:text="@string/label_department" />
+
+                    <TextView
+                        android:id="@+id/profile_department"
+                        style="@style/Widget.AutoSchedule.DropDown"
+                        android:text="@string/department_placeholder" />
+
+                    <TextView
+                        style="@style/Widget.AutoSchedule.Label"
                         android:text="@string/label_teacher_name" />
 
-                    <EditText
+                    <TextView
                         android:id="@+id/profile_teacher_name"
-                        style="@style/Widget.AutoSchedule.Input"
-                        android:hint="@string/hint_teacher_name"
-                        android:inputType="textPersonName" />
+                        style="@style/Widget.AutoSchedule.DropDown"
+                        android:text="@string/teacher_placeholder" />
 
                 </LinearLayout>
 

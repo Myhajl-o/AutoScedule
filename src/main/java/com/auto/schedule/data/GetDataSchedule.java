@@ -3,7 +3,7 @@ package com.auto.schedule.data;
 import com.auto.schedule.model.UserData;
 
 /**
- * Джерело HTML-сторінки розкладу.
+ * Джерело XML-відповіді розкладу.
  *
  * <p>Інтерфейс відв'язує {@link RetrieveSchedule} від конкретного способу
  * отримання даних: зараз це {@link GetStudySchedule} для студента та
@@ -14,11 +14,11 @@ import com.auto.schedule.model.UserData;
 public interface GetDataSchedule {
 
   /**
-   * Повертає HTML-сторінку з розкладом.
+   * Повертає XML з розкладом.
    *
    * @param data  дані користувача, для якого потрібен розклад
    * @param range діапазон дат; не може бути {@code null}
-   * @return HTML-сторінка у вигляді рядка
+   * @return XML-відповідь у вигляді рядка
    */
   String get(UserData data, ScheduleRange range);
 }

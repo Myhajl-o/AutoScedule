@@ -12,7 +12,7 @@ import java.util.Map;
 
 /**
  * Отримує розклад із сервера: вибирає джерело за роллю користувача,
- * бере HTML-сторінку через {@link GetDataSchedule} і передає її на розбір
+ * бере XML через {@link GetDataSchedule} і передає його на розбір
  * у {@link CreateSchedule}.
  *
  * <p>Відповідність «роль → джерело» зберігається в {@link EnumMap}, тому
@@ -23,7 +23,7 @@ import java.util.Map;
  */
 public class RetrieveSchedule {
 
-  /** Джерела HTML-сторінки розкладу, ключ — роль користувача. */
+  /** Джерела XML-розкладу, ключ — роль користувача. */
   private final Map<UserRole, GetDataSchedule> getterSched;
 
   public RetrieveSchedule() {
@@ -40,7 +40,7 @@ public class RetrieveSchedule {
    * @param user дані користувача; не можуть бути {@code null}
    * @return список днів; кожен {@link Schedule} містить заняття за один день
    * @throws IllegalArgumentException якщо дані або роль не задані
-   * @throws IllegalStateException    якщо сервер недоступний або HTML не вдалося розібрати
+   * @throws IllegalStateException    якщо сервер недоступний або XML не вдалося розібрати
    */
   public List<Schedule> retrieve(UserData user) {
     return retrieve(user, ScheduleRange.current());
@@ -53,7 +53,7 @@ public class RetrieveSchedule {
    * @param range діапазон дат; не може бути {@code null}
    * @return список днів; кожен {@link Schedule} містить заняття за один день
    * @throws IllegalArgumentException якщо дані, роль або діапазон не задані
-   * @throws IllegalStateException    якщо сервер недоступний або HTML не вдалося розібрати
+   * @throws IllegalStateException    якщо сервер недоступний або XML не вдалося розібрати
    */
   public List<Schedule> retrieve(UserData user, ScheduleRange range) {
     if (user == null) {
@@ -71,8 +71,8 @@ public class RetrieveSchedule {
       throw new IllegalStateException("Немає джерела розкладу для ролі " + user.role);
     }
 
-    String html = source.get(user, range);
-    return new CreateSchedule().creating(html);
+    String xml = source.get(user, range);
+    return new CreateSchedule().creating(xml);
   }
 
   /**

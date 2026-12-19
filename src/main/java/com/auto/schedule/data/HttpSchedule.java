@@ -5,7 +5,6 @@ import com.auto.schedule.model.UserData;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.OutputStream;
 import java.io.UnsupportedEncodingException;
 import java.net.HttpURLConnection;
 import java.net.URL;
@@ -13,40 +12,50 @@ import java.net.URLEncoder;
 import java.nio.charset.Charset;
 import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Спільна HTTP-частина для джерел розкладу.
  *
- * <p>Сервер «ПС-Розклад v.5.4» приймає звичайну HTML-форму
- * ({@code POST /timetable.cgi?n=700}) з полями {@code faculty},
- * {@code teacher}, {@code course}, {@code group}, {@code sdate},
- * {@code edate}, {@code n}. Дати {@code sdate}/{@code edate} беруться
- * з {@link ScheduleRange} у форматі {@code dd.MM.yyyy}. Сторінка
- * віддається у кодуванні <b>windows-1251</b>, тому і параметри форми,
- * і відповідь кодуються/декодуються саме в ньому.</p>
+ * <p>
+ * Сервер «ПС-Розклад» приймає GET-запит до
+ * {@code /cgi-bin/timetable_export.cgi} (див. форму
+ * {@code timetable_export.cgi#form_begin}) з полями {@code req_type},
+ * {@code req_mode}, {@code req_format}, {@code coding_mode},
+ * {@code begin_date}, {@code end_date}, {@code OBJ_name},
+ * {@code ros_text} та {@code all_stream_components}. Розклад
+ * запрошується в XML ({@code req_format=xml}) окремими стовпчиками
+ * ({@code ros_text=separated}) і з повним складом потоку
+ * ({@code all_stream_components=yes}). Дати
+ * {@code begin_date}/{@code end_date} беруться з {@link ScheduleRange} у
+ * форматі {@code dd.MM.yyyy}. Параметри запиту кодуються в
+ * <b>windows-1251</b>, оскільки саме це кодування підтримує сервер
+ * (кирилиця в назві групи або імені викладача), а тіло відповіді
+ * декодується з урахуванням charset із {@code Content-Type} (fallback —
+ * windows-1251).</p>
  *
- * <p>Нащадки знають лише адресу сервера та набір полів для своєї ролі;
- * уся робота з мережею й кодуванням зібрана тут.</p>
+ * <p>
+ * Нащадки знають лише адресу сервера та режим/об'єкт для своєї ролі;
+ * уся робота з мережею й кодуванням зібрана тут.
+ * </p>
  */
 abstract class HttpSchedule implements GetDataSchedule {
 
-  /** Кодування сервера (у html: {@code <meta charset="windows-1251">}). */
+  /** Кодування сервера (у відповіді вказано {@code charset=WINDOWS-1251}). */
   protected static final String SERVER_CHARSET = "windows-1251";
 
-  /** Шлях сторінки з формою та результатом (n=700 — «Розклад занять»). */
-  protected static final String TIMETABLE_PATH = "/timetable.cgi?n=700";
+  /** Кодування, яке очікує сервер у параметрі {@code coding_mode}. */
+  private static final String CODING_MODE = "WINDOWS-1251";
 
-  /** Код сторінки розкладу в параметрі {@code n}. */
-  protected static final String TIMETABLE_PAGE = "700";
+  /** Шлях CGI-експорту розкладу. */
+  protected static final String TIMETABLE_EXPORT_PATH = "/timetable_export.cgi";
+
+  /** Режим запиту розкладу групи. */
+  protected static final String MODE_GROUP = "group";
+
+  /** Режим запиту розкладу викладача. */
+  protected static final String MODE_TEACHER = "teacher";
 
   private static final int TIMEOUT_MS = 20000;
-
-  /** Пункт списку факультетів у формі: {@code <option value="1015">Назва</option>}. */
-  private static final Pattern FACULTY_OPTION = Pattern.compile(
-      "<option\\s+value=\"(\\d+)\"[^>]*>(.*?)</option>",
-      Pattern.DOTALL | Pattern.CASE_INSENSITIVE);
 
   @Override
   public final String get(UserData data, ScheduleRange range) {
@@ -57,13 +66,7 @@ abstract class HttpSchedule implements GetDataSchedule {
       throw new IllegalArgumentException("Діапазон дат розкладу не заданий");
     }
 
-    String url = buildUrl(domen());
-    Map<String, String> fields = new LinkedHashMap<>();
-    fillFields(fields, url, data);
-    fields.put("sdate", range.startText());
-    fields.put("edate", range.endText());
-    fields.put("n", TIMETABLE_PAGE);
-    return post(url, fields);
+    return getText(buildRequestUrl(data, range));
   }
 
   /** @return адреса сервера розкладу для цього джерела */
@@ -78,41 +81,70 @@ abstract class HttpSchedule implements GetDataSchedule {
    */
   protected abstract void fillFields(Map<String, String> fields, String url, UserData data);
 
+  /**
+   * Формує повну адресу GET-запиту з параметрами експорту розкладу.
+   *
+   * @param data  дані користувача
+   * @param range діапазон дат
+   * @return адреса із закодованим у windows-1251 query-рядком
+   */
+  String buildRequestUrl(UserData data, ScheduleRange range) {
+    if (data == null) {
+      throw new IllegalArgumentException("Дані користувача не задані");
+    }
+    if (range == null) {
+      throw new IllegalArgumentException("Діапазон дат розкладу не заданий");
+    }
+
+    String url = buildUrl(domen());
+    Map<String, String> fields = new LinkedHashMap<>();
+    fields.put("req_type", "rozklad");
+    fillFields(fields, url, data);
+    fields.put("req_format", "xml");
+    fields.put("ros_text", "separated");
+    fields.put("all_stream_components", "yes");
+    fields.put("begin_date", range.startText());
+    fields.put("end_date", range.endText());
+    fields.put("coding_mode", CODING_MODE);
+
+    String query = buildQuery(fields);
+    return url + (url.contains("?") ? "&" : "?") + query;
+  }
+
   // ------------------------------------------------------------------
   // Мережа
   // ------------------------------------------------------------------
 
-  private String post(String url, Map<String, String> fields) {
-    byte[] payload = buildBody(fields).getBytes(Charset.forName(SERVER_CHARSET));
-
+  /**
+   * Виконує GET-запит і повертає тіло відповіді у кодуванні сервера.
+   *
+   * <p>Метод спільний для запиту розкладу та для {@code obj_list}
+   * (переліку груп або викладачів), тому не прив'язаний до
+   * {@link UserData}.</p>
+   *
+   * @param requestUrl повна адреса із query-рядком
+   * @return тіло відповіді
+   */
+  static String getText(String requestUrl) {
     HttpURLConnection connection = null;
     try {
-      connection = (HttpURLConnection) new URL(url).openConnection();
-      connection.setRequestMethod("POST");
+      connection = (HttpURLConnection) new URL(requestUrl).openConnection();
+      connection.setRequestMethod("GET");
       connection.setConnectTimeout(TIMEOUT_MS);
       connection.setReadTimeout(TIMEOUT_MS);
-      connection.setDoOutput(true);
       connection.setDoInput(true);
       connection.setUseCaches(false);
-      connection.setRequestProperty("Content-Type",
-          "application/x-www-form-urlencoded; charset=" + SERVER_CHARSET);
-      connection.setRequestProperty("Accept", "text/html");
+      connection.setRequestProperty("Accept", "application/xml, text/xml");
       connection.setRequestProperty("Accept-Charset", SERVER_CHARSET);
-      connection.setFixedLengthStreamingMode(payload.length);
-
-      try (OutputStream out = connection.getOutputStream()) {
-        out.write(payload);
-        out.flush();
-      }
 
       int status = connection.getResponseCode();
       if (status != HttpURLConnection.HTTP_OK) {
-        throw new IllegalStateException("Сервер повернув HTTP " + status + " (" + url + ")");
+        throw new IllegalStateException("Сервер повернув HTTP " + status + " (" + requestUrl + ")");
       }
 
       return readResponse(connection);
     } catch (IOException e) {
-      throw new IllegalStateException("Не вдалося отримати розклад з " + url, e);
+      throw new IllegalStateException("Не вдалося отримати дані з " + requestUrl, e);
     } finally {
       if (connection != null) {
         connection.disconnect();
@@ -120,20 +152,20 @@ abstract class HttpSchedule implements GetDataSchedule {
     }
   }
 
-  /** Тіло POST-запиту у форматі HTML-форми (application/x-www-form-urlencoded). */
-  private String buildBody(Map<String, String> fields) {
-    StringBuilder body = new StringBuilder();
+  /** Query-рядок запиту у форматі HTML-форми (application/x-www-form-urlencoded). */
+  static String buildQuery(Map<String, String> fields) {
+    StringBuilder query = new StringBuilder();
     for (Map.Entry<String, String> field : fields.entrySet()) {
-      if (body.length() > 0) {
-        body.append('&');
+      if (query.length() > 0) {
+        query.append('&');
       }
-      body.append(field.getKey()).append('=').append(urlEncode(field.getValue()));
+      query.append(field.getKey()).append('=').append(urlEncode(field.getValue()));
     }
-    return body.toString();
+    return query.toString();
   }
 
   /** Кодує значення у windows-1251 (кирилиця в назві групи або імені). */
-  private String urlEncode(String value) {
+  static String urlEncode(String value) {
     if (value == null) {
       return "";
     }
@@ -145,12 +177,12 @@ abstract class HttpSchedule implements GetDataSchedule {
   }
 
   /**
-   * Нормалізує домен до повної адреси сторінки розкладу.
-   * Приймає {@code asu.ifntung.edu.ua}, {@code http://host},
-   * {@code https://host/} або вже готове посилання
-   * {@code .../timetable.cgi?n=700}.
+   * Нормалізує адресу сервера до повної адреси CGI-експорту.
+   * Приймає {@code asu.ifntung.edu.ua}, {@code https://host/},
+   * {@code .../timetable_export.cgi} або посилання з якорем
+   * {@code #form_begin}.
    */
-  private String buildUrl(String domen) {
+  static String buildUrl(String domen) {
     if (domen == null || domen.trim().isEmpty()) {
       throw new IllegalArgumentException("Домен не задано");
     }
@@ -159,89 +191,31 @@ abstract class HttpSchedule implements GetDataSchedule {
     if (!base.startsWith("http://") && !base.startsWith("https://")) {
       base = "http://" + base;
     }
+
+    int hash = base.indexOf('#');
+    if (hash >= 0) {
+      base = base.substring(0, hash);
+    }
     while (base.endsWith("/")) {
       base = base.substring(0, base.length() - 1);
     }
 
+    if (base.contains("timetable_export.cgi")) {
+      return base;
+    }
     if (base.contains("timetable.cgi")) {
-      if (base.matches(".*[?&]n=\\d+.*")) {
-        return base;
+      base = base.replace("timetable.cgi", "timetable_export.cgi");
+      int query = base.indexOf('?');
+      if (query >= 0) {
+        base = base.substring(0, query);
       }
-      return base + (base.contains("?") ? "&" : "?") + "n=" + TIMETABLE_PAGE;
+      return base;
     }
-    return base + TIMETABLE_PATH;
-  }
-
-  /**
-   * Перетворює назву факультету на його числовий id, який очікує форма
-   * сервера. Потрібно лише студентові: викладач надсилає {@code faculty=0}.
-   */
-  protected String resolveFaculty(String url, String faculty) {
-    if (faculty == null) {
-      return "";
-    }
-
-    String value = faculty.trim();
-    if (value.isEmpty() || value.matches("\\d+")) {
-      return value;
-    }
-
-    String formPage = getFormPage(url);
-    if (formPage == null) {
-      return value;
-    }
-
-    String needle = value.toLowerCase();
-    Matcher matcher = FACULTY_OPTION.matcher(formPage);
-    while (matcher.find()) {
-      String label = cleanText(matcher.group(2)).toLowerCase();
-      if (label.equals(needle) || label.startsWith(needle)) {
-        return matcher.group(1);
-      }
-    }
-    return value;
-  }
-
-  /** GET-запит сторінки з формою; {@code null}, якщо її не вдалося отримати. */
-  private String getFormPage(String url) {
-    HttpURLConnection connection = null;
-    try {
-      connection = (HttpURLConnection) new URL(url).openConnection();
-      connection.setRequestMethod("GET");
-      connection.setConnectTimeout(TIMEOUT_MS);
-      connection.setReadTimeout(TIMEOUT_MS);
-      connection.setUseCaches(false);
-      connection.setRequestProperty("Accept", "text/html");
-      connection.setRequestProperty("Accept-Charset", SERVER_CHARSET);
-
-      if (connection.getResponseCode() != HttpURLConnection.HTTP_OK) {
-        return null;
-      }
-      return readResponse(connection);
-    } catch (IOException e) {
-      return null;
-    } finally {
-      if (connection != null) {
-        connection.disconnect();
-      }
-    }
-  }
-
-  /** Прибирає теги та HTML-сутності з підпису {@code <option>}. */
-  private String cleanText(String value) {
-    if (value == null) {
-      return "";
-    }
-    String text = value.replaceAll("<[^>]*>", " ")
-        .replace("&nbsp;", " ")
-        .replace("&amp;", "&")
-        .replace("&quot;", "\"")
-        .replace("&#39;", "'");
-    return text.replaceAll("\\s+", " ").trim();
+    return base + TIMETABLE_EXPORT_PATH;
   }
 
   /** Читає тіло відповіді, поважаючи charset із Content-Type (fallback — windows-1251). */
-  private String readResponse(HttpURLConnection connection) throws IOException {
+  private static String readResponse(HttpURLConnection connection) throws IOException {
     Charset charset = resolveCharset(connection.getContentType());
 
     try (InputStream in = connection.getInputStream()) {
@@ -255,7 +229,7 @@ abstract class HttpSchedule implements GetDataSchedule {
     }
   }
 
-  private Charset resolveCharset(String contentType) {
+  private static Charset resolveCharset(String contentType) {
     if (contentType != null) {
       int index = contentType.toLowerCase().indexOf("charset=");
       if (index >= 0) {

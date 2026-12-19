@@ -2,12 +2,12 @@
 
 ## What the app is
 
-AutoSchedule (**Розклад ІФНТУНГ**) is a native Android app that displays the university timetable for students and teachers of IFNTUNG (Івано-Франківський національний технічний університет нафти і газу) and reminds users about upcoming lessons. It reads the schedule from the university's «ПС-Розклад v.5.4» web timetable (`https://dekanat.nung.edu.ua/cgi-bin/timetable.cgi`, page `n=700`), parses the HTML, and caches it on the device. There is no account system or backend owned by the app.
+AutoSchedule (**Розклад ІФНТУНГ**) is a native Android app that displays the university timetable for students and teachers of IFNTUNG (Івано-Франківський національний технічний університет нафти і газу) and reminds users about upcoming lessons. It reads the schedule from the university's «ПС-Розклад» export CGI (`https://dekanat.nung.edu.ua/cgi-bin/timetable_export.cgi#form_begin`) in XML format, parses it, and caches it on the device. There is no account system or backend owned by the app.
 
 ## Target users
 
-- **Students** — select faculty, course (1–6), and group.
-- **Teachers** — enter a teacher name string as accepted by the server (for example `Прізвище Ім'я` or `Прізвище* Ім'я`).
+- **Students** — select faculty and course (1–6), then choose a group from the list loaded for that faculty (the list narrows with the selected course).
+- **Teachers** — select a department, then choose a teacher name from the list loaded for that department (server format `Прізвище І.Б.`).
 
 ## Main features
 
@@ -41,5 +41,5 @@ Verified from `pom.xml`, `src/main/AndroidManifest.xml`, `build.sh`, `buildspec.
 - **Timezone:** server times are local to Ivano-Frankivsk and interpreted with `Constants.UNIVERSITY_ZONE` (`Europe/Kiev`), not the device timezone.
 - **Permissions:** `INTERNET`, `ACCESS_NETWORK_STATE`, `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED`, `SCHEDULE_EXACT_ALARM`, `USE_EXACT_ALARM`. On Android 13+ notification permission is requested at runtime; exact alarms fall back to inexact alarms if unavailable.
 - **Interface style:** framework widgets and custom XML drawables only; monospace font, cream background `#FFFBF0`, accent `#DDA180`; single `MainActivity` with three included screens whose visibility is toggled rather than recreated.
-- **Server format:** HTML in `windows-1251`. Parsing depends on the server markup (`<h4>` day headers, timetable table rows, span classes such as `p_name`, `p_type_name`, `t_name`, `room_name`, `gr2_name`/`gr_name`, `remote_work`). Changes to parsing should be covered by JUnit tests with representative HTML.
+- **Server format:** XML (`psrozklad_export` with `roz_items/item`) and `obj_list` XML, both served in `windows-1251`. Schedule requests use `req_format=xml`, `ros_text=separated`, `all_stream_components=yes`, and `OBJ_name=<group or teacher name>`. Parsing depends on item tags such as `date`, `lesson_number`, `lesson_time`, `title`, `type`, `room`, `group`, `teacher`, `teachers_add`, `online`, and `code` (error codes are reported; `-4` means no lessons). Changes to parsing should be covered by JUnit tests with representative XML.
 - **Static website:** `site/` contains the static website (HTML/CSS/assets). It is unrelated to app runtime behavior; do not edit it for app tasks unless asked.
