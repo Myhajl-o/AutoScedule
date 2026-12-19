@@ -7,12 +7,11 @@ import com.auto.schedule.model.UserData;
 import java.util.Map;
 
 /**
- * Отримує розклад викладача з сервера «ПС-Розклад v.5.4».
+ * Отримує розклад викладача з сервера «ПС-Розклад».
  *
- * <p>Сервер шукає викладача за вільним рядком у полі {@code teacher},
- * тому надсилаємо рівно те, що ввів користувач (наприклад,
- * {@code "Петришин* Роман"}). Решта полів форми фіксована:
- * {@code faculty=0}, {@code course=0}, {@code group=}.</p>
+ * <p>Запит експорту формується в режимі {@code teacher} за ПІБ викладача
+ * ({@code OBJ_name}). Надсилаємо рівно те, що ввів користувач (наприклад,
+ * {@code "Петришин* Роман"}).</p>
  *
  * <p>Мережеві виклики не можна робити в головному потоці Android —
  * викликайте з фонового потоку.</p>
@@ -31,7 +30,8 @@ public class GetTeacherSchedule extends HttpSchedule {
           "GetTeacherSchedule очікує дані викладача, отримано: " + data.getClass().getName());
     }
 
-    // Teacher.scheduleParams() уже містить faculty=0, teacher, course=0, group.
-    fields.putAll(data.scheduleParams());
+    Teacher teacher = (Teacher) data;
+    fields.put("req_mode", MODE_TEACHER);
+    fields.put("OBJ_name", teacher.name == null ? "" : teacher.name);
   }
 }

@@ -16,15 +16,30 @@
   <string name="label_faculty">Факультет</string>
   <string name="faculty_placeholder">Оберіть факультет</string>
   <string name="label_course">Курс</string>
+  <string name="label_subgroup">Підгрупа</string>
   <string name="label_group">Група</string>
+  <string name="group_placeholder">Оберіть групу</string>
+  <string name="label_department">Кафедра</string>
+  <string name="department_placeholder">Оберіть кафедру</string>
   <string name="label_teacher_name">ПІБ викладача</string>
+  <string name="teacher_placeholder">Оберіть викладача</string>
 
   <string name="hint_teacher_name">Прізвище Ім\'я</string>
 
+  <string name="msg_teacher_required">Оберіть викладача</string>
   <string name="msg_teacher_name_required">Введіть ім\'я викладача</string>
   <string name="msg_course_required">Виберіть курс</string>
-  <string name="msg_group_required">Вкажіть групу</string>
+  <string name="msg_subgroup_required">Виберіть підгрупу</string>
+  <string name="msg_group_required">Оберіть групу</string>
   <string name="msg_data_saved">Дані збережено</string>
+
+  <string name="loading_groups">Завантаження груп…</string>
+  <string name="loading_teachers">Завантаження викладачів…</string>
+  <string name="groups_empty">Немає груп</string>
+  <string name="groups_empty_for_course">Немає груп для цього курсу</string>
+  <string name="groups_load_failed">Не вдалося завантажити групи</string>
+  <string name="teachers_empty">Немає викладачів</string>
+  <string name="teachers_load_failed">Не вдалося завантажити викладачів</string>
 
   <string name="schedule_empty">Розклад не завантажено</string>
   <string name="schedule_loading">Завантаження розкладу…</string>

@@ -1,0 +1,4528 @@
+<psrozklad_export>
+<generation-date>2026-12-18T21:55:32</generation-date>
+<obj_list>
+<department name="Автоматизації та комп`ютерно-інтегрованих технологій">
+<teacher>
+<name>!Кучмистенко О.В.</name>
+<P>!Кучмистенко</P>
+<I>Олександр</I>
+<B>Васильович</B>
+<ID>335</ID>
+</teacher>
+<teacher>
+<name>Борин В.С.</name>
+<P>Борин</P>
+<I>Василь</I>
+<B>Степанович</B>
+<ID>53</ID>
+</teacher>
+<teacher>
+<name>Вакансія А.1.</name>
+<P>Вакансія</P>
+<I>АКІТ</I>
+<B>1</B>
+<ID>2372</ID>
+</teacher>
+<teacher>
+<name>Вакансія А.2.</name>
+<P>Вакансія</P>
+<I>АКІТ</I>
+<B>2</B>
+<ID>2373</ID>
+</teacher>
+<teacher>
+<name>Вакансія А.3.</name>
+<P>Вакансія</P>
+<I>АКІТ</I>
+<B>3</B>
+<ID>2374</ID>
+</teacher>
+<teacher>
+<name>Горбійчук М.І.</name>
+<P>Горбійчук</P>
+<I>Михайло</I>
+<B>Іванович</B>
+<ID>1020</ID>
+</teacher>
+<teacher>
+<name>Зварич* Г.Г.</name>
+<P>Зварич*</P>
+<I>Галина</I>
+<B>Григорівна</B>
+<ID>893</ID>
+</teacher>
+<teacher>
+<name>Когутяк М.І.</name>
+<P>Когутяк</P>
+<I>Мирослав</I>
+<B>Іванович</B>
+<ID>274</ID>
+</teacher>
+<teacher>
+<name>Лагойда А.І.</name>
+<P>Лагойда</P>
+<I>Андрій</I>
+<B>Іванович</B>
+<ID>340</ID>
+</teacher>
+<teacher>
+<name>Лагойда Л.І.</name>
+<P>Лагойда</P>
+<I>Людмила</I>
+<B>Іванівна</B>
+<ID>982</ID>
+</teacher>
+<teacher>
+<name>Майкович* В.Є.</name>
+<P>Майкович*</P>
+<I>Володимир</I>
+<B>Євгенович</B>
+<ID>2399</ID>
+</teacher>
+<teacher>
+<name>Процюк В.В.</name>
+<P>Процюк</P>
+<I>Володимир</I>
+<B>Васильович</B>
+<ID>2288</ID>
+</teacher>
+<teacher>
+<name>Скрип‘юк Р.Б.</name>
+<P>Скрип‘юк</P>
+<I>Ростислав</I>
+<B>Богданович</B>
+<ID>1962</ID>
+</teacher>
+<teacher>
+<name>Фешанич* Л.І.</name>
+<P>Фешанич*</P>
+<I>Лідія</I>
+<B>Ігорівна</B>
+<ID>654</ID>
+</teacher>
+<teacher>
+<name>Чигур І.І.</name>
+<P>Чигур</P>
+<I>Ігор</I>
+<B>Іванович</B>
+<ID>779</ID>
+</teacher>
+<teacher>
+<name>Чигур Л.Я.</name>
+<P>Чигур</P>
+<I>Людмила</I>
+<B>Ярославівна</B>
+<ID>678</ID>
+</teacher>
+<teacher>
+<name>Шавранський М.В.</name>
+<P>Шавранський</P>
+<I>Михайло</I>
+<B>Васильович</B>
+<ID>684</ID>
+</teacher>
+</department>
+<department name="Автомобільного транспорту">
+<teacher>
+<name>Богатчук* М.І.</name>
+<P>Богатчук*</P>
+<I>Михайло</I>
+<B>Іванович</B>
+<ID>2426</ID>
+</teacher>
+<teacher>
+<name>Власюк* (пог.) Ю.С.</name>
+<P>Власюк* (пог.)</P>
+<I>Юрій</I>
+<B>Станіславович</B>
+<ID>1887</ID>
+</teacher>
+<teacher>
+<name>Власюк* Ю.С.</name>
+<P>Власюк*</P>
+<I>Юрій</I>
+<B>Станіславович</B>
+<ID>2077</ID>
+</teacher>
+<teacher>
+<name>Войціховська Т.Й.</name>
+<P>Войціховська</P>
+<I>Тетяна</I>
+<B>Йосипівна</B>
+<ID>101</ID>
+</teacher>
+<teacher>
+<name>Гнип М.М.</name>
+<P>Гнип</P>
+<I>Марія</I>
+<B>Михайлівна</B>
+<ID>875</ID>
+</teacher>
+<teacher>
+<name>Григоришин* О.М.</name>
+<P>Григоришин*</P>
+<I>Олександр</I>
+<B>Миколайович</B>
+<ID>2393</ID>
+</teacher>
+<teacher>
+<name>Захара І.Я.</name>
+<P>Захара</P>
+<I>Ігор</I>
+<B>Ярославович</B>
+<ID>224</ID>
+</teacher>
+<teacher>
+<name>Івасюк* М.П.</name>
+<P>Івасюк*</P>
+<I>Михайло</I>
+<B>Петрович</B>
+<ID>2305</ID>
+</teacher>
+<teacher>
+<name>Козак Ф.В.</name>
+<P>Козак</P>
+<I>Федір</I>
+<B>Васильович</B>
+<ID>277</ID>
+</teacher>
+<teacher>
+<name>Криштопа С.І.</name>
+<P>Криштопа</P>
+<I>Святослав</I>
+<B>Ігорович</B>
+<ID>316</ID>
+</teacher>
+<teacher>
+<name>Кузьмін* В.С.</name>
+<P>Кузьмін*</P>
+<I>Віктор</I>
+<B>Степанович</B>
+<ID>2304</ID>
+</teacher>
+<teacher>
+<name>Мастепан М.А.</name>
+<P>Мастепан</P>
+<I>Микола</I>
+<B>Антонович</B>
+<ID>2308</ID>
+</teacher>
+<teacher>
+<name>Мельник В.М.</name>
+<P>Мельник</P>
+<I>Василь</I>
+<B>Миколайович</B>
+<ID>398</ID>
+</teacher>
+<teacher>
+<name>Микитій І.М.</name>
+<P>Микитій</P>
+<I>Іван</I>
+<B>Михайлович</B>
+<ID>874</ID>
+</teacher>
+<teacher>
+<name>Панчук* А.М.</name>
+<P>Панчук*</P>
+<I>Андрій</I>
+<B>Мирославович</B>
+<ID>2142</ID>
+</teacher>
+<teacher>
+<name>Радзіховська* Н.М.</name>
+<P>Радзіховська*</P>
+<I>Надія</I>
+<B>Михайлівна</B>
+<ID>2080</ID>
+</teacher>
+<teacher>
+<name>Сем`янчук* А.І.</name>
+<P>Сем`янчук*</P>
+<I>Андрій</I>
+<B>Ігорович</B>
+<ID>2392</ID>
+</teacher>
+<teacher>
+<name>Скрипник* В.С.</name>
+<P>Скрипник*</P>
+<I>Василь</I>
+<B>Степанович</B>
+<ID>1002</ID>
+</teacher>
+<teacher>
+<name>Солярчук* І.М.</name>
+<P>Солярчук*</P>
+<I>Іван</I>
+<B>Михайлович</B>
+<ID>2316</ID>
+</teacher>
+<teacher>
+<name>Ткачук* Ю.І.</name>
+<P>Ткачук*</P>
+<I>Юрій</I>
+<B>Іванович</B>
+<ID>2079</ID>
+</teacher>
+<teacher>
+<name>Труханівський* А.М.</name>
+<P>Труханівський*</P>
+<I>Андрій</I>
+<B>Михайлович</B>
+<ID>2427</ID>
+</teacher>
+<teacher>
+<name>Янюк* А.М.</name>
+<P>Янюк*</P>
+<I>Анатолій</I>
+<B>Миколайович</B>
+<ID>2078</ID>
+</teacher>
+</department>
+<department name="Англійської мови">
+<teacher>
+<name>Безанюк Я.В.</name>
+<P>Безанюк</P>
+<I>Ярема</I>
+<B>Володимирович</B>
+<ID>26</ID>
+</teacher>
+<teacher>
+<name>Бринда В.В.</name>
+<P>Бринда</P>
+<I>Владислав</I>
+<B>Володимирович</B>
+<ID>2104</ID>
+</teacher>
+<teacher>
+<name>Галай Т.М.</name>
+<P>Галай</P>
+<I>Тетяна</I>
+<B>Михайлівна</B>
+<ID>119</ID>
+</teacher>
+<teacher>
+<name>Гойсан Т.С.</name>
+<P>Гойсан</P>
+<I>Тетяна</I>
+<B>Сергіївна</B>
+<ID>2052</ID>
+</teacher>
+<teacher>
+<name>Грибіник Ю.І.</name>
+<P>Грибіник</P>
+<I>Юлія</I>
+<B>Ізидорівна</B>
+<ID>153</ID>
+</teacher>
+<teacher>
+<name>Дребот Я.Р.</name>
+<P>Дребот</P>
+<I>Яна</I>
+<B>Романівна</B>
+<ID>2361</ID>
+</teacher>
+<teacher>
+<name>Ігнатюк О.Г.</name>
+<P>Ігнатюк</P>
+<I>Ольга</I>
+<B>Георгіївна</B>
+<ID>239</ID>
+</teacher>
+<teacher>
+<name>Іонане Н.П.</name>
+<P>Іонане</P>
+<I>Надія</I>
+<B>Петрівна</B>
+<ID>834</ID>
+</teacher>
+<teacher>
+<name>Калашникова Т.С.</name>
+<P>Калашникова</P>
+<I>Тетяна</I>
+<B>Сергіївна</B>
+<ID>2319</ID>
+</teacher>
+<teacher>
+<name>Книш Л.О.</name>
+<P>Книш</P>
+<I>Людмила</I>
+<B>Олександрівна</B>
+<ID>1945</ID>
+</teacher>
+<teacher>
+<name>Кривцун Н.З.</name>
+<P>Кривцун</P>
+<I>Неоніла</I>
+<B>Зеновіївна</B>
+<ID>1929</ID>
+</teacher>
+<teacher>
+<name>Купчак Н.Д.</name>
+<P>Купчак</P>
+<I>Наталія</I>
+<B>Дмитрівна</B>
+<ID>2318</ID>
+</teacher>
+<teacher>
+<name>Порхун О.І.</name>
+<P>Порхун</P>
+<I>Ольга</I>
+<B>Іванівна</B>
+<ID>2286</ID>
+</teacher>
+<teacher>
+<name>Самар О.О.</name>
+<P>Самар</P>
+<I>Олена</I>
+<B>Олегівна</B>
+<ID>2410</ID>
+</teacher>
+<teacher>
+<name>Тронь Ю.О.</name>
+<P>Тронь</P>
+<I>Юлія</I>
+<B>Олександрівна</B>
+<ID>1948</ID>
+</teacher>
+<teacher>
+<name>Чигура Н.М.</name>
+<P>Чигура</P>
+<I>Надія</I>
+<B>Михайлівна</B>
+<ID>2362</ID>
+</teacher>
+</department>
+<department name="Архітектури та містобудування">
+<teacher>
+<name>!!Василишин Я.В.</name>
+<P>!!Василишин</P>
+<I>Ярослав</I>
+<B>Васильович</B>
+<ID>784</ID>
+</teacher>
+<teacher>
+<name>Андрусяк У.Б.</name>
+<P>Андрусяк</P>
+<I>Уляна</I>
+<B>Богданівна</B>
+<ID>511</ID>
+</teacher>
+<teacher>
+<name>Березовський Ю.Л.</name>
+<P>Березовський</P>
+<I>Юрій</I>
+<B>Людвігович</B>
+<ID>2213</ID>
+</teacher>
+<teacher>
+<name>Борсук Н.Г.</name>
+<P>Борсук</P>
+<I>Наталія</I>
+<B>Григорівна</B>
+<ID>54</ID>
+</teacher>
+<teacher>
+<name>Вакуленко* В.І.</name>
+<P>Вакуленко*</P>
+<I>Віктор</I>
+<B>Іванович</B>
+<ID>2197</ID>
+</teacher>
+<teacher>
+<name>В`язовський В.Є.</name>
+<P>В`язовський</P>
+<I>Віталій</I>
+<B>Євгенович</B>
+<ID>2216</ID>
+</teacher>
+<teacher>
+<name>Гончарова* І.В.</name>
+<P>Гончарова*</P>
+<I>Інна</I>
+<B>Володимирівна</B>
+<ID>2402</ID>
+</teacher>
+<teacher>
+<name>Губанов* О.В.</name>
+<P>Губанов*</P>
+<I>Олексій</I>
+<B>Володимирович</B>
+<ID>2196</ID>
+</teacher>
+<teacher>
+<name>Данилюк* Н.Я.</name>
+<P>Данилюк*</P>
+<I>Назарій</I>
+<B>Ярославович</B>
+<ID>2291</ID>
+</teacher>
+<teacher>
+<name>Дольний О.А.</name>
+<P>Дольний</P>
+<I>Остап</I>
+<B>Андрійович</B>
+<ID>2401</ID>
+</teacher>
+<teacher>
+<name>Ємельянова О.І.</name>
+<P>Ємельянова</P>
+<I>Ольга</I>
+<B>Іванівна</B>
+<ID>2343</ID>
+</teacher>
+<teacher>
+<name>Єрузель О.В.</name>
+<P>Єрузель</P>
+<I>Ольга</I>
+<B>Володимирівна</B>
+<ID>2204</ID>
+</teacher>
+<teacher>
+<name>Жовква* О.І.</name>
+<P>Жовква*</P>
+<I>Ольга</I>
+<B>Іванівна</B>
+<ID>2370</ID>
+</teacher>
+<teacher>
+<name>Капак* М.М.</name>
+<P>Капак*</P>
+<I>Микола</I>
+<B>Миколайович</B>
+<ID>782</ID>
+</teacher>
+<teacher>
+<name>Кельба С.С.</name>
+<P>Кельба</P>
+<I>Сергій</I>
+<B>Сергійович</B>
+<ID>2178</ID>
+</teacher>
+<teacher>
+<name>Ковальчук Ю.Б.</name>
+<P>Ковальчук</P>
+<I>Юрій</I>
+<B>Богданович</B>
+<ID>1936</ID>
+</teacher>
+<teacher>
+<name>Макогін* О.В.</name>
+<P>Макогін*</P>
+<I>Оксана</I>
+<B>Василівна</B>
+<ID>2290</ID>
+</teacher>
+<teacher>
+<name>Матушевська І.М.</name>
+<P>Матушевська</P>
+<I>Ірина</I>
+<B>Михайлівна</B>
+<ID>2202</ID>
+</teacher>
+<teacher>
+<name>Мелкомукова М.Г.</name>
+<P>Мелкомукова</P>
+<I>Марія</I>
+<B>Григорівна</B>
+<ID>396</ID>
+</teacher>
+<teacher>
+<name>Непочатих Є.А.</name>
+<P>Непочатих</P>
+<I>Єлизавета</I>
+<B>Андріївна</B>
+<ID>2217</ID>
+</teacher>
+<teacher>
+<name>Обиночна З.В.</name>
+<P>Обиночна</P>
+<I>Зоряна</I>
+<B>Василівна</B>
+<ID>448</ID>
+</teacher>
+<teacher>
+<name>Прокіпчук* А.А.</name>
+<P>Прокіпчук*</P>
+<I>Артур</I>
+<B>Андрійович</B>
+<ID>2199</ID>
+</teacher>
+<teacher>
+<name>Прокіпчук* О.А.</name>
+<P>Прокіпчук*</P>
+<I>Олеся</I>
+<B>Андріївна</B>
+<ID>2200</ID>
+</teacher>
+<teacher>
+<name>Проценко* Д.В.</name>
+<P>Проценко*</P>
+<I>Данило</I>
+<B>Віталійович</B>
+<ID>2198</ID>
+</teacher>
+<teacher>
+<name>Рачкевич М.Р.</name>
+<P>Рачкевич</P>
+<I>Мар`яна</I>
+<B>Русланівна</B>
+<ID>2363</ID>
+</teacher>
+<teacher>
+<name>Скрипин Т.В.</name>
+<P>Скрипин</P>
+<I>Тетяна</I>
+<B>Василівна</B>
+<ID>584</ID>
+</teacher>
+<teacher>
+<name>Смадич І.П.</name>
+<P>Смадич</P>
+<I>Іван</I>
+<B>Петрович</B>
+<ID>593</ID>
+</teacher>
+<teacher>
+<name>Татаренко Ю.В.</name>
+<P>Татаренко</P>
+<I>Юлія</I>
+<B>Владиславівна</B>
+<ID>2221</ID>
+</teacher>
+<teacher>
+<name>Чеверда А.М.</name>
+<P>Чеверда</P>
+<I>Андрій</I>
+<B>Мирославович</B>
+<ID>2163</ID>
+</teacher>
+<teacher>
+<name>Ященко О.Ф.</name>
+<P>Ященко</P>
+<I>Олексій</I>
+<B>Федорович</B>
+<ID>2105</ID>
+</teacher>
+</department>
+<department name="Будівельних конструкцій‚ будівель та споруд">
+<teacher>
+<name>Абрамов В.М.</name>
+<P>Абрамов</P>
+<I>Володимир</I>
+<B>Миколайович</B>
+<ID>2349</ID>
+</teacher>
+<teacher>
+<name>Бойко В.Р.</name>
+<P>Бойко</P>
+<I>Вероніка</I>
+<B>Русланівна</B>
+<ID>2222</ID>
+</teacher>
+<teacher>
+<name>Галушко В.О.</name>
+<P>Галушко</P>
+<I>Валентина</I>
+<B>Олександрівна</B>
+<ID>2347</ID>
+</teacher>
+<teacher>
+<name>Колесніченко С.В.</name>
+<P>Колесніченко</P>
+<I>Сергій</I>
+<B>Володимирович</B>
+<ID>1954</ID>
+</teacher>
+<teacher>
+<name>Мнацаканян І.В.</name>
+<P>Мнацаканян</P>
+<I>Ірина</I>
+<B>Василівна</B>
+<ID>2224</ID>
+</teacher>
+<teacher>
+<name>Мнацаканян К.Б.</name>
+<P>Мнацаканян</P>
+<I>Камо</I>
+<B>Борикович</B>
+<ID>2225</ID>
+</teacher>
+<teacher>
+<name>Селютін Ю.В.</name>
+<P>Селютін</P>
+<I>Юрій</I>
+<B>Вікторович</B>
+<ID>2346</ID>
+</teacher>
+<teacher>
+<name>Точонова-Мандрикова *пог. І.В.</name>
+<P>Точонова-Мандрикова *пог.</P>
+<I>Ірина</I>
+<B>Валеріївна</B>
+<ID>2229</ID>
+</teacher>
+</department>
+<department name="Будівництва">
+<teacher>
+<name>!!Пашков* В.Ф.</name>
+<P>!!Пашков*</P>
+<I>Валерій</I>
+<B>Федорович</B>
+<ID>2327</ID>
+</teacher>
+<teacher>
+<name>Анацька* Г.В.</name>
+<P>Анацька*</P>
+<I>Ганна</I>
+<B>Василівна</B>
+<ID>2323</ID>
+</teacher>
+<teacher>
+<name>Андрусяк А.В.</name>
+<P>Андрусяк</P>
+<I>Андрій</I>
+<B>Васильович</B>
+<ID>9</ID>
+</teacher>
+<teacher>
+<name>Артим В.І.</name>
+<P>Артим</P>
+<I>Володимир</I>
+<B>Іванович</B>
+<ID>12</ID>
+</teacher>
+<teacher>
+<name>Артьомов В.Є.</name>
+<P>Артьомов</P>
+<I>Віталій</I>
+<B>Євгенійович</B>
+<ID>2273</ID>
+</teacher>
+<teacher>
+<name>Біщак Р.Т.</name>
+<P>Біщак</P>
+<I>Роман</I>
+<B>Теодорович</B>
+<ID>39</ID>
+</teacher>
+<teacher>
+<name>Величкович А.С.</name>
+<P>Величкович</P>
+<I>Андрій</I>
+<B>Семенович</B>
+<ID>78</ID>
+</teacher>
+<teacher>
+<name>Дем‘янчук Я.М.</name>
+<P>Дем‘янчук</P>
+<I>Ярослав</I>
+<B>Михайлович</B>
+<ID>182</ID>
+</teacher>
+<teacher>
+<name>Добрянська Л.О.</name>
+<P>Добрянська</P>
+<I>Любов</I>
+<B>Олександрівна</B>
+<ID>906</ID>
+</teacher>
+<teacher>
+<name>Добрянський І.М.</name>
+<P>Добрянський</P>
+<I>Іван</I>
+<B>Михайлович</B>
+<ID>872</ID>
+</teacher>
+<teacher>
+<name>Клецов К.К.</name>
+<P>Клецов</P>
+<I>Кирило</I>
+<B>Костянтинович</B>
+<ID>2420</ID>
+</teacher>
+<teacher>
+<name>Ковтун* С.В.</name>
+<P>Ковтун*</P>
+<I>Сергій</I>
+<B>Володимирович</B>
+<ID>2328</ID>
+</teacher>
+<teacher>
+<name>Козак О.В.</name>
+<P>Козак</P>
+<I>Олександр</I>
+<B>Володимирович</B>
+<ID>2129</ID>
+</teacher>
+<teacher>
+<name>Кутний Б.А.</name>
+<P>Кутний</P>
+<I>Богдан</I>
+<B>Андрійович</B>
+<ID>913</ID>
+</teacher>
+<teacher>
+<name>Мазур Ю.М.</name>
+<P>Мазур</P>
+<I>Юрій</I>
+<B>Мирославович</B>
+<ID>2382</ID>
+</teacher>
+<teacher>
+<name>Матвієнків О.М.</name>
+<P>Матвієнків</P>
+<I>Олег</I>
+<B>Михайлович</B>
+<ID>389</ID>
+</teacher>
+<teacher>
+<name>Новосельський Б.А.</name>
+<P>Новосельський</P>
+<I>Богдан</I>
+<B>Андрійович</B>
+<ID>2384</ID>
+</teacher>
+<teacher>
+<name>Олевич Ю.В.</name>
+<P>Олевич</P>
+<I>Юрій</I>
+<B>Володимирович</B>
+<ID>2159</ID>
+</teacher>
+<teacher>
+<name>Палійчук І.І.</name>
+<P>Палійчук</P>
+<I>Ігор</I>
+<B>Іванович</B>
+<ID>790</ID>
+</teacher>
+<teacher>
+<name>Панчук М.В.</name>
+<P>Панчук</P>
+<I>Мирослав</I>
+<B>Васильович</B>
+<ID>479</ID>
+</teacher>
+<teacher>
+<name>Полянський* К.В.</name>
+<P>Полянський*</P>
+<I>Костянтин</I>
+<B>Валерійович</B>
+<ID>2326</ID>
+</teacher>
+<teacher>
+<name>Ситніченко* М.В.</name>
+<P>Ситніченко*</P>
+<I>Микола</I>
+<B>Віталійович</B>
+<ID>2329</ID>
+</teacher>
+<teacher>
+<name>Фабрика Ю.М.</name>
+<P>Фабрика</P>
+<I>Юрій</I>
+<B>Михайлович</B>
+<ID>891</ID>
+</teacher>
+<teacher>
+<name>Фафлей О.Я.</name>
+<P>Фафлей</P>
+<I>Олег</I>
+<B>Ярославович</B>
+<ID>892</ID>
+</teacher>
+<teacher>
+<name>Шамріна* Г.В.</name>
+<P>Шамріна*</P>
+<I>Галина</I>
+<B>Вікторівна</B>
+<ID>2322</ID>
+</teacher>
+<teacher>
+<name>Шлапак Л.С.</name>
+<P>Шлапак</P>
+<I>Любомир</I>
+<B>Степанович</B>
+<ID>702</ID>
+</teacher>
+</department>
+<department name="Буріння свердловин">
+<teacher>
+<name>Бейзик О.С.</name>
+<P>Бейзик</P>
+<I>Ольга</I>
+<B>Семенівна</B>
+<ID>28</ID>
+</teacher>
+<teacher>
+<name>Богославець* В.В.</name>
+<P>Богославець*</P>
+<I>Володимир</I>
+<B>Васильович</B>
+<ID>41</ID>
+</teacher>
+<teacher>
+<name>Васько А.І.</name>
+<P>Васько</P>
+<I>Андрій</I>
+<B>Іванович</B>
+<ID>74</ID>
+</teacher>
+<teacher>
+<name>Витвицький І.І.</name>
+<P>Витвицький</P>
+<I>Іван</I>
+<B>Іванович</B>
+<ID>88</ID>
+</teacher>
+<teacher>
+<name>Витязь О.Ю.</name>
+<P>Витязь</P>
+<I>Олег</I>
+<B>Юлійович</B>
+<ID>91</ID>
+</teacher>
+<teacher>
+<name>Волошин Ю.Д.</name>
+<P>Волошин</P>
+<I>Юрій</I>
+<B>Дмитрович</B>
+<ID>806</ID>
+</teacher>
+<teacher>
+<name>Дудич І.Ф.</name>
+<P>Дудич</P>
+<I>Іван</I>
+<B>Федорович</B>
+<ID>2042</ID>
+</teacher>
+<teacher>
+<name>Ковбасюк І.М.</name>
+<P>Ковбасюк</P>
+<I>Ігор</I>
+<B>Михайлович</B>
+<ID>271</ID>
+</teacher>
+<teacher>
+<name>Колісник В.І.</name>
+<P>Колісник</P>
+<I>Василь</I>
+<B>Іванович</B>
+<ID>278</ID>
+</teacher>
+<teacher>
+<name>Кочкодан Я.М.</name>
+<P>Кочкодан</P>
+<I>Ярослав</I>
+<B>Михайлович</B>
+<ID>299</ID>
+</teacher>
+<teacher>
+<name>Марцинків О.Б.</name>
+<P>Марцинків</P>
+<I>Олег</I>
+<B>Богданович</B>
+<ID>387</ID>
+</teacher>
+<teacher>
+<name>Пастух А.М.</name>
+<P>Пастух</P>
+<I>Андрій</I>
+<B>Михайлович</B>
+<ID>2375</ID>
+</teacher>
+<teacher>
+<name>Різничук А.І.</name>
+<P>Різничук</P>
+<I>Андрій</I>
+<B>Іванович</B>
+<ID>537</ID>
+</teacher>
+<teacher>
+<name>Сенюшкович М.В.</name>
+<P>Сенюшкович</P>
+<I>Микола</I>
+<B>Володимирович</B>
+<ID>573</ID>
+</teacher>
+<teacher>
+<name>Федик* О.М.</name>
+<P>Федик*</P>
+<I>Остап</I>
+<B>Михайлович</B>
+<ID>641</ID>
+</teacher>
+<teacher>
+<name>Фем‘як Я.М.</name>
+<P>Фем‘як</P>
+<I>Ярослав</I>
+<B>Михайлович</B>
+<ID>652</ID>
+</teacher>
+<teacher>
+<name>Чарковський В.М.</name>
+<P>Чарковський</P>
+<I>Віктор</I>
+<B>Маркович</B>
+<ID>808</ID>
+</teacher>
+<teacher>
+<name>Чудик* І.І.</name>
+<P>Чудик*</P>
+<I>Ігор</I>
+<B>Іванович</B>
+<ID>680</ID>
+</teacher>
+<teacher>
+<name>Юрич А.Р.</name>
+<P>Юрич</P>
+<I>Андрій</I>
+<B>Романович</B>
+<ID>711</ID>
+</teacher>
+<teacher>
+<name>Юрич Л.Р.</name>
+<P>Юрич</P>
+<I>Лідія</I>
+<B>Романівна</B>
+<ID>810</ID>
+</teacher>
+</department>
+<department name="Видобування нафти і газу">
+<teacher>
+<name>Возний В.Р.</name>
+<P>Возний</P>
+<I>Василь</I>
+<B>Романович</B>
+<ID>96</ID>
+</teacher>
+<teacher>
+<name>Грицанчук А.В.</name>
+<P>Грицанчук</P>
+<I>Андрій</I>
+<B>Валентинович</B>
+<ID>829</ID>
+</teacher>
+<teacher>
+<name>Дремлюх Н.С.</name>
+<P>Дремлюх</P>
+<I>Наталія</I>
+<B>Степанівна</B>
+<ID>828</ID>
+</teacher>
+<teacher>
+<name>Кондрат* О.Р.</name>
+<P>Кондрат*</P>
+<I>Олександр</I>
+<B>Романович</B>
+<ID>280</ID>
+</teacher>
+<teacher>
+<name>Кондрат Р.М.</name>
+<P>Кондрат</P>
+<I>Роман</I>
+<B>Михайлович</B>
+<ID>281</ID>
+</teacher>
+<teacher>
+<name>Купер І.М.</name>
+<P>Купер</P>
+<I>Іван</I>
+<B>Миколайович</B>
+<ID>329</ID>
+</teacher>
+<teacher>
+<name>Мартинець О.Р.</name>
+<P>Мартинець</P>
+<I>Оксана</I>
+<B>Романівна</B>
+<ID>384</ID>
+</teacher>
+<teacher>
+<name>Матіїшин Л.І.</name>
+<P>Матіїшин</P>
+<I>Лілія</I>
+<B>Ігорівна</B>
+<ID>873</ID>
+</teacher>
+<teacher>
+<name>Мельниченко Ю.Г.</name>
+<P>Мельниченко</P>
+<I>Юрій</I>
+<B>Гримиславович</B>
+<ID>824</ID>
+</teacher>
+<teacher>
+<name>Мороз Л.Б.</name>
+<P>Мороз</P>
+<I>Леся</I>
+<B>Богданівна</B>
+<ID>426</ID>
+</teacher>
+<teacher>
+<name>Овецький С.О.</name>
+<P>Овецький</P>
+<I>Сергій</I>
+<B>Олександрович</B>
+<ID>450</ID>
+</teacher>
+<teacher>
+<name>Псюк М.О.</name>
+<P>Псюк</P>
+<I>Мар‘ян</I>
+<B>Орестович</B>
+<ID>526</ID>
+</teacher>
+<teacher>
+<name>Рамазанов В.А.</name>
+<P>Рамазанов</P>
+<I>Владислав</I>
+<B>Андрійович</B>
+<ID>2390</ID>
+</teacher>
+<teacher>
+<name>Тарко Я.Б.</name>
+<P>Тарко</P>
+<I>Ярослав</I>
+<B>Богданович</B>
+<ID>621</ID>
+</teacher>
+<teacher>
+<name>Угриновський* А.В.</name>
+<P>Угриновський*</P>
+<I>Андрій</I>
+<B>Васильович</B>
+<ID>1024</ID>
+</teacher>
+<teacher>
+<name>Якимечко Я.Я.</name>
+<P>Якимечко</P>
+<I>Ярослав</I>
+<B>Яремович</B>
+<ID>717</ID>
+</teacher>
+</department>
+<department name="Військової підготовки">
+<teacher>
+<name>Грицанчук В.В.</name>
+<P>Грицанчук</P>
+<I>Валентин</I>
+<B>Володимирович</B>
+<ID>929</ID>
+</teacher>
+<teacher>
+<name>Дудник О.А.</name>
+<P>Дудник</P>
+<I>Олександр</I>
+<B>Артемович</B>
+<ID>932</ID>
+</teacher>
+<teacher>
+<name>Крохмалюк В.В.</name>
+<P>Крохмалюк</P>
+<I>Віктор</I>
+<B>Васильович</B>
+<ID>938</ID>
+</teacher>
+<teacher>
+<name>Кутеньов В.Ф.</name>
+<P>Кутеньов</P>
+<I>Володимир</I>
+<B>Федорович</B>
+<ID>939</ID>
+</teacher>
+<teacher>
+<name>Подчернін О.М.</name>
+<P>Подчернін</P>
+<I>Олександр</I>
+<B>Михайлович</B>
+<ID>944</ID>
+</teacher>
+<teacher>
+<name>Слободянюк Т.І.</name>
+<P>Слободянюк</P>
+<I>Тарас</I>
+<B>Іванович</B>
+<ID>946</ID>
+</teacher>
+<teacher>
+<name>Станецький А.І.</name>
+<P>Станецький</P>
+<I>Андрій</I>
+<B>Ігорович</B>
+<ID>2371</ID>
+</teacher>
+</department>
+<department name="Геодезії та землеустрою">
+<teacher>
+<name>Багрій С.М.</name>
+<P>Багрій</P>
+<I>Сергій</I>
+<B>Михайлович</B>
+<ID>17</ID>
+</teacher>
+<teacher>
+<name>Біда І.В.</name>
+<P>Біда</P>
+<I>Ірина</I>
+<B>Володимирівна</B>
+<ID>34</ID>
+</teacher>
+<teacher>
+<name>Боднарук І.Л.</name>
+<P>Боднарук</P>
+<I>Ірина</I>
+<B>Любомирівна</B>
+<ID>46</ID>
+</teacher>
+<teacher>
+<name>Галярник М.В.</name>
+<P>Галярник</P>
+<I>Мирон</I>
+<B>Васильович</B>
+<ID>124</ID>
+</teacher>
+<teacher>
+<name>Гера О.В.</name>
+<P>Гера</P>
+<I>Оксана</I>
+<B>Василівна</B>
+<ID>129</ID>
+</teacher>
+<teacher>
+<name>Гринішак М.Я.</name>
+<P>Гринішак</P>
+<I>Микола</I>
+<B>Ярославович</B>
+<ID>162</ID>
+</teacher>
+<teacher>
+<name>Давибіда Л.І.</name>
+<P>Давибіда</P>
+<I>Лідія</I>
+<B>Іванівна</B>
+<ID>175</ID>
+</teacher>
+<teacher>
+<name>Дорош* Л.І.</name>
+<P>Дорош*</P>
+<I>Любов</I>
+<B>Ігорівна</B>
+<ID>956</ID>
+</teacher>
+<teacher>
+<name>Ільків Є.Ю.</name>
+<P>Ільків</P>
+<I>Євген</I>
+<B>Юрійович</B>
+<ID>240</ID>
+</teacher>
+<teacher>
+<name>Касіянчук Д.В.</name>
+<P>Касіянчук</P>
+<I>Дмитро</I>
+<B>Васильович</B>
+<ID>254</ID>
+</teacher>
+<teacher>
+<name>Ковтун В.М.</name>
+<P>Ковтун</P>
+<I>Віталій</I>
+<B>Миронович</B>
+<ID>272</ID>
+</teacher>
+<teacher>
+<name>Кравець О.Я.</name>
+<P>Кравець</P>
+<I>Олена</I>
+<B>Ярославівна</B>
+<ID>301</ID>
+</teacher>
+<teacher>
+<name>Кузьменко Е.Д.</name>
+<P>Кузьменко</P>
+<I>Едуард</I>
+<B>Дмитрович</B>
+<ID>322</ID>
+</teacher>
+<teacher>
+<name>Кухтар Д.В.</name>
+<P>Кухтар</P>
+<I>Денис</I>
+<B>Васильович</B>
+<ID>333</ID>
+</teacher>
+<teacher>
+<name>Лиско Б.О.</name>
+<P>Лиско</P>
+<I>Богдан</I>
+<B>Олегович</B>
+<ID>955</ID>
+</teacher>
+<teacher>
+<name>Луцак К.І.</name>
+<P>Луцак</P>
+<I>Катерина</I>
+<B>Ігорівна</B>
+<ID>2409</ID>
+</teacher>
+<teacher>
+<name>Матіщук А.В.</name>
+<P>Матіщук</P>
+<I>Андрій</I>
+<B>Васильович</B>
+<ID>391</ID>
+</teacher>
+<teacher>
+<name>Олеськів Р.Є.</name>
+<P>Олеськів</P>
+<I>Роксолана</I>
+<B>Євгенівна</B>
+<ID>746</ID>
+</teacher>
+<teacher>
+<name>Перович Л.Л.</name>
+<P>Перович</P>
+<I>Леся</I>
+<B>Львівна</B>
+<ID>488</ID>
+</teacher>
+<teacher>
+<name>Пилип‘юк Р.Р.</name>
+<P>Пилип‘юк</P>
+<I>Ростислав</I>
+<B>Романович</B>
+<ID>495</ID>
+</teacher>
+<teacher>
+<name>Приходько М.М.</name>
+<P>Приходько</P>
+<I>Микола</I>
+<B>Миколайович</B>
+<ID>520</ID>
+</teacher>
+<teacher>
+<name>Ріпецький Є.Й.</name>
+<P>Ріпецький</P>
+<I>Євгеній</I>
+<B>Йосипович</B>
+<ID>539</ID>
+</teacher>
+<teacher>
+<name>Романюк В.В.</name>
+<P>Романюк</P>
+<I>Володимир</I>
+<B>Васильович</B>
+<ID>547</ID>
+</teacher>
+<teacher>
+<name>Чепурна Т.Б.</name>
+<P>Чепурна</P>
+<I>Тетяна</I>
+<B>Богданівна</B>
+<ID>672</ID>
+</teacher>
+<teacher>
+<name>Чепурний І.В.</name>
+<P>Чепурний</P>
+<I>Ігор</I>
+<B>Валерійович</B>
+<ID>673</ID>
+</teacher>
+<teacher>
+<name>Штогрин Л.В.</name>
+<P>Штогрин</P>
+<I>Людмила</I>
+<B>Василівна</B>
+<ID>706</ID>
+</teacher>
+</department>
+<department name="Геології та розвідки нафтових і газових родовищ">
+<teacher>
+<name>!!Гоптарьова Н.В.</name>
+<P>!!Гоптарьова</P>
+<I>Наталія</I>
+<B>Вікторівна</B>
+<ID>143</ID>
+</teacher>
+<teacher>
+<name>Артим І.В.</name>
+<P>Артим</P>
+<I>Інна</I>
+<B>Володимирівна</B>
+<ID>13</ID>
+</teacher>
+<teacher>
+<name>Бойко А.П.</name>
+<P>Бойко</P>
+<I>Анна</I>
+<B>Павлівна</B>
+<ID>2271</ID>
+</teacher>
+<teacher>
+<name>Галіпчак* (пог.) Х.Ю.</name>
+<P>Галіпчак* (пог.)</P>
+<I>Христина</I>
+<B>Юріївна</B>
+<ID>2302</ID>
+</teacher>
+<teacher>
+<name>Дубей Н.В.</name>
+<P>Дубей</P>
+<I>Наталія</I>
+<B>Володимирівна</B>
+<ID>209</ID>
+</teacher>
+<teacher>
+<name>Калиній Т.В.</name>
+<P>Калиній</P>
+<I>Тетяна</I>
+<B>Валеріївна</B>
+<ID>245</ID>
+</teacher>
+<teacher>
+<name>Куровець С.С.</name>
+<P>Куровець</P>
+<I>Сергій</I>
+<B>Сергійович</B>
+<ID>331</ID>
+</teacher>
+<teacher>
+<name>Медвідь М.І.</name>
+<P>Медвідь</P>
+<I>Мар‘яна</I>
+<B>Ігорівна</B>
+<ID>2019</ID>
+</teacher>
+<teacher>
+<name>Мислюк* І.В.</name>
+<P>Мислюк*</P>
+<I>Ірена</I>
+<B>Василівна</B>
+<ID>2020</ID>
+</teacher>
+<teacher>
+<name>Михайлів І.Р.</name>
+<P>Михайлів</P>
+<I>Ірина</I>
+<B>Романівна</B>
+<ID>413</ID>
+</teacher>
+<teacher>
+<name>Омельченко В.Г.</name>
+<P>Омельченко</P>
+<I>Валерій</I>
+<B>Григорович</B>
+<ID>2017</ID>
+</teacher>
+<teacher>
+<name>Палійчук О.В.</name>
+<P>Палійчук</P>
+<I>Олександра</I>
+<B>Володимирівна</B>
+<ID>473</ID>
+</teacher>
+<teacher>
+<name>Трубенко* О.М.</name>
+<P>Трубенко*</P>
+<I>Олександр</I>
+<B>Миколайович</B>
+<ID>633</ID>
+</teacher>
+<teacher>
+<name>Уграк Л.В.</name>
+<P>Уграк</P>
+<I>Ліна</I>
+<B>Василівна</B>
+<ID>1043</ID>
+</teacher>
+<teacher>
+<name>Федів* (пог.) І.Я.</name>
+<P>Федів* (пог.)</P>
+<I>Ірина</I>
+<B>Ярославівна</B>
+<ID>2369</ID>
+</teacher>
+<teacher>
+<name>Хомин В.Р.</name>
+<P>Хомин</P>
+<I>Володимир</I>
+<B>Романович</B>
+<ID>660</ID>
+</teacher>
+<teacher>
+<name>Ярема А.В.</name>
+<P>Ярема</P>
+<I>Андрій</I>
+<B>Володимирович</B>
+<ID>723</ID>
+</teacher>
+</department>
+<department name="Документознавства та інформаційної діяльності">
+<teacher>
+<name>Бурківська Л.Ю.</name>
+<P>Бурківська</P>
+<I>Лілія</I>
+<B>Юліанівна</B>
+<ID>62</ID>
+</teacher>
+<teacher>
+<name>Вінтонів Х.М.</name>
+<P>Вінтонів</P>
+<I>Христина</I>
+<B>Михайлівна</B>
+<ID>93</ID>
+</teacher>
+<teacher>
+<name>Ганцюк Т.Д.</name>
+<P>Ганцюк</P>
+<I>Тетяна</I>
+<B>Дмитрівна</B>
+<ID>862</ID>
+</teacher>
+<teacher>
+<name>Григораш С.М.</name>
+<P>Григораш</P>
+<I>Світлана</I>
+<B>Михайлівна</B>
+<ID>155</ID>
+</teacher>
+<teacher>
+<name>Демчина Л.І.</name>
+<P>Демчина</P>
+<I>Любов</I>
+<B>Іванівна</B>
+<ID>183</ID>
+</teacher>
+<teacher>
+<name>Лаба О.В.</name>
+<P>Лаба</P>
+<I>Оксана</I>
+<B>Василівна</B>
+<ID>339</ID>
+</teacher>
+<teacher>
+<name>Опар Н.В.</name>
+<P>Опар</P>
+<I>Наталія</I>
+<B>Василівна</B>
+<ID>463</ID>
+</teacher>
+<teacher>
+<name>Романишин Ю.Л.</name>
+<P>Романишин</P>
+<I>Юлія</I>
+<B>Любомирівна</B>
+<ID>545</ID>
+</teacher>
+<teacher>
+<name>Сергенюк* А.Е.</name>
+<P>Сергенюк*</P>
+<I>Анастасія</I>
+<B>Едуардівна</B>
+<ID>2095</ID>
+</teacher>
+</department>
+<department name="Екології">
+<teacher>
+<name>Адаменко Я.О.</name>
+<P>Адаменко</P>
+<I>Ярослав</I>
+<B>Олегович</B>
+<ID>5</ID>
+</teacher>
+<teacher>
+<name>Архипова Л.М.</name>
+<P>Архипова</P>
+<I>Людмила</I>
+<B>Миколаївна</B>
+<ID>1937</ID>
+</teacher>
+<teacher>
+<name>Височин М.О.</name>
+<P>Височин</P>
+<I>Максим</I>
+<B>Олегович</B>
+<ID>2284</ID>
+</teacher>
+<teacher>
+<name>Зорін Д.О.</name>
+<P>Зорін</P>
+<I>Денис</I>
+<B>Олексійович</B>
+<ID>230</ID>
+</teacher>
+<teacher>
+<name>Качала Т.Б.</name>
+<P>Качала</P>
+<I>Тарас</I>
+<B>Богданович</B>
+<ID>257</ID>
+</teacher>
+<teacher>
+<name>Кравець* В.А.</name>
+<P>Кравець*</P>
+<I>Василь</I>
+<B>Анатолійович</B>
+<ID>2215</ID>
+</teacher>
+<teacher>
+<name>Мандрик О.М.</name>
+<P>Мандрик</P>
+<I>Олег</I>
+<B>Миколайович</B>
+<ID>376</ID>
+</teacher>
+<teacher>
+<name>Михайлюк Ю.Д.</name>
+<P>Михайлюк</P>
+<I>Юлія</I>
+<B>Дмитрівна</B>
+<ID>417</ID>
+</teacher>
+<teacher>
+<name>Москальчук Н.М.</name>
+<P>Москальчук</P>
+<I>Наталія</I>
+<B>Михайлівна</B>
+<ID>428</ID>
+</teacher>
+<teacher>
+<name>Мосюк М.І.</name>
+<P>Мосюк</P>
+<I>Микола</I>
+<B>Іванович</B>
+<ID>917</ID>
+</teacher>
+<teacher>
+<name>Орфанова М.М.</name>
+<P>Орфанова</P>
+<I>Марія</I>
+<B>Михайлівна</B>
+<ID>467</ID>
+</teacher>
+<teacher>
+<name>Сисак К.О.</name>
+<P>Сисак</P>
+<I>Катерина</I>
+<B>Олексіївна</B>
+<ID>529</ID>
+</teacher>
+</department>
+<department name="Електричної інженерії">
+<teacher>
+<name>Бацала Я.В.</name>
+<P>Бацала</P>
+<I>Ярослав</I>
+<B>Васильович</B>
+<ID>24</ID>
+</teacher>
+<teacher>
+<name>Боднарчук А.П.</name>
+<P>Боднарчук</P>
+<I>Анастасія</I>
+<B>Петрівна</B>
+<ID>1926</ID>
+</teacher>
+<teacher>
+<name>Габльовська Н.Я.</name>
+<P>Габльовська</P>
+<I>Надія</I>
+<B>Ярославівна</B>
+<ID>112</ID>
+</teacher>
+<teacher>
+<name>Гладь І.В.</name>
+<P>Гладь</P>
+<I>Іван</I>
+<B>Васильович</B>
+<ID>134</ID>
+</teacher>
+<teacher>
+<name>Гоцуляк М.М.</name>
+<P>Гоцуляк</P>
+<I>Михайло</I>
+<B>Михайлович</B>
+<ID>2146</ID>
+</teacher>
+<teacher>
+<name>Курляк П.О.</name>
+<P>Курляк</P>
+<I>Петро</I>
+<B>Омелянович</B>
+<ID>330</ID>
+</teacher>
+<teacher>
+<name>Николин П.М.</name>
+<P>Николин</P>
+<I>Петро</I>
+<B>Михайлович</B>
+<ID>443</ID>
+</teacher>
+<teacher>
+<name>Николин У.М.</name>
+<P>Николин</P>
+<I>Уляна</I>
+<B>Михайлівна</B>
+<ID>444</ID>
+</teacher>
+<teacher>
+<name>Павленко Т.П.</name>
+<P>Павленко</P>
+<I>Тетяна</I>
+<B>Павлівна</B>
+<ID>1924</ID>
+</teacher>
+<teacher>
+<name>Соломчак О.В.</name>
+<P>Соломчак</P>
+<I>Олег</I>
+<B>Володимирович</B>
+<ID>596</ID>
+</teacher>
+<teacher>
+<name>Федорів М.Й.</name>
+<P>Федорів</P>
+<I>Михайло</I>
+<B>Йосипович</B>
+<ID>647</ID>
+</teacher>
+<teacher>
+<name>Циганчук В.В.</name>
+<P>Циганчук</P>
+<I>Василь</I>
+<B>Васильович</B>
+<ID>813</ID>
+</teacher>
+<teacher>
+<name>Шиндак* Л.М.</name>
+<P>Шиндак*</P>
+<I>Любов</I>
+<B>Михайлівна</B>
+<ID>879</ID>
+</teacher>
+<teacher>
+<name>Шнурок* І.Ф.</name>
+<P>Шнурок*</P>
+<I>Іван</I>
+<B>Федорович</B>
+<ID>1927</ID>
+</teacher>
+<teacher>
+<name>Яремак І.І.</name>
+<P>Яремак</P>
+<I>Ірина</I>
+<B>Ігорівна</B>
+<ID>724</ID>
+</teacher>
+</department>
+<department name="Інженерії програмного забезпечення">
+<teacher>
+<name>!!Зорін* В.О.</name>
+<P>!!Зорін*</P>
+<I>Валентин</I>
+<B>Олегович</B>
+<ID>2306</ID>
+</teacher>
+<teacher>
+<name>Бандура В.В.</name>
+<P>Бандура</P>
+<I>Вікторія</I>
+<B>Валеріївна</B>
+<ID>19</ID>
+</teacher>
+<teacher>
+<name>Бестильний М.Я.</name>
+<P>Бестильний</P>
+<I>Михайло</I>
+<B>Ярославович</B>
+<ID>27</ID>
+</teacher>
+<teacher>
+<name>Ваврик Т.О.</name>
+<P>Ваврик</P>
+<I>Тетяна</I>
+<B>Олександрівна</B>
+<ID>1993</ID>
+</teacher>
+<teacher>
+<name>Вовк Р.Б.</name>
+<P>Вовк</P>
+<I>Роман</I>
+<B>Богданович</B>
+<ID>94</ID>
+</teacher>
+<teacher>
+<name>Гобир Л.М.</name>
+<P>Гобир</P>
+<I>Лідія</I>
+<B>Мирославівна</B>
+<ID>139</ID>
+</teacher>
+<teacher>
+<name>Григорчук Л.І.</name>
+<P>Григорчук</P>
+<I>Любомир</I>
+<B>Іванович</B>
+<ID>2066</ID>
+</teacher>
+<teacher>
+<name>Дмитрик Т.Б.</name>
+<P>Дмитрик</P>
+<I>Тарас</I>
+<B>Богданович</B>
+<ID>972</ID>
+</teacher>
+<teacher>
+<name>Іванотчак* О.М.</name>
+<P>Іванотчак*</P>
+<I>Олександр</I>
+<B>Миколайович</B>
+<ID>2396</ID>
+</teacher>
+<teacher>
+<name>Калелі О.С.</name>
+<P>Калелі</P>
+<I>Олександра</I>
+<B>Степанівна</B>
+<ID>1997</ID>
+</teacher>
+<teacher>
+<name>Касянчук В.П.</name>
+<P>Касянчук</P>
+<I>Віталій</I>
+<B>Петрович</B>
+<ID>2172</ID>
+</teacher>
+<teacher>
+<name>Козак О.Ф.</name>
+<P>Козак</P>
+<I>Олексій</I>
+<B>Федорович</B>
+<ID>2051</ID>
+</teacher>
+<teacher>
+<name>Корнута В.А.</name>
+<P>Корнута</P>
+<I>Володимир</I>
+<B>Андрійович</B>
+<ID>895</ID>
+</teacher>
+<teacher>
+<name>Крихівський М.В.</name>
+<P>Крихівський</P>
+<I>Михайло</I>
+<B>Васильович</B>
+<ID>313</ID>
+</teacher>
+<teacher>
+<name>Ксенич А.І.</name>
+<P>Ксенич</P>
+<I>Андрій</I>
+<B>Іванович</B>
+<ID>2118</ID>
+</teacher>
+<teacher>
+<name>Лютак І.З.</name>
+<P>Лютак</P>
+<I>Ігор</I>
+<B>Зіновійович</B>
+<ID>361</ID>
+</teacher>
+<teacher>
+<name>Мельник В.Д.</name>
+<P>Мельник</P>
+<I>Віталій</I>
+<B>Дмитрович</B>
+<ID>1053</ID>
+</teacher>
+<teacher>
+<name>Меренько Б.І.</name>
+<P>Меренько</P>
+<I>Богдан</I>
+<B>Іванович</B>
+<ID>2367</ID>
+</teacher>
+<teacher>
+<name>Михайлюк І.Р.</name>
+<P>Михайлюк</P>
+<I>Ірина</I>
+<B>Романівна</B>
+<ID>971</ID>
+</teacher>
+<teacher>
+<name>Пасєка Н.М.</name>
+<P>Пасєка</P>
+<I>Надія</I>
+<B>Мирославівна</B>
+<ID>1949</ID>
+</teacher>
+<teacher>
+<name>Петришин* Р.І.</name>
+<P>Петришин*</P>
+<I>Роман</I>
+<B>Іванович</B>
+<ID>2395</ID>
+</teacher>
+<teacher>
+<name>Піх* В.Я.</name>
+<P>Піх*</P>
+<I>Володимир</I>
+<B>Ярославович</B>
+<ID>502</ID>
+</teacher>
+<teacher>
+<name>Піх М.М.</name>
+<P>Піх</P>
+<I>Марія</I>
+<B>Михайлівна</B>
+<ID>1051</ID>
+</teacher>
+<teacher>
+<name>Процюк В.Р.</name>
+<P>Процюк</P>
+<I>Василь</I>
+<B>Романович</B>
+<ID>1991</ID>
+</teacher>
+<teacher>
+<name>Процюк Г.Я.</name>
+<P>Процюк</P>
+<I>Галина</I>
+<B>Ярославівна</B>
+<ID>1995</ID>
+</teacher>
+<teacher>
+<name>Романишин Т.Л.</name>
+<P>Романишин</P>
+<I>Тарас</I>
+<B>Любомирович</B>
+<ID>2022</ID>
+</teacher>
+<teacher>
+<name>Саманів Л.В.</name>
+<P>Саманів</P>
+<I>Любов</I>
+<B>Василівна</B>
+<ID>765</ID>
+</teacher>
+<teacher>
+<name>Сторож Я.Б.</name>
+<P>Сторож</P>
+<I>Ярослав</I>
+<B>Богданович</B>
+<ID>2397</ID>
+</teacher>
+<teacher>
+<name>Таборовський А.А.</name>
+<P>Таборовський</P>
+<I>Андрій</I>
+<B>Анатолійович</B>
+<ID>2403</ID>
+</teacher>
+<teacher>
+<name>Тимків Д.Ф.</name>
+<P>Тимків</P>
+<I>Дмитро</I>
+<B>Федорович</B>
+<ID>625</ID>
+</teacher>
+<teacher>
+<name>Храбатин Р.І.</name>
+<P>Храбатин</P>
+<I>Роман</I>
+<B>Ігорович</B>
+<ID>661</ID>
+</teacher>
+<teacher>
+<name>Чесановський* М.С.</name>
+<P>Чесановський*</P>
+<I>Микола</I>
+<B>Станіславович</B>
+<ID>763</ID>
+</teacher>
+<teacher>
+<name>Шатан М.В.</name>
+<P>Шатан</P>
+<I>Максим</I>
+<B>Вікторович</B>
+<ID>1916</ID>
+</teacher>
+<teacher>
+<name>Шекета В.І.</name>
+<P>Шекета</P>
+<I>Василь</I>
+<B>Іванович</B>
+<ID>691</ID>
+</teacher>
+<teacher>
+<name>Щербій А.Б.</name>
+<P>Щербій</P>
+<I>Андрій</I>
+<B>Богданович</B>
+<ID>2366</ID>
+</teacher>
+<teacher>
+<name>Юрчишин В.М.</name>
+<P>Юрчишин</P>
+<I>Володимир</I>
+<B>Миколайович</B>
+<ID>713</ID>
+</teacher>
+<teacher>
+<name>Яцишин М.М.</name>
+<P>Яцишин</P>
+<I>Микола</I>
+<B>Миколайович</B>
+<ID>727</ID>
+</teacher>
+</department>
+<department name="Інженерних мереж">
+<teacher>
+<name>Гевлич* І.Г.</name>
+<P>Гевлич*</P>
+<I>Іван</I>
+<B>Геннадійович</B>
+<ID>2219</ID>
+</teacher>
+<teacher>
+<name>Попов О.Л.</name>
+<P>Попов</P>
+<I>Олександр</I>
+<B>Леонідович</B>
+<ID>2351</ID>
+</teacher>
+</department>
+<department name="Інформаційно-вимірювальних технологій та енергетичного менеджменту">
+<teacher>
+<name>!!!Витвицька Л.А.</name>
+<P>!!!Витвицька</P>
+<I>Лідія</I>
+<B>Андріївна</B>
+<ID>85</ID>
+</teacher>
+<teacher>
+<name>!!Винничук А.Г.</name>
+<P>!!Винничук</P>
+<I>Анна</I>
+<B>Григорівна</B>
+<ID>84</ID>
+</teacher>
+<teacher>
+<name>Барна* О.Б.</name>
+<P>Барна*</P>
+<I>Ольга</I>
+<B>Борисівна</B>
+<ID>22</ID>
+</teacher>
+<teacher>
+<name>Біліщук В.Б.</name>
+<P>Біліщук</P>
+<I>Віктор</I>
+<B>Борисович</B>
+<ID>36</ID>
+</teacher>
+<teacher>
+<name>Боднар Р.Т.</name>
+<P>Боднар</P>
+<I>Роман</I>
+<B>Тарасович</B>
+<ID>44</ID>
+</teacher>
+<teacher>
+<name>Васечко Ю.І.</name>
+<P>Васечко</P>
+<I>Юлія</I>
+<B>Іванівна</B>
+<ID>2365</ID>
+</teacher>
+<teacher>
+<name>Ващишак І.Р.</name>
+<P>Ващишак</P>
+<I>Ірина</I>
+<B>Романівна</B>
+<ID>77</ID>
+</teacher>
+<teacher>
+<name>Клочко Н.Б.</name>
+<P>Клочко</P>
+<I>Наталія</I>
+<B>Богданівна</B>
+<ID>268</ID>
+</teacher>
+<teacher>
+<name>Кононенко М.А.</name>
+<P>Кононенко</P>
+<I>Марина</I>
+<B>Андріївна</B>
+<ID>282</ID>
+</teacher>
+<teacher>
+<name>Криницький О.С.</name>
+<P>Криницький</P>
+<I>Олександр</I>
+<B>Степанович</B>
+<ID>311</ID>
+</teacher>
+<teacher>
+<name>Лютак З.П.</name>
+<P>Лютак</P>
+<I>Зіновій</I>
+<B>Петрович</B>
+<ID>360</ID>
+</teacher>
+<teacher>
+<name>Максим`юк С.О.</name>
+<P>Максим`юк</P>
+<I>Сергій</I>
+<B>Орестович</B>
+<ID>2011</ID>
+</teacher>
+<teacher>
+<name>Малісевич* В.В.</name>
+<P>Малісевич*</P>
+<I>Віталій</I>
+<B>Васильович</B>
+<ID>2313</ID>
+</teacher>
+<teacher>
+<name>Мацькевич Я.Р.</name>
+<P>Мацькевич</P>
+<I>Ярослав</I>
+<B>Русланович</B>
+<ID>2405</ID>
+</teacher>
+<teacher>
+<name>Миндюк В.Д.</name>
+<P>Миндюк</P>
+<I>Валентин</I>
+<B>Дмитрович</B>
+<ID>821</ID>
+</teacher>
+<teacher>
+<name>Піндус Н.М.</name>
+<P>Піндус</P>
+<I>Наталія</I>
+<B>Миколаївна</B>
+<ID>499</ID>
+</teacher>
+<teacher>
+<name>Райтер П.М.</name>
+<P>Райтер</P>
+<I>Петро</I>
+<B>Миколайович</B>
+<ID>531</ID>
+</teacher>
+<teacher>
+<name>Рибіцький І.В.</name>
+<P>Рибіцький</P>
+<I>Ігор</I>
+<B>Володимирович</B>
+<ID>534</ID>
+</teacher>
+<teacher>
+<name>Романів В.М.</name>
+<P>Романів</P>
+<I>Василь</I>
+<B>Михайлович</B>
+<ID>546</ID>
+</teacher>
+<teacher>
+<name>Середюк О.Є.</name>
+<P>Середюк</P>
+<I>Орест</I>
+<B>Євгенович</B>
+<ID>575</ID>
+</teacher>
+<teacher>
+<name>Сорока* Н.Ю.</name>
+<P>Сорока*</P>
+<I>Назарій-Андрій</I>
+<B>Юрійович</B>
+<ID>2010</ID>
+</teacher>
+<teacher>
+<name>Цих В.С.</name>
+<P>Цих</P>
+<I>Віталій</I>
+<B>Сергійович</B>
+<ID>666</ID>
+</teacher>
+<teacher>
+<name>Чуйко М.М.</name>
+<P>Чуйко</P>
+<I>Мирослава</I>
+<B>Михайлівна</B>
+<ID>681</ID>
+</teacher>
+<teacher>
+<name>Чупа В.М.</name>
+<P>Чупа</P>
+<I>Володимир</I>
+<B>Михайлович</B>
+<ID>2033</ID>
+</teacher>
+<teacher>
+<name>Яворський А.В.</name>
+<P>Яворський</P>
+<I>Андрій</I>
+<B>Вікторович</B>
+<ID>716</ID>
+</teacher>
+</department>
+<department name="Інформаційно-телекомунікаційних технологій та систем">
+<teacher>
+<name>!!!Малько О.Г.</name>
+<P>!!!Малько</P>
+<I>Олександр</I>
+<B>Григорович</B>
+<ID>1989</ID>
+</teacher>
+<teacher>
+<name>Белей О.І.</name>
+<P>Белей</P>
+<I>Оксана</I>
+<B>Ігорівна</B>
+<ID>766</ID>
+</teacher>
+<teacher>
+<name>Возний А.В.</name>
+<P>Возний</P>
+<I>Андрій</I>
+<B>Володимирович</B>
+<ID>2179</ID>
+</teacher>
+<teacher>
+<name>Волинський* О.І.</name>
+<P>Волинський*</P>
+<I>Орест</I>
+<B>Ігорович</B>
+<ID>966</ID>
+</teacher>
+<teacher>
+<name>Воропаєва А.О.</name>
+<P>Воропаєва</P>
+<I>Анна</I>
+<B>Олександрівна</B>
+<ID>1947</ID>
+</teacher>
+<teacher>
+<name>Еліяшів О.М.</name>
+<P>Еліяшів</P>
+<I>Олег</I>
+<B>Миронович</B>
+<ID>886</ID>
+</teacher>
+<teacher>
+<name>Заміховська О.Л.</name>
+<P>Заміховська</P>
+<I>Олена</I>
+<B>Леонідівна</B>
+<ID>219</ID>
+</teacher>
+<teacher>
+<name>Заміховський Л.М.</name>
+<P>Заміховський</P>
+<I>Леонід</I>
+<B>Михайлович</B>
+<ID>220</ID>
+</teacher>
+<teacher>
+<name>Зікратий* С.В.</name>
+<P>Зікратий*</P>
+<I>Сергій</I>
+<B>Вікторович</B>
+<ID>229</ID>
+</teacher>
+<teacher>
+<name>Іванюк Н.І.</name>
+<P>Іванюк</P>
+<I>Наталія</I>
+<B>Іванівна</B>
+<ID>236</ID>
+</teacher>
+<teacher>
+<name>Кузьмин* О.В.</name>
+<P>Кузьмин*</P>
+<I>Олег</I>
+<B>Васильович</B>
+<ID>2047</ID>
+</teacher>
+<teacher>
+<name>Левицький І.Т.</name>
+<P>Левицький</P>
+<I>Іван</I>
+<B>Теодорович</B>
+<ID>344</ID>
+</teacher>
+<teacher>
+<name>Мірзоєва О.Ю.</name>
+<P>Мірзоєва</P>
+<I>Олександра</I>
+<B>Юріївна</B>
+<ID>767</ID>
+</teacher>
+<teacher>
+<name>Могилін В.Б.</name>
+<P>Могилін</P>
+<I>Віталій</I>
+<B>Богданович</B>
+<ID>2045</ID>
+</teacher>
+<teacher>
+<name>Николайчук М.Я.</name>
+<P>Николайчук</P>
+<I>Микола</I>
+<B>Ярославович</B>
+<ID>442</ID>
+</teacher>
+<teacher>
+<name>Паньків Х.В.</name>
+<P>Паньків</P>
+<I>Христина</I>
+<B>Василівна</B>
+<ID>964</ID>
+</teacher>
+<teacher>
+<name>Паньків Ю.В.</name>
+<P>Паньків</P>
+<I>Юрій</I>
+<B>Володимирович</B>
+<ID>2300</ID>
+</teacher>
+<teacher>
+<name>Стрілецький Ю.Й.</name>
+<P>Стрілецький</P>
+<I>Юрій</I>
+<B>Йосипович</B>
+<ID>775</ID>
+</teacher>
+<teacher>
+<name>Штаєр Л.О.</name>
+<P>Штаєр</P>
+<I>Лідія</I>
+<B>Омелянівна</B>
+<ID>704</ID>
+</teacher>
+</department>
+<department name="Комп`ютеризованого машинобудування">
+<teacher>
+<name>Борущак Л.О.</name>
+<P>Борущак</P>
+<I>Любомир</I>
+<B>Онуфрійович</B>
+<ID>56</ID>
+</teacher>
+<teacher>
+<name>Врюкало В.В.</name>
+<P>Врюкало</P>
+<I>Віктор</I>
+<B>Володимирович</B>
+<ID>110</ID>
+</teacher>
+<teacher>
+<name>Гнилиця І.Д.</name>
+<P>Гнилиця</P>
+<I>Ігор</I>
+<B>Дмитрович</B>
+<ID>137</ID>
+</teacher>
+<teacher>
+<name>Копей В.Б.</name>
+<P>Копей</P>
+<I>Володимир</I>
+<B>Богданович</B>
+<ID>286</ID>
+</teacher>
+<teacher>
+<name>Костюк Н.О.</name>
+<P>Костюк</P>
+<I>Назар</I>
+<B>Олегович</B>
+<ID>1079</ID>
+</teacher>
+<teacher>
+<name>Лукань Т.В.</name>
+<P>Лукань</P>
+<I>Тетяна</I>
+<B>Володимирівна</B>
+<ID>351</ID>
+</teacher>
+<teacher>
+<name>Медвідь* Ю.В.</name>
+<P>Медвідь*</P>
+<I>Юлія</I>
+<B>Василівна</B>
+<ID>2030</ID>
+</teacher>
+<teacher>
+<name>Одосій З.М.</name>
+<P>Одосій</P>
+<I>Зіновій</I>
+<B>Михайлович</B>
+<ID>452</ID>
+</teacher>
+<teacher>
+<name>Онисько О.Р.</name>
+<P>Онисько</P>
+<I>Олег</I>
+<B>Романович</B>
+<ID>458</ID>
+</teacher>
+<teacher>
+<name>Панчук В.Г.</name>
+<P>Панчук</P>
+<I>Віталій</I>
+<B>Георгійович</B>
+<ID>478</ID>
+</teacher>
+<teacher>
+<name>Пітулей Л.Д.</name>
+<P>Пітулей</P>
+<I>Лоліта</I>
+<B>Дмитрівна</B>
+<ID>501</ID>
+</teacher>
+<teacher>
+<name>Присяжнюк П.М.</name>
+<P>Присяжнюк</P>
+<I>Павло</I>
+<B>Миколайович</B>
+<ID>519</ID>
+</teacher>
+<teacher>
+<name>Роп‘як Л.Я.</name>
+<P>Роп‘як</P>
+<I>Любомир</I>
+<B>Ярославович</B>
+<ID>549</ID>
+</teacher>
+<teacher>
+<name>Шуляр Б.Р.</name>
+<P>Шуляр</P>
+<I>Богдан</I>
+<B>Романови</B>
+<ID>2140</ID>
+</teacher>
+<teacher>
+<name>Шуляр І.О.</name>
+<P>Шуляр</P>
+<I>Ірина</I>
+<B>Орестівна</B>
+<ID>710</ID>
+</teacher>
+</department>
+<department name="Комп`ютерних систем і мереж">
+<teacher>
+<name>Бабчук С.М.</name>
+<P>Бабчук</P>
+<I>Сергій</I>
+<B>Миронович</B>
+<ID>15</ID>
+</teacher>
+<teacher>
+<name>Бузоверя Н.Г.</name>
+<P>Бузоверя</P>
+<I>Надія</I>
+<B>Геннадіївна</B>
+<ID>695</ID>
+</teacher>
+<teacher>
+<name>Возний* І.І.</name>
+<P>Возний*</P>
+<I>Ігор</I>
+<B>Іванович</B>
+<ID>899</ID>
+</teacher>
+<teacher>
+<name>Воронич* А.Р.</name>
+<P>Воронич*</P>
+<I>Артур</I>
+<B>Романович</B>
+<ID>108</ID>
+</teacher>
+<teacher>
+<name>Гарасимів В.М.</name>
+<P>Гарасимів</P>
+<I>Віра</I>
+<B>Михайлівна</B>
+<ID>2167</ID>
+</teacher>
+<teacher>
+<name>Гарасимів Т.Г.</name>
+<P>Гарасимів</P>
+<I>Тарас</I>
+<B>Григорович</B>
+<ID>127</ID>
+</teacher>
+<teacher>
+<name>Гринчишин* Т.М.</name>
+<P>Гринчишин*</P>
+<I>Тарас</I>
+<B>Михайлович</B>
+<ID>2317</ID>
+</teacher>
+<teacher>
+<name>Гуменюк Т.В.</name>
+<P>Гуменюк</P>
+<I>Тарас</I>
+<B>Володимирович</B>
+<ID>170</ID>
+</teacher>
+<teacher>
+<name>Заячук Я.І.</name>
+<P>Заячук</P>
+<I>Ярослав</I>
+<B>Іванович</B>
+<ID>226</ID>
+</teacher>
+<teacher>
+<name>Кропивницька В.Б.</name>
+<P>Кропивницька</P>
+<I>Віталія</I>
+<B>Богданівна</B>
+<ID>318</ID>
+</teacher>
+<teacher>
+<name>Кропивницький Д.Р.</name>
+<P>Кропивницький</P>
+<I>Дмитро</I>
+<B>Романович</B>
+<ID>2147</ID>
+</teacher>
+<teacher>
+<name>Лазорів* А.М.</name>
+<P>Лазорів*</P>
+<I>Алла</I>
+<B>Миколаївна</B>
+<ID>898</ID>
+</teacher>
+<teacher>
+<name>Мануляк І.З.</name>
+<P>Мануляк</P>
+<I>Ірина</I>
+<B>Зіновіївна</B>
+<ID>988</ID>
+</teacher>
+<teacher>
+<name>Мельничук С.І.</name>
+<P>Мельничук</P>
+<I>Степан</I>
+<B>Іванович</B>
+<ID>407</ID>
+</teacher>
+<teacher>
+<name>Мойсеєнко О.В.</name>
+<P>Мойсеєнко</P>
+<I>Олена</I>
+<B>Володимирівна</B>
+<ID>423</ID>
+</teacher>
+<teacher>
+<name>Пашкевич* О.П.</name>
+<P>Пашкевич*</P>
+<I>Олег</I>
+<B>Петрович</B>
+<ID>2034</ID>
+</teacher>
+<teacher>
+<name>Пашковський Б.В.</name>
+<P>Пашковський</P>
+<I>Богдан</I>
+<B>Васильович</B>
+<ID>1940</ID>
+</teacher>
+<teacher>
+<name>Рудак* (пог.) С.М.</name>
+<P>Рудак* (пог.)</P>
+<I>Степан</I>
+<B>Миколайович</B>
+<ID>2303</ID>
+</teacher>
+<teacher>
+<name>Слабінога М.О.</name>
+<P>Слабінога</P>
+<I>Мар`ян</I>
+<B>Остапович</B>
+<ID>760</ID>
+</teacher>
+<teacher>
+<name>Топалов* А.М.</name>
+<P>Топалов*</P>
+<I>Андрій</I>
+<B>Миколайович</B>
+<ID>1941</ID>
+</teacher>
+<teacher>
+<name>Яковин С.В.</name>
+<P>Яковин</P>
+<I>Сергій</I>
+<B>Васильович</B>
+<ID>2387</ID>
+</teacher>
+</department>
+<department name="Менеджменту та адміністрування">
+<teacher>
+<name>Берлоус М.В.</name>
+<P>Берлоус</P>
+<I>Марія</I>
+<B>Володимирівна</B>
+<ID>32</ID>
+</teacher>
+<teacher>
+<name>Боднар Г.Ф.</name>
+<P>Боднар</P>
+<I>Галина</I>
+<B>Федорівна</B>
+<ID>42</ID>
+</teacher>
+<teacher>
+<name>Вербовська Л.С.</name>
+<P>Вербовська</P>
+<I>Леся</I>
+<B>Степанівна</B>
+<ID>81</ID>
+</teacher>
+<teacher>
+<name>Галюк І.Б.</name>
+<P>Галюк</P>
+<I>Ірина</I>
+<B>Богданівна</B>
+<ID>122</ID>
+</teacher>
+<teacher>
+<name>Гордієнко* В.В.</name>
+<P>Гордієнко*</P>
+<I>Вікторія</I>
+<B>Володимирівна</B>
+<ID>2356</ID>
+</teacher>
+<teacher>
+<name>Запухляк І.Б.</name>
+<P>Запухляк</P>
+<I>Іванна</I>
+<B>Богданівна</B>
+<ID>222</ID>
+</teacher>
+<teacher>
+<name>Кашка Н.І.</name>
+<P>Кашка</P>
+<I>Наталія</I>
+<B>Ігорівна</B>
+<ID>1066</ID>
+</teacher>
+<teacher>
+<name>Кінаш І.П.</name>
+<P>Кінаш</P>
+<I>Ірина</I>
+<B>Петрівна</B>
+<ID>261</ID>
+</teacher>
+<teacher>
+<name>Кісь** С.Я.</name>
+<P>Кісь**</P>
+<I>Святослав</I>
+<B>Ярославович</B>
+<ID>1036</ID>
+</teacher>
+<teacher>
+<name>Кісь Г.Р.</name>
+<P>Кісь</P>
+<I>Галина</I>
+<B>Романівна</B>
+<ID>263</ID>
+</teacher>
+<teacher>
+<name>Кочкодан В.Б.</name>
+<P>Кочкодан</P>
+<I>Володимир</I>
+<B>Богданович</B>
+<ID>298</ID>
+</teacher>
+<teacher>
+<name>Микитюк Н.Є.</name>
+<P>Микитюк</P>
+<I>Наталія</I>
+<B>Євгенівна</B>
+<ID>410</ID>
+</teacher>
+<teacher>
+<name>Овецька О.В.</name>
+<P>Овецька</P>
+<I>Ольга</I>
+<B>Валеріївна</B>
+<ID>449</ID>
+</teacher>
+<teacher>
+<name>Петрина М.Ю.</name>
+<P>Петрина</P>
+<I>Марія</I>
+<B>Юріївна</B>
+<ID>492</ID>
+</teacher>
+<teacher>
+<name>Полянська А.С.</name>
+<P>Полянська</P>
+<I>Алла</I>
+<B>Степанівна</B>
+<ID>512</ID>
+</teacher>
+<teacher>
+<name>Савчук С.В.</name>
+<P>Савчук</P>
+<I>Світлана</I>
+<B>Віталіївна</B>
+<ID>1067</ID>
+</teacher>
+<teacher>
+<name>Станьковська І.М.</name>
+<P>Станьковська</P>
+<I>Ірина</I>
+<B>Мирославівна</B>
+<ID>601</ID>
+</teacher>
+<teacher>
+<name>Тараєвська Л.С.</name>
+<P>Тараєвська</P>
+<I>Леся</I>
+<B>Степанівна</B>
+<ID>618</ID>
+</teacher>
+<teacher>
+<name>Яцюк О.С.</name>
+<P>Яцюк</P>
+<I>Олег</I>
+<B>Степанович</B>
+<ID>2417</ID>
+</teacher>
+</department>
+<department name="Нафтогазових машин та обладнання">
+<teacher>
+<name>Венгринюк Т.П.</name>
+<P>Венгринюк</P>
+<I>Тетяна</I>
+<B>Петрівна</B>
+<ID>815</ID>
+</teacher>
+<teacher>
+<name>Дейнега Р.О.</name>
+<P>Дейнега</P>
+<I>Руслан</I>
+<B>Олександрович</B>
+<ID>181</ID>
+</teacher>
+<teacher>
+<name>Джус А.П.</name>
+<P>Джус</P>
+<I>Андрій</I>
+<B>Петрович</B>
+<ID>188</ID>
+</teacher>
+<teacher>
+<name>Крижанівський* Є.І.</name>
+<P>Крижанівський*</P>
+<I>Євстахій</I>
+<B>Іванович</B>
+<ID>309</ID>
+</teacher>
+<teacher>
+<name>Лях М.М.</name>
+<P>Лях</P>
+<I>Михайло</I>
+<B>Михайлович</B>
+<ID>363</ID>
+</teacher>
+<teacher>
+<name>Михайлюк В.В.</name>
+<P>Михайлюк</P>
+<I>Василь</I>
+<B>Володимирович</B>
+<ID>415</ID>
+</teacher>
+<teacher>
+<name>Мосора Ю.Р.</name>
+<P>Мосора</P>
+<I>Юрій</I>
+<B>Романович</B>
+<ID>430</ID>
+</teacher>
+<teacher>
+<name>Паневник Д.О.</name>
+<P>Паневник</P>
+<I>Денис</I>
+<B>Олександрович</B>
+<ID>877</ID>
+</teacher>
+<teacher>
+<name>Паневник О.В.</name>
+<P>Паневник</P>
+<I>Олександр</I>
+<B>Васильович</B>
+<ID>475</ID>
+</teacher>
+<teacher>
+<name>Романишин Л.І.</name>
+<P>Романишин</P>
+<I>Любомир</I>
+<B>Іванович</B>
+<ID>819</ID>
+</teacher>
+<teacher>
+<name>Федорович Я.Т.</name>
+<P>Федорович</P>
+<I>Ярослав</I>
+<B>Теодорович</B>
+<ID>818</ID>
+</teacher>
+<teacher>
+<name>Шостаківський І.І.</name>
+<P>Шостаківський</P>
+<I>Ігор</I>
+<B>Іванович</B>
+<ID>703</ID>
+</teacher>
+</department>
+<department name="Нафтогазової геофізики">
+<teacher>
+<name>!!Федак І.О.</name>
+<P>!!Федак</P>
+<I>Ігор</I>
+<B>Орестович</B>
+<ID>640</ID>
+</teacher>
+<teacher>
+<name>Багрій* І.Д.</name>
+<P>Багрій*</P>
+<I>Ігор</I>
+<B>Дмитрович</B>
+<ID>2220</ID>
+</teacher>
+<teacher>
+<name>Габльовський Б.Б.</name>
+<P>Габльовський</P>
+<I>Богдан</I>
+<B>Богданович</B>
+<ID>113</ID>
+</teacher>
+<teacher>
+<name>Коваль Я.М.</name>
+<P>Коваль</P>
+<I>Ярослав</I>
+<B>Миколайович</B>
+<ID>270</ID>
+</teacher>
+<teacher>
+<name>Пятковська І.О.</name>
+<P>Пятковська</P>
+<I>Ірина</I>
+<B>Олегівна</B>
+<ID>528</ID>
+</teacher>
+<teacher>
+<name>Розловська С.Є.</name>
+<P>Розловська</P>
+<I>Світлана</I>
+<B>Євгеніївна</B>
+<ID>542</ID>
+</teacher>
+<teacher>
+<name>Федоришин Д.Д.</name>
+<P>Федоришин</P>
+<I>Дмитро</I>
+<B>Дмитрович</B>
+<ID>642</ID>
+</teacher>
+<teacher>
+<name>Федоришин С.Д.</name>
+<P>Федоришин</P>
+<I>Сергій</I>
+<B>Дмитрович</B>
+<ID>644</ID>
+</teacher>
+<teacher>
+<name>Федорів В.В.</name>
+<P>Федорів</P>
+<I>Володимир</I>
+<B>Васильович</B>
+<ID>646</ID>
+</teacher>
+</department>
+<department name="Підприємництва та маркетингу">
+<teacher>
+<name>!!Малинка О.Я.</name>
+<P>!!Малинка</P>
+<I>Оксана</I>
+<B>Ярославівна</B>
+<ID>372</ID>
+</teacher>
+<teacher>
+<name>!!Мельник* Н.О.</name>
+<P>!!Мельник*</P>
+<I>Наталія</I>
+<B>Остапівна</B>
+<ID>2336</ID>
+</teacher>
+<teacher>
+<name>Бурачок* О.І.</name>
+<P>Бурачок*</P>
+<I>Оксана</I>
+<B>Іванівна</B>
+<ID>2340</ID>
+</teacher>
+<teacher>
+<name>Василик О.Б.</name>
+<P>Василик</P>
+<I>Оксана</I>
+<B>Богданівна</B>
+<ID>69</ID>
+</teacher>
+<teacher>
+<name>Винник* О.В.</name>
+<P>Винник*</P>
+<I>Оксана</I>
+<B>Вячеславівна</B>
+<ID>2400</ID>
+</teacher>
+<teacher>
+<name>Даляк Н.А.</name>
+<P>Даляк</P>
+<I>Надія</I>
+<B>Анатоліївна</B>
+<ID>176</ID>
+</teacher>
+<teacher>
+<name>Дзьоба О.Г.</name>
+<P>Дзьоба</P>
+<I>Олег</I>
+<B>Григорович</B>
+<ID>968</ID>
+</teacher>
+<teacher>
+<name>Дуда* Г.Б.</name>
+<P>Дуда*</P>
+<I>Галина</I>
+<B>Богданівна</B>
+<ID>2069</ID>
+</teacher>
+<teacher>
+<name>Дюк* О.М.</name>
+<P>Дюк*</P>
+<I>Оксана</I>
+<B>Михайлівна</B>
+<ID>1933</ID>
+</teacher>
+<teacher>
+<name>Земляков І.С.</name>
+<P>Земляков</P>
+<I>Ігор</I>
+<B>Семенович</B>
+<ID>2148</ID>
+</teacher>
+<teacher>
+<name>Коневич С.П.</name>
+<P>Коневич</P>
+<I>Софія</I>
+<B>Петрівна</B>
+<ID>1984</ID>
+</teacher>
+<teacher>
+<name>Кулик* Т.П.</name>
+<P>Кулик*</P>
+<I>Тетяна</I>
+<B>Павлівна</B>
+<ID>980</ID>
+</teacher>
+<teacher>
+<name>Леськів* Г.З.</name>
+<P>Леськів*</P>
+<I>Галина</I>
+<B>Зіновіївна</B>
+<ID>2337</ID>
+</teacher>
+<teacher>
+<name>Лозінська Л.Д.</name>
+<P>Лозінська</P>
+<I>Любов</I>
+<B>Дмитрівна</B>
+<ID>1943</ID>
+</teacher>
+<teacher>
+<name>Морозова О.С.</name>
+<P>Морозова</P>
+<I>Олена</I>
+<B>Сергіївна</B>
+<ID>2158</ID>
+</teacher>
+<teacher>
+<name>Неміш Ю.В.</name>
+<P>Неміш</P>
+<I>Юлія</I>
+<B>Василівна</B>
+<ID>437</ID>
+</teacher>
+<teacher>
+<name>Ніценко В.С.</name>
+<P>Ніценко</P>
+<I>Віталій</I>
+<B>Сергійович</B>
+<ID>1060</ID>
+</teacher>
+<teacher>
+<name>Обельницька Х.В.</name>
+<P>Обельницька</P>
+<I>Христина</I>
+<B>Володимирівна</B>
+<ID>447</ID>
+</teacher>
+<teacher>
+<name>Перевозова І.В.</name>
+<P>Перевозова</P>
+<I>Ірина</I>
+<B>Володимирівна</B>
+<ID>486</ID>
+</teacher>
+<teacher>
+<name>Побігун* С.А.</name>
+<P>Побігун*</P>
+<I>Сергій</I>
+<B>Андрійович</B>
+<ID>507</ID>
+</teacher>
+<teacher>
+<name>П`яста А.Р.</name>
+<P>П`яста</P>
+<I>Андрій</I>
+<B>Русланович</B>
+<ID>2072</ID>
+</teacher>
+<teacher>
+<name>Савчук Т.В.</name>
+<P>Савчук</P>
+<I>Тетяна</I>
+<B>Василівна</B>
+<ID>560</ID>
+</teacher>
+<teacher>
+<name>Синиця* С.М.</name>
+<P>Синиця*</P>
+<I>Світлана</I>
+<B>Михайлівна</B>
+<ID>2331</ID>
+</teacher>
+<teacher>
+<name>Страпчук С.І.</name>
+<P>Страпчук</P>
+<I>Світлана</I>
+<B>Іванівна</B>
+<ID>2418</ID>
+</teacher>
+<teacher>
+<name>Устенко А.О.</name>
+<P>Устенко</P>
+<I>Андрій</I>
+<B>Олександрович</B>
+<ID>637</ID>
+</teacher>
+<teacher>
+<name>Шарван М.Б.</name>
+<P>Шарван</P>
+<I>Максим</I>
+<B>Богданович</B>
+<ID>2341</ID>
+</teacher>
+<teacher>
+<name>Шарван Т.М.</name>
+<P>Шарван</P>
+<I>Тетяна</I>
+<B>Михайлівна</B>
+<ID>2035</ID>
+</teacher>
+<teacher>
+<name>Шепель Т.В.</name>
+<P>Шепель</P>
+<I>Тетяна</I>
+<B>Володимирівна</B>
+<ID>2036</ID>
+</teacher>
+</department>
+<department name="Прикладної економіки">
+<teacher>
+<name>Андрійчук І.В.</name>
+<P>Андрійчук</P>
+<I>Ігор</I>
+<B>Васильович</B>
+<ID>6</ID>
+</teacher>
+<teacher>
+<name>Бережницька У.Б.</name>
+<P>Бережницька</P>
+<I>Уляна</I>
+<B>Богданівна</B>
+<ID>30</ID>
+</teacher>
+<teacher>
+<name>Буй Ю.В.</name>
+<P>Буй</P>
+<I>Юлія</I>
+<B>Вікторівна</B>
+<ID>59</ID>
+</teacher>
+<teacher>
+<name>Войтків Л.С.</name>
+<P>Войтків</P>
+<I>Людмила</I>
+<B>Степанівна</B>
+<ID>99</ID>
+</teacher>
+<teacher>
+<name>Гобир І.Б.</name>
+<P>Гобир</P>
+<I>Ірина</I>
+<B>Борисівна</B>
+<ID>138</ID>
+</teacher>
+<teacher>
+<name>Зелінська Г.О.</name>
+<P>Зелінська</P>
+<I>Галина</I>
+<B>Олексіївна</B>
+<ID>228</ID>
+</teacher>
+<teacher>
+<name>Мельничук І.В.</name>
+<P>Мельничук</P>
+<I>Іванна</I>
+<B>Василівна</B>
+<ID>406</ID>
+</teacher>
+<teacher>
+<name>Метошоп І.М.</name>
+<P>Метошоп</P>
+<I>Ірина</I>
+<B>Михайлівна</B>
+<ID>408</ID>
+</teacher>
+<teacher>
+<name>Паневник Т.М.</name>
+<P>Паневник</P>
+<I>Тетяна</I>
+<B>Миколаївна</B>
+<ID>476</ID>
+</teacher>
+<teacher>
+<name>Савко О.Я.</name>
+<P>Савко</P>
+<I>Оксана</I>
+<B>Ярославівна</B>
+<ID>555</ID>
+</teacher>
+<teacher>
+<name>Точонов* І.В.</name>
+<P>Точонов*</P>
+<I>Ігор</I>
+<B>Вікторович</B>
+<ID>2223</ID>
+</teacher>
+<teacher>
+<name>Федорович І.В.</name>
+<P>Федорович</P>
+<I>Ірина</I>
+<B>Володимирівна</B>
+<ID>648</ID>
+</teacher>
+</department>
+<department name="Публічного управління‚ адміністрування і національної безпеки">
+<teacher>
+<name>!!Фердман Г.П.</name>
+<P>!!Фердман</P>
+<I>Геннадій</I>
+<B>Петрович</B>
+<ID>2206</ID>
+</teacher>
+<teacher>
+<name>Арабчук Я.І.</name>
+<P>Арабчук</P>
+<I>Ярослав</I>
+<B>Ілліч</B>
+<ID>836</ID>
+</teacher>
+<teacher>
+<name>Баран М.П.</name>
+<P>Баран</P>
+<I>Марія</I>
+<B>Петрівна</B>
+<ID>837</ID>
+</teacher>
+<teacher>
+<name>Білоцький О.В.</name>
+<P>Білоцький</P>
+<I>Олександр</I>
+<B>Вікторович</B>
+<ID>38</ID>
+</teacher>
+<teacher>
+<name>Бойчук* Р.М.</name>
+<P>Бойчук*</P>
+<I>Руслан</I>
+<B>Мирославович</B>
+<ID>996</ID>
+</teacher>
+<teacher>
+<name>Гречаник Б.В.</name>
+<P>Гречаник</P>
+<I>Богдан</I>
+<B>Васильович</B>
+<ID>152</ID>
+</teacher>
+<teacher>
+<name>Дерев`янко* С.М.</name>
+<P>Дерев`янко*</P>
+<I>Сергій</I>
+<B>Миронович</B>
+<ID>855</ID>
+</teacher>
+<teacher>
+<name>Дзвінчук* Д.І.</name>
+<P>Дзвінчук*</P>
+<I>Дмитро</I>
+<B>Іванович</B>
+<ID>835</ID>
+</teacher>
+<teacher>
+<name>Довгань* В.І.</name>
+<P>Довгань*</P>
+<I>Валерій</I>
+<B>Іванович</B>
+<ID>2433</ID>
+</teacher>
+<teacher>
+<name>Клюцевський* В.І.</name>
+<P>Клюцевський*</P>
+<I>Володимир</I>
+<B>Іванович</B>
+<ID>2406</ID>
+</teacher>
+<teacher>
+<name>Когут Ю.І.</name>
+<P>Когут</P>
+<I>Юрій</I>
+<B>Іванович</B>
+<ID>2205</ID>
+</teacher>
+<teacher>
+<name>Косаревич* Н.Б.</name>
+<P>Косаревич*</P>
+<I>Назар</I>
+<B>Богданович</B>
+<ID>857</ID>
+</teacher>
+<teacher>
+<name>Красій М.О.</name>
+<P>Красій</P>
+<I>Марія</I>
+<B>Омелянівна</B>
+<ID>937</ID>
+</teacher>
+<teacher>
+<name>Кушнірюк В.М.</name>
+<P>Кушнірюк</P>
+<I>Володимир</I>
+<B>Михайлович</B>
+<ID>846</ID>
+</teacher>
+<teacher>
+<name>Лопушинський І.П.</name>
+<P>Лопушинський</P>
+<I>Іван</I>
+<B>Петрович</B>
+<ID>2096</ID>
+</teacher>
+<teacher>
+<name>Малімон* В.І.</name>
+<P>Малімон*</P>
+<I>Віталій</I>
+<B>Іванович</B>
+<ID>848</ID>
+</teacher>
+<teacher>
+<name>Марчук* В.В.</name>
+<P>Марчук*</P>
+<I>Василь</I>
+<B>Васильович</B>
+<ID>858</ID>
+</teacher>
+<teacher>
+<name>Мельничук А.О.</name>
+<P>Мельничук</P>
+<I>Анатолій</I>
+<B>Олександрович</B>
+<ID>1502</ID>
+</teacher>
+<teacher>
+<name>Молодцов О.В.</name>
+<P>Молодцов</P>
+<I>Олександр</I>
+<B>Володимирович</B>
+<ID>425</ID>
+</teacher>
+<teacher>
+<name>Мосора Л.С.</name>
+<P>Мосора</P>
+<I>Лариса</I>
+<B>Степанівна</B>
+<ID>429</ID>
+</teacher>
+<teacher>
+<name>Озьмінська І.Д.</name>
+<P>Озьмінська</P>
+<I>Ірина</I>
+<B>Дмитрівна</B>
+<ID>454</ID>
+</teacher>
+<teacher>
+<name>Онищук* С.В.</name>
+<P>Онищук*</P>
+<I>Світлана</I>
+<B>Василівна</B>
+<ID>460</ID>
+</teacher>
+<teacher>
+<name>Орлів* М.С.</name>
+<P>Орлів*</P>
+<I>Мар`яна</I>
+<B>Степанівна</B>
+<ID>958</ID>
+</teacher>
+<teacher>
+<name>Остап`як В.І.</name>
+<P>Остап`як</P>
+<I>Василь</I>
+<B>Іванович</B>
+<ID>950</ID>
+</teacher>
+<teacher>
+<name>Петренко В.П.</name>
+<P>Петренко</P>
+<I>Віктор</I>
+<B>Павлович</B>
+<ID>942</ID>
+</teacher>
+<teacher>
+<name>Петрів* А.С.</name>
+<P>Петрів*</P>
+<I>Андрій</I>
+<B>Степанович</B>
+<ID>2429</ID>
+</teacher>
+<teacher>
+<name>Плющ Р.М.</name>
+<P>Плющ</P>
+<I>Руслан</I>
+<B>Миколайович</B>
+<ID>2090</ID>
+</teacher>
+<teacher>
+<name>Пятківський* Р.О.</name>
+<P>Пятківський*</P>
+<I>Роман</I>
+<B>Олександрович</B>
+<ID>1000</ID>
+</teacher>
+<teacher>
+<name>Серняк О.І.</name>
+<P>Серняк</P>
+<I>Олег</I>
+<B>Ігорович</B>
+<ID>945</ID>
+</teacher>
+<teacher>
+<name>Сич* О.М.</name>
+<P>Сич*</P>
+<I>Олександр</I>
+<B>Максимович</B>
+<ID>578</ID>
+</teacher>
+<teacher>
+<name>Стрельбицький М.П.</name>
+<P>Стрельбицький</P>
+<I>Микола</I>
+<B>Павлович</B>
+<ID>2111</ID>
+</teacher>
+<teacher>
+<name>Телешун С.О.</name>
+<P>Телешун</P>
+<I>Сергій</I>
+<B>Олександрович</B>
+<ID>2112</ID>
+</teacher>
+<teacher>
+<name>Яцюк* Т.С.</name>
+<P>Яцюк*</P>
+<I>Тарас</I>
+<B>Сергійович</B>
+<ID>2430</ID>
+</teacher>
+</department>
+<department name="Суспільних наук">
+<teacher>
+<name>Андрусів Л.З.</name>
+<P>Андрусів</P>
+<I>Любомир</I>
+<B>Зіновійович</B>
+<ID>7</ID>
+</teacher>
+<teacher>
+<name>Бабенко В.М.</name>
+<P>Бабенко</P>
+<I>Валерій</I>
+<B>Михайлович</B>
+<ID>2315</ID>
+</teacher>
+<teacher>
+<name>Бзунько Г.Б.</name>
+<P>Бзунько</P>
+<I>Галина</I>
+<B>Богданівна</B>
+<ID>538</ID>
+</teacher>
+<teacher>
+<name>Білоус Л.В.</name>
+<P>Білоус</P>
+<I>Ліна</I>
+<B>Василівна</B>
+<ID>37</ID>
+</teacher>
+<teacher>
+<name>Гривнак* Б.Л.</name>
+<P>Гривнак*</P>
+<I>Богдан</I>
+<B>Любомирович</B>
+<ID>154</ID>
+</teacher>
+<teacher>
+<name>Концур-Карабінович Н.М.</name>
+<P>Концур-Карабінович</P>
+<I>Наталія</I>
+<B>Миколаївна</B>
+<ID>284</ID>
+</teacher>
+<teacher>
+<name>Котерлін І.Б.</name>
+<P>Котерлін</P>
+<I>Ірина</I>
+<B>Богданівна</B>
+<ID>295</ID>
+</teacher>
+<teacher>
+<name>Кравченко В.Ю.</name>
+<P>Кравченко</P>
+<I>Вікторія</I>
+<B>Юріївна</B>
+<ID>303</ID>
+</teacher>
+<teacher>
+<name>Малярчук О.М.</name>
+<P>Малярчук</P>
+<I>Олег</I>
+<B>Михайлович</B>
+<ID>1012</ID>
+</teacher>
+<teacher>
+<name>Мандрик Я.І.</name>
+<P>Мандрик</P>
+<I>Ярослав</I>
+<B>Іванович</B>
+<ID>378</ID>
+</teacher>
+<teacher>
+<name>Палагнюк М.М.</name>
+<P>Палагнюк</P>
+<I>Михайло</I>
+<B>Михайлович</B>
+<ID>472</ID>
+</teacher>
+<teacher>
+<name>Педич В.П.</name>
+<P>Педич</P>
+<I>Василь</I>
+<B>Пилипович</B>
+<ID>484</ID>
+</teacher>
+<teacher>
+<name>Петруня-Пилявська Н.А.</name>
+<P>Петруня-Пилявська</P>
+<I>Наталя</I>
+<B>Анатоліївна</B>
+<ID>493</ID>
+</teacher>
+<teacher>
+<name>Пуйда* Р.Б.</name>
+<P>Пуйда*</P>
+<I>Роман</I>
+<B>Богданович</B>
+<ID>527</ID>
+</teacher>
+<teacher>
+<name>Руско Н.М.</name>
+<P>Руско</P>
+<I>Надія</I>
+<B>Михайлівна</B>
+<ID>2416</ID>
+</teacher>
+<teacher>
+<name>Скальська Д.М.</name>
+<P>Скальська</P>
+<I>Дарія</I>
+<B>Миколаївна</B>
+<ID>580</ID>
+</teacher>
+<teacher>
+<name>Федорчак Т.П.</name>
+<P>Федорчак</P>
+<I>Тетяна</I>
+<B>Петрівна</B>
+<ID>649</ID>
+</teacher>
+<teacher>
+<name>Шастко І.М.</name>
+<P>Шастко</P>
+<I>Ірина</I>
+<B>Миронівна</B>
+<ID>687</ID>
+</teacher>
+<teacher>
+<name>Юрчишин Н.Г.</name>
+<P>Юрчишин</P>
+<I>Наталія</I>
+<B>Геннадіївна</B>
+<ID>2391</ID>
+</teacher>
+</department>
+<department name="Технічної механіки, інженерної та комп`ютерної графіки">
+<teacher>
+<name>Буй* В.В.</name>
+<P>Буй*</P>
+<I>Василь</I>
+<B>Володимирович</B>
+<ID>785</ID>
+</teacher>
+<teacher>
+<name>Василишин* В.Я.</name>
+<P>Василишин*</P>
+<I>Віталій</I>
+<B>Ярославович</B>
+<ID>70</ID>
+</teacher>
+<teacher>
+<name>Витвицький В.С.</name>
+<P>Витвицький</P>
+<I>Василь</I>
+<B>Степанович</B>
+<ID>912</ID>
+</teacher>
+<teacher>
+<name>Гриджук Я.С.</name>
+<P>Гриджук</P>
+<I>Ярослав</I>
+<B>Степанович</B>
+<ID>160</ID>
+</teacher>
+<teacher>
+<name>Журавльов Д.Ю.</name>
+<P>Журавльов</P>
+<I>Дмитро</I>
+<B>Юрійович</B>
+<ID>216</ID>
+</teacher>
+<teacher>
+<name>Корнута О.В.</name>
+<P>Корнута</P>
+<I>Олена</I>
+<B>Володимирівна</B>
+<ID>289</ID>
+</teacher>
+<teacher>
+<name>Петрик І.Я.</name>
+<P>Петрик</P>
+<I>Іван</I>
+<B>Ярославович</B>
+<ID>490</ID>
+</teacher>
+<teacher>
+<name>Петрина Д.Ю.</name>
+<P>Петрина</P>
+<I>Дмитро</I>
+<B>Юрійович</B>
+<ID>491</ID>
+</teacher>
+<teacher>
+<name>Попович В.Я.</name>
+<P>Попович</P>
+<I>Василь</I>
+<B>Ярославович</B>
+<ID>515</ID>
+</teacher>
+<teacher>
+<name>Рачкевич Р.В.</name>
+<P>Рачкевич</P>
+<I>Руслан</I>
+<B>Володимирович</B>
+<ID>532</ID>
+</teacher>
+<teacher>
+<name>Слабий О.О.</name>
+<P>Слабий</P>
+<I>Орест</I>
+<B>Олегович</B>
+<ID>587</ID>
+</teacher>
+<teacher>
+<name>Тарас І.П.</name>
+<P>Тарас</P>
+<I>Ірина</I>
+<B>Павлівна</B>
+<ID>620</ID>
+</teacher>
+<teacher>
+<name>Татарин* В.В.</name>
+<P>Татарин*</P>
+<I>Василь</I>
+<B>Васильович</B>
+<ID>2287</ID>
+</teacher>
+<teacher>
+<name>Харун В.Р.</name>
+<P>Харун</P>
+<I>Віктор</I>
+<B>Романович</B>
+<ID>655</ID>
+</teacher>
+<teacher>
+<name>Шкіца* Л.Є.</name>
+<P>Шкіца*</P>
+<I>Леся</I>
+<B>Євстахіївна</B>
+<ID>697</ID>
+</teacher>
+</department>
+<department name="Технології захисту навколишнього середовища та безпеки праці">
+<teacher>
+<name>Василів Н.Ю.</name>
+<P>Василів</P>
+<I>Наталія</I>
+<B>Юріївна</B>
+<ID>205</ID>
+</teacher>
+<teacher>
+<name>Грицуляк Г.М.</name>
+<P>Грицуляк</P>
+<I>Галина</I>
+<B>Михайлівна</B>
+<ID>736</ID>
+</teacher>
+<teacher>
+<name>Запухляк* Н.М.</name>
+<P>Запухляк*</P>
+<I>Наталія</I>
+<B>Михайлівна</B>
+<ID>2342</ID>
+</teacher>
+<teacher>
+<name>Калин Т.І.</name>
+<P>Калин</P>
+<I>Тетяна</I>
+<B>Іванівна</B>
+<ID>734</ID>
+</teacher>
+<teacher>
+<name>Качала С.В.</name>
+<P>Качала</P>
+<I>Софія</I>
+<B>Віталіївна</B>
+<ID>256</ID>
+</teacher>
+<teacher>
+<name>Коцюбинський А.О.</name>
+<P>Коцюбинський</P>
+<I>Андрій</I>
+<B>Олегович</B>
+<ID>1035</ID>
+</teacher>
+<teacher>
+<name>Кривенко Г.М.</name>
+<P>Кривенко</P>
+<I>Галина</I>
+<B>Мирославівна</B>
+<ID>307</ID>
+</teacher>
+<teacher>
+<name>Лацик Н.В.</name>
+<P>Лацик</P>
+<I>Наталія</I>
+<B>Володимирівна</B>
+<ID>2404</ID>
+</teacher>
+<teacher>
+<name>Лопушняк* В.І.</name>
+<P>Лопушняк*</P>
+<I>Василь</I>
+<B>Іванович</B>
+<ID>2083</ID>
+</teacher>
+<teacher>
+<name>Лялюк-Вітер Г.Д.</name>
+<P>Лялюк-Вітер</P>
+<I>Галина</I>
+<B>Дмитрівна</B>
+<ID>362</ID>
+</teacher>
+<teacher>
+<name>Лясковська М.Р.</name>
+<P>Лясковська</P>
+<I>Марія</I>
+<B>Романівна</B>
+<ID>2297</ID>
+</teacher>
+<teacher>
+<name>Перкун І.В.</name>
+<P>Перкун</P>
+<I>Ірина</I>
+<B>Володимирівна</B>
+<ID>487</ID>
+</teacher>
+<teacher>
+<name>Погребняк В.Г.</name>
+<P>Погребняк</P>
+<I>Володимир</I>
+<B>Григорович</B>
+<ID>508</ID>
+</teacher>
+<teacher>
+<name>Семчук Я.М.</name>
+<P>Семчук</P>
+<I>Ярослав</I>
+<B>Михайлович</B>
+<ID>570</ID>
+</teacher>
+<teacher>
+<name>Струмінська О.О.</name>
+<P>Струмінська</P>
+<I>Олена</I>
+<B>Остапівна</B>
+<ID>2041</ID>
+</teacher>
+<teacher>
+<name>Фомічова* О.В.</name>
+<P>Фомічова*</P>
+<I>Ольга</I>
+<B>Володимирівна</B>
+<ID>1938</ID>
+</teacher>
+<teacher>
+<name>Челядин Л.І.</name>
+<P>Челядин</P>
+<I>Любомир</I>
+<B>Іванович</B>
+<ID>735</ID>
+</teacher>
+<teacher>
+<name>Шиманський В.Я.</name>
+<P>Шиманський</P>
+<I>Володимир</I>
+<B>Ярославович</B>
+<ID>693</ID>
+</teacher>
+<teacher>
+<name>Яцишин Т.М.</name>
+<P>Яцишин</P>
+<I>Теодозія</I>
+<B>Михайлівна</B>
+<ID>728</ID>
+</teacher>
+</department>
+<department name="Транспортування та зберігання енергоносіїв">
+<teacher>
+<name>Боднар* В.М.</name>
+<P>Боднар*</P>
+<I>Віталій</I>
+<B>Михайлович</B>
+<ID>2181</ID>
+</teacher>
+<teacher>
+<name>Бортняк О.М.</name>
+<P>Бортняк</P>
+<I>Олена</I>
+<B>Михайлівна</B>
+<ID>55</ID>
+</teacher>
+<teacher>
+<name>Грабовський Р.С.</name>
+<P>Грабовський</P>
+<I>Роман</I>
+<B>Степанович</B>
+<ID>149</ID>
+</teacher>
+<teacher>
+<name>Григорський С.Я.</name>
+<P>Григорський</P>
+<I>Станіслав</I>
+<B>Ярославович</B>
+<ID>157</ID>
+</teacher>
+<teacher>
+<name>Грудз В.Я.</name>
+<P>Грудз</P>
+<I>Володимир</I>
+<B>Ярославович</B>
+<ID>166</ID>
+</teacher>
+<teacher>
+<name>Грудз Я.В.</name>
+<P>Грудз</P>
+<I>Ярослав</I>
+<B>Володимирович</B>
+<ID>864</ID>
+</teacher>
+<teacher>
+<name>Дорошенко Ю.І.</name>
+<P>Дорошенко</P>
+<I>Юлія</I>
+<B>Іванівна</B>
+<ID>200</ID>
+</teacher>
+<teacher>
+<name>Дорошенко Я.В.</name>
+<P>Дорошенко</P>
+<I>Ярослав</I>
+<B>Васильович</B>
+<ID>201</ID>
+</teacher>
+<teacher>
+<name>Дрінь Н.Я.</name>
+<P>Дрінь</P>
+<I>Наталія</I>
+<B>Ярославівна</B>
+<ID>984</ID>
+</teacher>
+<teacher>
+<name>Запухляк В.Б.</name>
+<P>Запухляк</P>
+<I>Василь</I>
+<B>Богданович</B>
+<ID>221</ID>
+</teacher>
+<teacher>
+<name>Іванов О.В.</name>
+<P>Іванов</P>
+<I>Олександр</I>
+<B>Васильович</B>
+<ID>233</ID>
+</teacher>
+<teacher>
+<name>Люта Н.В.</name>
+<P>Люта</P>
+<I>Наталія</I>
+<B>Вікторівна</B>
+<ID>359</ID>
+</teacher>
+<teacher>
+<name>Мартинюк Р.Т.</name>
+<P>Мартинюк</P>
+<I>Ростислав</I>
+<B>Тарасович</B>
+<ID>385</ID>
+</teacher>
+<teacher>
+<name>Пиріг Т.Ю.</name>
+<P>Пиріг</P>
+<I>Тарас</I>
+<B>Юрійович</B>
+<ID>866</ID>
+</teacher>
+<teacher>
+<name>Середюк М.Д.</name>
+<P>Середюк</P>
+<I>Марія</I>
+<B>Дмитрівна</B>
+<ID>574</ID>
+</teacher>
+<teacher>
+<name>Стасюк Р.Б.</name>
+<P>Стасюк</P>
+<I>Роман</I>
+<B>Богданович</B>
+<ID>602</ID>
+</teacher>
+<teacher>
+<name>Тацакович Н.Л.</name>
+<P>Тацакович</P>
+<I>Назарій</I>
+<B>Любомирович</B>
+<ID>2101</ID>
+</teacher>
+<teacher>
+<name>Тутко Т.Ф.</name>
+<P>Тутко</P>
+<I>Тетяна</I>
+<B>Феліксівна</B>
+<ID>634</ID>
+</teacher>
+<teacher>
+<name>Чернова О.Т.</name>
+<P>Чернова</P>
+<I>Оксана</I>
+<B>Тарасівна</B>
+<ID>676</ID>
+</teacher>
+</department>
+<department name="Туризму, рекреації та регіонального розвитку">
+<teacher>
+<name>Гринюк В.І.</name>
+<P>Гринюк</P>
+<I>Вікторія</I>
+<B>Ігорівна</B>
+<ID>881</ID>
+</teacher>
+<teacher>
+<name>Данилейчук Р.Б.</name>
+<P>Данилейчук</P>
+<I>Руслан</I>
+<B>Богданович</B>
+<ID>177</ID>
+</teacher>
+<teacher>
+<name>Коробейникова Я.С.</name>
+<P>Коробейникова</P>
+<I>Ярослава</I>
+<B>Степанівна</B>
+<ID>290</ID>
+</teacher>
+<teacher>
+<name>Побігун О.В.</name>
+<P>Побігун</P>
+<I>Олена</I>
+<B>Володимирівна</B>
+<ID>506</ID>
+</teacher>
+<teacher>
+<name>Романко О.П.</name>
+<P>Романко</P>
+<I>Ольга</I>
+<B>Петрівна</B>
+<ID>658</ID>
+</teacher>
+<teacher>
+<name>Савчин І.З.</name>
+<P>Савчин</P>
+<I>Ірина</I>
+<B>Зіновіївна</B>
+<ID>556</ID>
+</teacher>
+<teacher>
+<name>Семчук* Н.Я.</name>
+<P>Семчук*</P>
+<I>Наталія</I>
+<B>Ярославівна</B>
+<ID>2332</ID>
+</teacher>
+<teacher>
+<name>Сімків Л.Є.</name>
+<P>Сімків</P>
+<I>Лілія</I>
+<B>Євгенівна</B>
+<ID>579</ID>
+</teacher>
+</department>
+<department name="Фізико-математичних наук">
+<teacher>
+<name>Бандура А.І.</name>
+<P>Бандура</P>
+<I>Андрій</I>
+<B>Іванович</B>
+<ID>18</ID>
+</teacher>
+<teacher>
+<name>Вакалюк В.М.</name>
+<P>Вакалюк</P>
+<I>Василь</I>
+<B>Михайлович</B>
+<ID>65</ID>
+</teacher>
+<teacher>
+<name>Витвицька О.М.</name>
+<P>Витвицька</P>
+<I>Оксана</I>
+<B>Миколаївна</B>
+<ID>86</ID>
+</teacher>
+<teacher>
+<name>Галущак М.О.</name>
+<P>Галущак</P>
+<I>Мар‘ян</I>
+<B>Олексійович</B>
+<ID>121</ID>
+</teacher>
+<teacher>
+<name>Григорчук Г.В.</name>
+<P>Григорчук</P>
+<I>Галина</I>
+<B>Василівна</B>
+<ID>158</ID>
+</teacher>
+<teacher>
+<name>Гураль І.М.</name>
+<P>Гураль</P>
+<I>Інеса</I>
+<B>Михайлівна</B>
+<ID>172</ID>
+</teacher>
+<teacher>
+<name>Джоголик О.В.</name>
+<P>Джоголик</P>
+<I>Олеся</I>
+<B>Василівна</B>
+<ID>2419</ID>
+</teacher>
+<teacher>
+<name>Казмерчук* А.І.</name>
+<P>Казмерчук*</P>
+<I>Анатолій</I>
+<B>Іванович</B>
+<ID>2338</ID>
+</teacher>
+<teacher>
+<name>Калугін* А.Г.</name>
+<P>Калугін*</P>
+<I>Андрій</I>
+<B>Григорович</B>
+<ID>2414</ID>
+</teacher>
+<teacher>
+<name>Кривецька* О.І.</name>
+<P>Кривецька*</P>
+<I>Оксана</I>
+<B>Іванівна</B>
+<ID>2415</ID>
+</teacher>
+<teacher>
+<name>Криштопа Л.І.</name>
+<P>Криштопа</P>
+<I>Людмила</I>
+<B>Іванівна</B>
+<ID>315</ID>
+</teacher>
+<teacher>
+<name>Мазур М.П.</name>
+<P>Мазур</P>
+<I>Мирослав</I>
+<B>Павлович</B>
+<ID>1059</ID>
+</teacher>
+<teacher>
+<name>Мазур Т.М.</name>
+<P>Мазур</P>
+<I>Тетяна</I>
+<B>Михайлівна</B>
+<ID>369</ID>
+</teacher>
+<teacher>
+<name>Матеїк Г.Д.</name>
+<P>Матеїк</P>
+<I>Галина</I>
+<B>Дмитрівна</B>
+<ID>390</ID>
+</teacher>
+<teacher>
+<name>Мойсишин В.М.</name>
+<P>Мойсишин</P>
+<I>Василь</I>
+<B>Михайлович</B>
+<ID>424</ID>
+</teacher>
+<teacher>
+<name>Мокляк* В.В.</name>
+<P>Мокляк*</P>
+<I>Володимир</I>
+<B>Володимирович</B>
+<ID>1868</ID>
+</teacher>
+<teacher>
+<name>Мокляк М.Г.</name>
+<P>Мокляк</P>
+<I>Марія</I>
+<B>Геннадіївна</B>
+<ID>2413</ID>
+</teacher>
+<teacher>
+<name>Ріпецький Р.Й.</name>
+<P>Ріпецький</P>
+<I>Роман</I>
+<B>Йосипович</B>
+<ID>540</ID>
+</teacher>
+<teacher>
+<name>Семенчук А.В.</name>
+<P>Семенчук</P>
+<I>Андрій</I>
+<B>Васильович</B>
+<ID>566</ID>
+</teacher>
+<teacher>
+<name>Смоловик Л.Р.</name>
+<P>Смоловик</P>
+<I>Ліана</I>
+<B>Романівна</B>
+<ID>594</ID>
+</teacher>
+<teacher>
+<name>Тимків І.Р.</name>
+<P>Тимків</P>
+<I>Іван</I>
+<B>Романович</B>
+<ID>626</ID>
+</teacher>
+<teacher>
+<name>Тирлич В.В.</name>
+<P>Тирлич</P>
+<I>Володимир</I>
+<B>Васильович</B>
+<ID>629</ID>
+</teacher>
+<teacher>
+<name>Чернова М.Є.</name>
+<P>Чернова</P>
+<I>Мирослава</I>
+<B>Євгеніївна</B>
+<ID>675</ID>
+</teacher>
+<teacher>
+<name>Шегда Л.М.</name>
+<P>Шегда</P>
+<I>Любов</I>
+<B>Михайлівна</B>
+<ID>690</ID>
+</teacher>
+</department>
+<department name="Фізичного виховання та спорту">
+<teacher>
+<name>Бойчук Р.І.</name>
+<P>Бойчук</P>
+<I>Роман</I>
+<B>Іванович</B>
+<ID>52</ID>
+</teacher>
+<teacher>
+<name>Вінтоняк О.В.</name>
+<P>Вінтоняк</P>
+<I>Олег</I>
+<B>Васильович</B>
+<ID>811</ID>
+</teacher>
+<teacher>
+<name>Грабчук А.Б.</name>
+<P>Грабчук</P>
+<I>Андрій</I>
+<B>Богданович</B>
+<ID>150</ID>
+</teacher>
+<teacher>
+<name>Джапарідзе Г.Д.</name>
+<P>Джапарідзе</P>
+<I>Гіві</I>
+<B>Джемалович</B>
+<ID>2193</ID>
+</teacher>
+<teacher>
+<name>Захаркевич Т.М.</name>
+<P>Захаркевич</P>
+<I>Тетяна</I>
+<B>Михайлівна</B>
+<ID>225</ID>
+</teacher>
+<teacher>
+<name>Крижанівський В.Р.</name>
+<P>Крижанівський</P>
+<I>Володимир</I>
+<B>Романович</B>
+<ID>308</ID>
+</teacher>
+<teacher>
+<name>Михайленко Р.І.</name>
+<P>Михайленко</P>
+<I>Роман</I>
+<B>Іванович</B>
+<ID>2107</ID>
+</teacher>
+<teacher>
+<name>Тимкович В.Я.</name>
+<P>Тимкович</P>
+<I>Володимир</I>
+<B>Ярославович</B>
+<ID>2108</ID>
+</teacher>
+<teacher>
+<name>Улізько В.М.</name>
+<P>Улізько</P>
+<I>Віра</I>
+<B>Михайлівна</B>
+<ID>636</ID>
+</teacher>
+<teacher>
+<name>Шанковський А.З.</name>
+<P>Шанковський</P>
+<I>Андрій</I>
+<B>Зіновійович</B>
+<ID>685</ID>
+</teacher>
+</department>
+<department name="Філології та перекладу">
+<teacher>
+<name>Бойчук Н.І.</name>
+<P>Бойчук</P>
+<I>Наталія</I>
+<B>Іванівна</B>
+<ID>2165</ID>
+</teacher>
+<teacher>
+<name>Венгринюк М.І.</name>
+<P>Венгринюк</P>
+<I>Мирослава</I>
+<B>Іванівна</B>
+<ID>79</ID>
+</teacher>
+<teacher>
+<name>Глинянюк А.В.</name>
+<P>Глинянюк</P>
+<I>Аліна</I>
+<B>Василівна</B>
+<ID>2360</ID>
+</teacher>
+<teacher>
+<name>Гордій О.М.</name>
+<P>Гордій</P>
+<I>Оксана</I>
+<B>Мирославівна</B>
+<ID>147</ID>
+</teacher>
+<teacher>
+<name>Драгунова* В.В.</name>
+<P>Драгунова*</P>
+<I>Віра</I>
+<B>Валентинівна</B>
+<ID>2354</ID>
+</teacher>
+<teacher>
+<name>Каюк* І.Ф.</name>
+<P>Каюк*</P>
+<I>Ілона</I>
+<B>Федорівна</B>
+<ID>2293</ID>
+</teacher>
+<teacher>
+<name>Кісіль М.В.</name>
+<P>Кісіль</P>
+<I>Микола</I>
+<B>Васильович</B>
+<ID>2298</ID>
+</teacher>
+<teacher>
+<name>Клюфінська І.М.</name>
+<P>Клюфінська</P>
+<I>Ірина</I>
+<B>Михайлівна</B>
+<ID>269</ID>
+</teacher>
+<teacher>
+<name>Кобзей Н.В.</name>
+<P>Кобзей</P>
+<I>Наталія</I>
+<B>Василівна</B>
+<ID>1953</ID>
+</teacher>
+<teacher>
+<name>Ковальчук О.Я.</name>
+<P>Ковальчук</P>
+<I>Оксана</I>
+<B>Ярославівна</B>
+<ID>1029</ID>
+</teacher>
+<teacher>
+<name>Коржак З.З.</name>
+<P>Коржак</P>
+<I>Зоряна</I>
+<B>Зіновіївна</B>
+<ID>287</ID>
+</teacher>
+<teacher>
+<name>Крицак* О.О.</name>
+<P>Крицак*</P>
+<I>Оксана</I>
+<B>Олексіївна</B>
+<ID>2321</ID>
+</teacher>
+<teacher>
+<name>Лисак* Л.К.</name>
+<P>Лисак*</P>
+<I>Лариса</I>
+<B>Костянтинівна</B>
+<ID>2330</ID>
+</teacher>
+<teacher>
+<name>Литвин Н.Б.</name>
+<P>Литвин</P>
+<I>Наталія</I>
+<B>Богданівна</B>
+<ID>825</ID>
+</teacher>
+<teacher>
+<name>Мучка М.З.</name>
+<P>Мучка</P>
+<I>Мирослава</I>
+<B>Зіновіївна</B>
+<ID>433</ID>
+</teacher>
+<teacher>
+<name>Онушканич* І.В.</name>
+<P>Онушканич*</P>
+<I>Ірина</I>
+<B>Василівна</B>
+<ID>2151</ID>
+</teacher>
+<teacher>
+<name>Павлик В.І.</name>
+<P>Павлик</P>
+<I>Володимир</I>
+<B>Іванович</B>
+<ID>470</ID>
+</teacher>
+<teacher>
+<name>Паньків Т.І.</name>
+<P>Паньків</P>
+<I>Тетяна</I>
+<B>Іванівна</B>
+<ID>2103</ID>
+</teacher>
+<teacher>
+<name>Пристай* С.М.</name>
+<P>Пристай*</P>
+<I>Світлана</I>
+<B>Михайлівна</B>
+<ID>518</ID>
+</teacher>
+<teacher>
+<name>Ріба-Гринишин О.М.</name>
+<P>Ріба-Гринишин</P>
+<I>Оксана</I>
+<B>Михайлівна</B>
+<ID>536</ID>
+</teacher>
+<teacher>
+<name>Романенко Н.В.</name>
+<P>Романенко</P>
+<I>Наталія</I>
+<B>Валеріївна</B>
+<ID>543</ID>
+</teacher>
+<teacher>
+<name>Савчин Н.Б.</name>
+<P>Савчин</P>
+<I>Надія</I>
+<B>Богданівна</B>
+<ID>2152</ID>
+</teacher>
+<teacher>
+<name>Савчук Т.С.</name>
+<P>Савчук</P>
+<I>Тетяна</I>
+<B>Степанівна</B>
+<ID>609</ID>
+</teacher>
+<teacher>
+<name>Сокол Г.Р.</name>
+<P>Сокол</P>
+<I>Галина</I>
+<B>Романівна</B>
+<ID>595</ID>
+</teacher>
+<teacher>
+<name>Стахмич Ю.С.</name>
+<P>Стахмич</P>
+<I>Юлія</I>
+<B>Станіславівна</B>
+<ID>603</ID>
+</teacher>
+<teacher>
+<name>Судук І.І.</name>
+<P>Судук</P>
+<I>Ірина</I>
+<B>Ігорівна</B>
+<ID>615</ID>
+</teacher>
+<teacher>
+<name>Тимків Н.М.</name>
+<P>Тимків</P>
+<I>Надія</I>
+<B>Михайлівна</B>
+<ID>2295</ID>
+</teacher>
+<teacher>
+<name>Штогрин М.В.</name>
+<P>Штогрин</P>
+<I>Мар`яна</I>
+<B>Володимирівна</B>
+<ID>707</ID>
+</teacher>
+<teacher>
+<name>Янишин О.К.</name>
+<P>Янишин</P>
+<I>Ольга</I>
+<B>Каролівна</B>
+<ID>720</ID>
+</teacher>
+<teacher>
+<name>Ящеріцина* (пог.) Н.І.</name>
+<P>Ящеріцина* (пог.)</P>
+<I>Наталія</I>
+<B>Іванівна</B>
+<ID>1958</ID>
+</teacher>
+</department>
+<department name="Фінансів, обліку та оподаткування">
+<teacher>
+<name>Андрусів У.Я.</name>
+<P>Андрусів</P>
+<I>Уляна</I>
+<B>Ярославівна</B>
+<ID>2001</ID>
+</teacher>
+<teacher>
+<name>Витвицька У.Я.</name>
+<P>Витвицька</P>
+<I>Уляна</I>
+<B>Ярославівна</B>
+<ID>87</ID>
+</teacher>
+<teacher>
+<name>Гораль* Л.Т.</name>
+<P>Гораль*</P>
+<I>Ліліана</I>
+<B>Тарасівна</B>
+<ID>800</ID>
+</teacher>
+<teacher>
+<name>Горин* В.П.</name>
+<P>Горин*</P>
+<I>Володимир</I>
+<B>Петрович</B>
+<ID>2314</ID>
+</teacher>
+<teacher>
+<name>Долішня Т.І.</name>
+<P>Долішня</P>
+<I>Тетяна</I>
+<B>Іванівна</B>
+<ID>199</ID>
+</teacher>
+<teacher>
+<name>Зікрата Р.М.</name>
+<P>Зікрата</P>
+<I>Роксолана</I>
+<B>Михайлівна</B>
+<ID>2423</ID>
+</teacher>
+<teacher>
+<name>Король С.В.</name>
+<P>Король</P>
+<I>Світлана</I>
+<B>Василівна</B>
+<ID>801</ID>
+</teacher>
+<teacher>
+<name>Костюк У.З.</name>
+<P>Костюк</P>
+<I>Уляна</I>
+<B>Зіновіївна</B>
+<ID>294</ID>
+</teacher>
+<teacher>
+<name>Крихівська Н.О.</name>
+<P>Крихівська</P>
+<I>Наталія</I>
+<B>Олегівна</B>
+<ID>312</ID>
+</teacher>
+<teacher>
+<name>Маринчак Л.Р.</name>
+<P>Маринчак</P>
+<I>Лілія</I>
+<B>Романівна</B>
+<ID>383</ID>
+</teacher>
+<teacher>
+<name>Метеленко* Н.Г.</name>
+<P>Метеленко*</P>
+<I>Наталя</I>
+<B>Георгіївна</B>
+<ID>2431</ID>
+</teacher>
+<teacher>
+<name>Орищин Т.М.</name>
+<P>Орищин</P>
+<I>Тетяна</I>
+<B>Михайлівна</B>
+<ID>465</ID>
+</teacher>
+<teacher>
+<name>Попова* А.О.</name>
+<P>Попова*</P>
+<I>Алла</I>
+<B>Олександрівна</B>
+<ID>2432</ID>
+</teacher>
+<teacher>
+<name>Ромашко О.М.</name>
+<P>Ромашко</P>
+<I>Олександра</I>
+<B>Михайлівна</B>
+<ID>802</ID>
+</teacher>
+<teacher>
+<name>Степанюк О.С.</name>
+<P>Степанюк</P>
+<I>Ольга</I>
+<B>Сергіївна</B>
+<ID>608</ID>
+</teacher>
+<teacher>
+<name>Трохимець* О.І.</name>
+<P>Трохимець*</P>
+<I>Олена</I>
+<B>Іванівна</B>
+<ID>2334</ID>
+</teacher>
+<teacher>
+<name>Фадєєва І.Г.</name>
+<P>Фадєєва</P>
+<I>Ірина</I>
+<B>Георгіївна</B>
+<ID>638</ID>
+</teacher>
+<teacher>
+<name>Хома С.В.</name>
+<P>Хома</P>
+<I>Світлана</I>
+<B>Василівна</B>
+<ID>659</ID>
+</teacher>
+<teacher>
+<name>Чучук Ю.В.</name>
+<P>Чучук</P>
+<I>Юрій</I>
+<B>Володимирович</B>
+<ID>683</ID>
+</teacher>
+</department>
+</obj_list>
+<code>0</code>
+</psrozklad_export>

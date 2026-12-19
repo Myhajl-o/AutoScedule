@@ -7,11 +7,11 @@ import com.auto.schedule.model.UserData;
 import java.util.Map;
 
 /**
- * Отримує розклад студента з сервера «ПС-Розклад v.5.4».
+ * Отримує розклад студента з сервера «ПС-Розклад».
  *
- * <p>Запит формується за факультетом, курсом і групою студента. Якщо
- * {@link Student#faculty} містить назву факультету, вона автоматично
- * зіставляється з числовим id у формі сервера.</p>
+ * <p>Запит експорту формується в режимі {@code group} за назвою групи
+ * студента ({@code OBJ_name}). Дані факультету й курсу залишаються в
+ * профілі для вибору групи в інтерфейсі.</p>
  *
  * <p>Мережеві виклики не можна робити в головному потоці Android —
  * викликайте з фонового потоку.</p>
@@ -31,7 +31,7 @@ public class GetStudySchedule extends HttpSchedule {
     }
 
     Student student = (Student) data;
-    fields.put("faculty", resolveFaculty(url, student.faculty));
-    fields.putAll(student.scheduleParams());
+    fields.put("req_mode", MODE_GROUP);
+    fields.put("OBJ_name", student.group == null ? "" : student.group);
   }
 }

@@ -4,6 +4,15 @@ import com.auto.schedule.constants.Constants;
 import com.auto.schedule.model.Lesson;
 import com.auto.schedule.model.Schedule;
 
+import org.xml.sax.Attributes;
+import org.xml.sax.InputSource;
+import org.xml.sax.SAXException;
+import org.xml.sax.SAXParseException;
+import org.xml.sax.XMLReader;
+import org.xml.sax.helpers.DefaultHandler;
+
+import java.io.IOException;
+import java.io.StringReader;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZoneId;
@@ -12,15 +21,19 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import javax.xml.parsers.ParserConfigurationException;
+import javax.xml.parsers.SAXParserFactory;
+
 /**
- * Перетворює HTML-сторінку розкладу (ПС-Розклад v.5.4) у модель
- * {@link Schedule}.
+ * Перетворює XML-відповідь розкладу (ПС-Розклад, {@code psrozklad_export})
+ * у модель {@link Schedule}.
  *
  * <p>Сервер повертає розклад за запитаний діапазон дат, тому
  * {@link #creating(String)} групує заняття за датами і повертає
@@ -29,11 +42,11 @@ import java.util.regex.Pattern;
  *
  * <p>Розбір розділений на два кроки, як у діаграмі класів:</p>
  * <ol>
- *   <li>{@link #parsing(String)} — витягує з HTML пласкі записи: один рядок
- *       на непорожню клітинку таблиці (дата, день тижня, номер пари, час
- *       початку/кінця та HTML вмісту клітинки);</li>
- *   <li>{@link #forming(List)} — з кожного запису будує об'єкти {@link Lesson}
- *       (в одній клітинці сервера може бути дві пари для різних підгруп).</li>
+ *   <li>{@link #parsing(String)} — потоково читає XML (SAX) і витягує
+ *       пласкі записи по одному {@code <item>};</li>
+ *   <li>{@link #forming(List)} — з кожного запису будує {@link Lesson}:
+ *       дату й час бере з {@code date}/{@code lesson_time}, назву, тип,
+ *       аудиторію та позначку онлайн — із відповідних тегів.</li>
  * </ol>
  */
 public class CreateSchedule {
@@ -41,38 +54,23 @@ public class CreateSchedule {
   /** Розділювач полів у записі, який повертає {@link #parsing(String)}. */
   private static final char FIELD_SEPARATOR = '\t';
 
+  /** Кількість полів у записі {@link #parsing(String)}. */
+  private static final int RECORD_FIELDS = 9;
+
   private static final DateTimeFormatter DATE_FORMAT =
       DateTimeFormatter.ofPattern("dd.MM.yyyy");
 
-  private static final DateTimeFormatter TIME_FORMAT =
-      DateTimeFormatter.ofPattern("H:mm");
+  private static final Pattern LESSON_TIME = Pattern.compile(
+      "^\\s*(\\d{1,2})[:.](\\d{2})\\s*[-–—]\\s*(\\d{1,2})[:.](\\d{2})\\s*$");
 
-  /**
-   * Один прохід по HTML: або заголовок дня ({@code <h4>16.11.2026 ...</h4>}),
-   * або рядок таблиці з парою ({@code <tr><td>1</td><td>08:00<br>09:20</td>...}).
-   */
-  private static final Pattern DAY_OR_ROW = Pattern.compile(
-      "<h4>\\s*(\\d{2}\\.\\d{2}\\.\\d{4})\\s*<small>(.*?)</small>\\s*</h4>"
-          + "|<tr>\\s*<td>\\s*(\\d+)\\s*</td>"
-          + "\\s*<td>\\s*(\\d{1,2}:\\d{2})\\s*<br\\s*/?>\\s*(\\d{1,2}:\\d{2})\\s*</td>"
-          + "\\s*<td[^>]*class=\"[^\"]*\\brozklad-cell-text\\b[^\"]*\"[^>]*>(.*?)</td>\\s*</tr>",
-      Pattern.DOTALL | Pattern.CASE_INSENSITIVE);
+  /** Теги XML-відповіді CGI-експорту. */
+  private static final String ROOT_TAG = "psrozklad_export";
+  private static final String ITEM_TAG = "item";
+  private static final String CODE_TAG = "code";
+  private static final String ERROR_MESSAGE_TAG = "error_message";
 
-  private static final Pattern P_NAME = span("p_name");
-  private static final Pattern P_TYPE = span("p_type_name");
-  private static final Pattern P_TEACHER = span("t_name");
-  private static final Pattern P_ROOM = span("room_name");
-
-  /**
-   * Сервер друкує групу або потік у {@code gr2_name}, а для розкладу
-   * викладача — у {@code gr_name}. Приймаємо обидва варіанти.
-   */
-  private static final Pattern P_GROUP = span("gr(?:2)?_name");
-
-  /** Заголовок дня у відповіді сервера — ознака, що прийшов саме розклад. */
-  private static final Pattern DAY_HEADER = Pattern.compile(
-      "<h4>\\s*\\d{2}\\.\\d{2}\\.\\d{4}\\s*<small>",
-      Pattern.CASE_INSENSITIVE);
+  /** Код сервера «за запитом нічого не знайдено» — це не помилка, а порожній розклад. */
+  private static final String CODE_EMPTY = "-4";
 
   /** Заняття в межах дня впорядковуються за часом початку. */
   private static final Comparator<Lesson> BY_START = new Comparator<Lesson>() {
@@ -92,49 +90,68 @@ public class CreateSchedule {
   };
 
   /**
-   * Розбирає HTML у список записів вигляду
-   * {@code дата \t день \t номер \t початок \t кінець \t HTML клітинки}.
+   * Розбирає XML у список пласких записів {@code <item>}.
    *
-   * @param data HTML-сторінка розкладу
-   * @return записи в порядку появи на сторінці; порожні клітинки пропускаються
+   * <p>Порядок полів запису: дата, номер пари, час, назва, тип, аудиторія,
+   * група, викладач, ознака онлайн-заняття.</p>
+   *
+   * @param data XML-відповідь сервера
+   * @return записи в порядку XML; порожній список, якщо відповідь порожня
+   *         або сервер повідомив, що занять немає
+   * @throws IllegalStateException якщо XML некоректний, це не розклад або
+   *                               сервер повернув помилку
    */
   public List<String> parsing(String data) {
-    List<String> records = new ArrayList<>();
     if (data == null || data.trim().isEmpty()) {
-      return records;
+      return new ArrayList<>();
     }
 
-    String date = null;
-    String dayName = "";
-    Matcher matcher = DAY_OR_ROW.matcher(data);
-    while (matcher.find()) {
-      if (matcher.group(1) != null) {
-        // Заголовок дня: далі всі рядки до наступного заголовка належать йому.
-        date = matcher.group(1);
-        dayName = clean(matcher.group(2));
-        continue;
-      }
+    ScheduleXmlHandler handler = new ScheduleXmlHandler();
+    try {
+      SAXParserFactory factory = SAXParserFactory.newInstance();
+      setFeature(factory, "http://apache.org/xml/features/disallow-doctype-decl", true);
+      setFeature(factory, "http://xml.org/sax/features/external-general-entities", false);
+      setFeature(factory, "http://xml.org/sax/features/external-parameter-entities", false);
 
-      if (date == null) {
-        continue;
-      }
-
-      String cell = matcher.group(6);
-      if (cell == null || !P_NAME.matcher(cell).find()) {
-        // Порожня пара («вікно») — сервер віддає клітинку з одним пробілом.
-        continue;
-      }
-
-      records.add(record(date, dayName, matcher.group(3), matcher.group(4),
-          matcher.group(5), cell));
+      XMLReader reader = factory.newSAXParser().getXMLReader();
+      reader.setContentHandler(handler);
+      reader.setErrorHandler(handler);
+      // Рядок уже декодований із windows-1251 у Java String, тому прибираємо
+      // XML-декларацію, щоб парсер не намагався перекодувати текст.
+      reader.parse(new InputSource(new StringReader(withoutXmlDeclaration(data))));
+    } catch (ParserConfigurationException | SAXException | IOException e) {
+      throw new IllegalStateException("Не вдалося розібрати XML розкладу", e);
     }
-    return records;
+
+    if (!ROOT_TAG.equals(handler.rootTag)) {
+      throw new IllegalStateException(
+          "Сервер не повернув розклад — неочікуваний корінь XML");
+    }
+
+    String code = handler.code;
+    if (code != null && !code.isEmpty() && !"0".equals(code)) {
+      if (CODE_EMPTY.equals(code)) {
+        return new ArrayList<>();
+      }
+      String message = handler.errorMessage;
+      if (message == null || message.isEmpty()) {
+        message = "Сервер повернув помилку (код " + code + ")";
+      }
+      throw new IllegalStateException("Сервер не повернув розклад: " + message);
+    }
+    if ((code == null || code.isEmpty())
+        && handler.errorMessage != null && !handler.errorMessage.isEmpty()) {
+      throw new IllegalStateException(
+          "Сервер не повернув розклад: " + handler.errorMessage);
+    }
+
+    return handler.records;
   }
 
   /**
    * Будує заняття з записів, отриманих у {@link #parsing(String)}.
    *
-   * @param param записи у форматі {@code дата \t день \t номер \t початок \t кінець \t HTML}
+   * @param param записи у форматі, який повертає {@link #parsing(String)}
    * @return список занять; ніколи не {@code null}
    */
   public List<Lesson> forming(List<String> param) {
@@ -144,72 +161,85 @@ public class CreateSchedule {
     }
 
     ZoneId zone = Constants.UNIVERSITY_ZONE;
+    Map<String, Integer> occurrences = new LinkedHashMap<>();
     for (String raw : param) {
       if (raw == null || raw.isEmpty()) {
         continue;
       }
 
-      String[] fields = raw.split(String.valueOf(FIELD_SEPARATOR), 6);
-      if (fields.length < 6) {
+      String[] fields = raw.split(String.valueOf(FIELD_SEPARATOR), -1);
+      if (fields.length < RECORD_FIELDS) {
         continue;
       }
 
-      LocalDate day = parseDate(fields[0]);
+      String dateText = fields[0].trim();
+      LocalDate day = parseDate(dateText);
       if (day == null) {
         continue;
       }
 
-      ZonedDateTime startsAt = at(day, fields[3], zone);
-      ZonedDateTime endsAt = at(day, fields[4], zone);
-      List<String> blocks = splitCell(fields[5]);
-
-      for (int i = 0; i < blocks.size(); i++) {
-        String block = blocks.get(i);
-        String subject = spanText(P_NAME, block);
-        if (subject == null || subject.isEmpty()) {
-          continue;
-        }
-
-        String type = spanText(P_TYPE, block);
-        String room = spanText(P_ROOM, block);
-        String teacher = spanText(P_TEACHER, block);
-        String group = spanText(P_GROUP, block);
-        boolean remote = block.toLowerCase().contains("remote_work");
-
-        String id = day + "#" + fields[2] + "#" + (i + 1);
-        lessons.add(new Lesson(id, composeSubject(subject, type, room, remote),
-            startsAt, endsAt, group, teacher));
+      String subject = emptyToNull(fields[3]);
+      if (subject == null) {
+        continue;
       }
+
+      String number = emptyToNull(fields[1]);
+      if (number == null) {
+        number = "0";
+      }
+      String key = dateText + "#" + number;
+      Integer count = occurrences.get(key);
+      int ordinal = count == null ? 1 : count + 1;
+      occurrences.put(key, ordinal);
+
+      LocalTime[] times = parseLessonTime(fields[2]);
+      ZonedDateTime startsAt = times == null
+          ? null : day.atTime(times[0]).atZone(zone);
+      ZonedDateTime endsAt = times == null
+          ? null : day.atTime(times[1]).atZone(zone);
+
+      String type = emptyToNull(fields[4]);
+      String room = emptyToNull(fields[5]);
+      String group = emptyToNull(fields[6]);
+      String teacher = emptyToNull(fields[7]);
+      boolean remote = emptyToNull(fields[8]) != null;
+
+      lessons.add(new Lesson(key + "#" + ordinal,
+          composeSubject(subject, type, room, remote),
+          startsAt, endsAt, group, teacher));
     }
     return lessons;
   }
 
   /**
-   * Повний цикл: HTML → розклад за діапазон дат.
+   * Повний цикл: XML → розклад за діапазон дат.
    *
    * <p>Заняття групуються за датою; кожен елемент результату містить
    * заняття лише за один день. Дні впорядковані за датою, заняття в
    * межах дня — за часом початку.</p>
    *
-   * @param data HTML-сторінка розкладу
+   * @param data XML-відповідь розкладу
    * @return список днів; порожній список, якщо сервер не має занять
-   * @throws IllegalArgumentException якщо HTML порожній
-   * @throws IllegalStateException    якщо сервер повернув сторінку без розкладу
-   *                                  (зазвичай — неправильні параметри запиту)
+   * @throws IllegalArgumentException якщо XML порожній
+   * @throws IllegalStateException    якщо сервер повернув не розклад або
+   *                                  помилку (неправильні параметри запиту)
    */
   public List<Schedule> creating(String data) {
-    return groupByDay(readLessons(data));
+    if (data == null || data.trim().isEmpty()) {
+      throw new IllegalArgumentException("Сервер повернув порожню відповідь розкладу");
+    }
+    return groupByDay(forming(parsing(data)));
   }
 
   /**
-   * Повний цикл для конкретного дня: HTML → {@link Schedule} із заняттями
+   * Повний цикл для конкретного дня: XML → {@link Schedule} із заняттями
    * саме за вказану дату.
    *
-   * @param data HTML-сторінка розкладу
+   * @param data XML-відповідь розкладу
    * @param day  дата, за яку потрібні заняття
    * @return розклад із часом оновлення {@code now} та заняттями за {@code day}
-   * @throws IllegalArgumentException якщо HTML порожній або дата не задана
-   * @throws IllegalStateException    якщо сервер повернув сторінку без розкладу
+   * @throws IllegalArgumentException якщо XML порожній або дата не задана
+   * @throws IllegalStateException    якщо сервер повернув не розклад або помилку
    */
   public Schedule creating(String data, LocalDate day) {
     if (day == null) {
@@ -262,7 +292,7 @@ public class CreateSchedule {
   }
 
   // ------------------------------------------------------------------
-  // Внутрішнє: групування та перевірка відповіді
+  // Внутрішнє: групування
   // ------------------------------------------------------------------
 
   /**
@@ -297,79 +327,176 @@ public class CreateSchedule {
     return days;
   }
 
-  /**
-   * Перевіряє відповідь сервера й повертає всі заняття.
-   *
-   * @param data HTML-сторінка розкладу
-   * @return заняття, які вдалося розібрати
-   * @throws IllegalArgumentException якщо HTML порожній
-   * @throws IllegalStateException    якщо сервер повернув форму замість розкладу
-   */
-  private List<Lesson> readLessons(String data) {
-    if (data == null || data.trim().isEmpty()) {
-      throw new IllegalArgumentException("Сервер повернув порожню сторінку розкладу");
+  // ------------------------------------------------------------------
+  // Внутрішнє: розбір XML
+  // ------------------------------------------------------------------
+
+  private static void setFeature(SAXParserFactory factory, String feature, boolean value) {
+    try {
+      factory.setFeature(feature, value);
+    } catch (ParserConfigurationException | SAXException | RuntimeException ignored) {
+      // деякі реалізації SAX на Android не підтримують окремі feature
+    }
+  }
+
+  private static String withoutXmlDeclaration(String xml) {
+    String content = xml.trim();
+    if (content.startsWith("\uFEFF")) {
+      content = content.substring(1).trim();
+    }
+    if (content.startsWith("<?xml")) {
+      int end = content.indexOf("?>");
+      if (end >= 0) {
+        content = content.substring(end + 2).trim();
+      }
+    }
+    return content;
+  }
+
+  /** Потоково збирає поля кожного {@code <item>} та службові теги відповіді. */
+  private static final class ScheduleXmlHandler extends DefaultHandler {
+
+    final List<String> records = new ArrayList<>();
+    String rootTag;
+    String code;
+    String errorMessage;
+
+    private boolean inItem;
+    private String currentField;
+    private String outsideField;
+    private final StringBuilder text = new StringBuilder();
+    private final Map<String, String> item = new LinkedHashMap<>();
+
+    @Override
+    public void startElement(String uri, String localName, String qName, Attributes attributes) {
+      String tag = tagName(localName, qName);
+      if (rootTag == null) {
+        rootTag = tag;
+      }
+
+      if (ITEM_TAG.equals(tag) && !inItem) {
+        inItem = true;
+        currentField = null;
+        outsideField = null;
+        item.clear();
+        text.setLength(0);
+      } else if (inItem) {
+        currentField = tag;
+        text.setLength(0);
+      } else {
+        outsideField = (CODE_TAG.equals(tag) || ERROR_MESSAGE_TAG.equals(tag)) ? tag : null;
+        text.setLength(0);
+      }
     }
 
-    List<Lesson> lessons = forming(parsing(data));
-    if (lessons.isEmpty() && !DAY_HEADER.matcher(data).find()) {
-      // Сервер повернув форму введення замість розкладу.
-      throw new IllegalStateException(
-          "Сервер не повернув розклад — перевірте параметри запиту");
+    @Override
+    public void characters(char[] ch, int start, int length) {
+      if ((inItem && currentField != null) || (!inItem && outsideField != null)) {
+        text.append(ch, start, length);
+      }
     }
-    return lessons;
+
+    @Override
+    public void endElement(String uri, String localName, String qName) {
+      String tag = tagName(localName, qName);
+      if (ITEM_TAG.equals(tag) && inItem) {
+        addRecord();
+        inItem = false;
+        currentField = null;
+        item.clear();
+      } else if (inItem && tag.equals(currentField)) {
+        item.put(tag, normalize(text.toString()));
+        currentField = null;
+      } else if (!inItem && tag.equals(outsideField)) {
+        String value = normalize(text.toString());
+        if (CODE_TAG.equals(tag)) {
+          code = value;
+        } else if (ERROR_MESSAGE_TAG.equals(tag)) {
+          errorMessage = value;
+        }
+        outsideField = null;
+      }
+    }
+
+    @Override
+    public void error(SAXParseException e) throws SAXException {
+      throw e;
+    }
+
+    @Override
+    public void fatalError(SAXParseException e) throws SAXException {
+      throw e;
+    }
+
+    private void addRecord() {
+      String date = value("date");
+      String title = value("title");
+      if (date == null || title == null) {
+        return;
+      }
+
+      String number = value("lesson_number");
+      if (number == null) {
+        number = value("lesson_name");
+      }
+      if (number == null) {
+        number = "0";
+      }
+
+      String teacher = joinNonEmpty(value("teacher"), value("teachers_add"));
+      String online = value("online");
+
+      records.add(joinFields(
+          date,
+          number,
+          nullToEmpty(value("lesson_time")),
+          title,
+          nullToEmpty(value("type")),
+          nullToEmpty(value("room")),
+          nullToEmpty(value("group")),
+          nullToEmpty(teacher),
+          nullToEmpty(online)));
+    }
+
+    private String value(String tag) {
+      return emptyToNull(item.get(tag));
+    }
+
+    private static String joinNonEmpty(String first, String second) {
+      if (first == null) {
+        return second;
+      }
+      if (second == null) {
+        return first;
+      }
+      return first + ", " + second;
+    }
+
+    private static String joinFields(String... fields) {
+      StringBuilder result = new StringBuilder();
+      for (int i = 0; i < fields.length; i++) {
+        if (i > 0) {
+          result.append(FIELD_SEPARATOR);
+        }
+        result.append(fields[i] == null ? "" : fields[i]);
+      }
+      return result.toString();
+    }
+
+    private static String tagName(String localName, String qName) {
+      return localName != null && !localName.isEmpty() ? localName : qName;
+    }
   }
 
   // ------------------------------------------------------------------
-  // Внутрішнє: розбір HTML
+  // Внутрішнє: поля та час
   // ------------------------------------------------------------------
-
-  /** Патерн для {@code <span class="... className ...">значення</span>}. */
-  private static Pattern span(String className) {
-    return Pattern.compile(
-        "<span[^>]*class=\"[^\"]*\\b" + className + "\\b[^\"]*\"[^>]*>(.*?)</span>",
-        Pattern.DOTALL | Pattern.CASE_INSENSITIVE);
-  }
-
-  /**
-   * Ділить вміст клітинки на окремі заняття. Сервер розділяє пари в одній
-   * клітинці повторним {@code <span class="p_name">}, тому ріжемо саме по них.
-   * Префікс до першої назви (іконка та «дистанційно») приєднуємо до першого
-   * заняття, щоб не втратити позначку дистанційної форми.
-   */
-  private List<String> splitCell(String cell) {
-    List<String> blocks = new ArrayList<>();
-    List<Integer> starts = new ArrayList<>();
-
-    Matcher matcher = P_NAME.matcher(cell);
-    while (matcher.find()) {
-      starts.add(matcher.start());
-    }
-    if (starts.isEmpty()) {
-      return blocks;
-    }
-
-    for (int i = 0; i < starts.size(); i++) {
-      int from = i == 0 ? 0 : starts.get(i);
-      int to = i + 1 < starts.size() ? starts.get(i + 1) : cell.length();
-      blocks.add(cell.substring(from, to));
-    }
-    return blocks;
-  }
-
-  private String spanText(Pattern pattern, String html) {
-    Matcher matcher = pattern.matcher(html);
-    if (!matcher.find()) {
-      return null;
-    }
-    String value = clean(matcher.group(1));
-    return value.isEmpty() ? null : value;
-  }
 
   /**
    * {@link Lesson} не має окремих полів для типу заняття та аудиторії,
    * тому дописуємо їх у назву: {@code "Вища математика (Пр, 4.312.ауд.)"}.
    */
-  private String composeSubject(String subject, String type, String room, boolean remote) {
+  private static String composeSubject(String subject, String type, String room, boolean remote) {
     List<String> details = new ArrayList<>(2);
     if (type != null) {
       details.add(type);
@@ -383,47 +510,65 @@ public class CreateSchedule {
     if (details.isEmpty()) {
       return subject;
     }
-    return subject + " (" + String.join(", ", details) + ")";
+    return subject + " (" + join(details) + ")";
   }
 
-  /** Прибирає теги, HTML-сутності та зайві пробіли. */
-  private String clean(String value) {
+  private static String join(List<String> values) {
+    StringBuilder result = new StringBuilder();
+    for (String value : values) {
+      if (result.length() > 0) {
+        result.append(", ");
+      }
+      result.append(value);
+    }
+    return result.toString();
+  }
+
+  private static String normalize(String value) {
     if (value == null) {
       return "";
     }
-    String text = value.replaceAll("<[^>]*>", " ");
-    text = text.replace("&nbsp;", " ")
-        .replace("&amp;", "&")
-        .replace("&lt;", "<")
-        .replace("&gt;", ">")
-        .replace("&quot;", "\"")
-        .replace("&#39;", "'")
-        .replace("&apos;", "'");
-    return text.replaceAll("\\s+", " ").trim();
+    return value.replace('\u00A0', ' ').replaceAll("\\s+", " ").trim();
   }
 
-  private String record(String date, String dayName, String number,
-      String start, String end, String cell) {
-    String safeCell = cell.replace('\t', ' ').replace('\r', ' ').replace('\n', ' ');
-    return date + FIELD_SEPARATOR + dayName + FIELD_SEPARATOR + number
-        + FIELD_SEPARATOR + start + FIELD_SEPARATOR + end
-        + FIELD_SEPARATOR + safeCell;
+  private static String nullToEmpty(String value) {
+    return value == null ? "" : value;
   }
 
-  private LocalDate parseDate(String value) {
+  private static String emptyToNull(String value) {
+    if (value == null) {
+      return null;
+    }
+    String normalized = normalize(value);
+    return normalized.isEmpty() ? null : normalized;
+  }
+
+  private static LocalDate parseDate(String value) {
+    if (value == null || value.isEmpty()) {
+      return null;
+    }
     try {
-      return LocalDate.parse(value.trim(), DATE_FORMAT);
+      return LocalDate.parse(value, DATE_FORMAT);
     } catch (RuntimeException e) {
       return null;
     }
   }
 
-  private ZonedDateTime at(LocalDate day, String time, ZoneId zone) {
-    if (time == null || time.trim().isEmpty()) {
+  /** Розбирає {@code "08:00-09:20"} у пару часів; {@code null}, якщо формат інший. */
+  private static LocalTime[] parseLessonTime(String value) {
+    if (value == null) {
+      return null;
+    }
+    Matcher matcher = LESSON_TIME.matcher(value);
+    if (!matcher.matches()) {
       return null;
     }
     try {
-      return day.atTime(LocalTime.parse(time.trim(), TIME_FORMAT)).atZone(zone);
+      LocalTime start = LocalTime.of(
+          Integer.parseInt(matcher.group(1)), Integer.parseInt(matcher.group(2)));
+      LocalTime end = LocalTime.of(
+          Integer.parseInt(matcher.group(3)), Integer.parseInt(matcher.group(4)));
+      return new LocalTime[] {start, end};
     } catch (RuntimeException e) {
       return null;
     }

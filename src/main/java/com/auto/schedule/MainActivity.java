@@ -17,7 +17,6 @@ import android.view.ViewTreeObserver;
 import android.view.animation.LinearInterpolator;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
-import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -27,6 +26,10 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import com.auto.schedule.constants.Constants;
+import com.auto.schedule.data.GroupCourse;
+import com.auto.schedule.data.GroupSubgroup;
+import com.auto.schedule.data.ObjectListClient;
+import com.auto.schedule.data.ObjectListParser;
 import com.auto.schedule.data.RetrieveSchedule;
 import com.auto.schedule.data.ScheduleRange;
 import com.auto.schedule.data.Storage;
@@ -214,14 +217,39 @@ public class MainActivity extends Activity {
   private int facultySelection = -1;
   private final TextView[] courseButtons = new TextView[COURSE_VIEW_IDS.length];
   private int selectedCourse;
-  private EditText groupInput;
-  private EditText teacherNameInput;
+  private View subgroupSection;
+  private LinearLayout subgroupSelector;
+  private final List<Integer> subgroupOptions = new ArrayList<>();
+  private final List<TextView> subgroupButtons = new ArrayList<>();
+  private int selectedSubgroup;
+  private TextView groupField;
+  private ListPopupWindow groupPopup;
+  private ArrayAdapter<String> groupAdapter;
+  private final List<String> groupOptions = new ArrayList<>();
+  private List<String> facultyGroups = Collections.emptyList();
+  private List<String> facultyCourseGroups = Collections.emptyList();
+  private String selectedGroup;
+  private int groupRequestId;
+
+  private TextView departmentField;
+  private ListPopupWindow departmentPopup;
+  private ArrayAdapter<String> departmentAdapter;
+  private int departmentSelection = -1;
+  private TextView teacherField;
+  private ListPopupWindow teacherPopup;
+  private ArrayAdapter<String> teacherAdapter;
+  private final List<String> teacherOptions = new ArrayList<>();
+  private String selectedTeacher;
+  private String legacyTeacherName = "";
+  private int teacherRequestId;
+
   private View studentFields;
   private View teacherFields;
 
   /** Ідентифікатори факультетів у тому ж порядку, що й у списку. */
   private final List<String> facultyIds = new ArrayList<>();
   private final List<String> facultyNames = new ArrayList<>();
+  private final List<String> departmentNames = new ArrayList<>();
 
   /** Активна вкладка, день на вкладці «Розклад» і стан завантаження. */
   private Tab tab = Tab.DAY;
@@ -266,8 +294,11 @@ public class MainActivity extends Activity {
     roleStudent = findViewById(R.id.profile_role_student);
     roleTeacher = findViewById(R.id.profile_role_teacher);
     facultyField = findViewById(R.id.profile_faculty);
-    groupInput = findViewById(R.id.profile_group);
-    teacherNameInput = findViewById(R.id.profile_teacher_name);
+    subgroupSection = findViewById(R.id.profile_subgroup_section);
+    subgroupSelector = findViewById(R.id.profile_subgroup_selector);
+    groupField = findViewById(R.id.profile_group);
+    departmentField = findViewById(R.id.profile_department);
+    teacherField = findViewById(R.id.profile_teacher_name);
     studentFields = findViewById(R.id.profile_student_fields);
     teacherFields = findViewById(R.id.profile_teacher_fields);
 
@@ -1240,7 +1271,7 @@ public class MainActivity extends Activity {
   // Профіль користувача
   // ------------------------------------------------------------------
 
-  /** Готує перемикач ролі та список факультетів. */
+  /** Готує перемикач ролі, випадаючі списки та вибір курсу. */
   private void setupProfileForm() {
     roleStudent.setOnClickListener(new View.OnClickListener() {
       @Override
@@ -1273,53 +1304,131 @@ public class MainActivity extends Activity {
       facultyNames.add(entry.getValue());
     }
 
-    facultyAdapter = new ArrayAdapter<>(this,
-        R.layout.item_faculty_spinner, facultyNames);
-    facultyAdapter.setDropDownViewResource(R.layout.item_faculty_spinner);
+    departmentNames.clear();
+    departmentNames.addAll(Constants.DEPARTMENTS);
 
-    facultyPopup = new ListPopupWindow(this);
-    facultyPopup.setAdapter(facultyAdapter);
-    facultyPopup.setAnchorView(facultyField);
-    facultyPopup.setModal(true);
-    facultyPopup.setInputMethodMode(ListPopupWindow.INPUT_METHOD_NOT_NEEDED);
-    facultyPopup.setDropDownGravity(Gravity.START);
-    facultyPopup.setVerticalOffset(dp(4));
-    facultyPopup.setBackgroundDrawable(getDrawable(R.drawable.bg_faculty_popup));
-    facultyPopup.setOnItemClickListener(new AdapterView.OnItemClickListener() {
+    facultyAdapter = createDropDownAdapter(facultyNames);
+    facultyPopup = createDropDown(facultyField, facultyAdapter,
+        new DropDownSelection() {
+          @Override
+          public void onSelected(int position) {
+            selectFaculty(position);
+          }
+        });
+
+    groupAdapter = createDropDownAdapter(groupOptions);
+    groupPopup = createDropDown(groupField, groupAdapter,
+        new DropDownSelection() {
+          @Override
+          public void onSelected(int position) {
+            selectGroup(position);
+          }
+        });
+
+    departmentAdapter = createDropDownAdapter(departmentNames);
+    departmentPopup = createDropDown(departmentField, departmentAdapter,
+        new DropDownSelection() {
+          @Override
+          public void onSelected(int position) {
+            selectDepartment(position);
+          }
+        });
+
+    teacherAdapter = createDropDownAdapter(teacherOptions);
+    teacherPopup = createDropDown(teacherField, teacherAdapter,
+        new DropDownSelection() {
+          @Override
+          public void onSelected(int position) {
+            selectTeacher(position);
+          }
+        });
+  }
+
+  /** Колбек вибору пункту у випадаючому списку. */
+  private interface DropDownSelection {
+    void onSelected(int position);
+  }
+
+  private ArrayAdapter<String> createDropDownAdapter(List<String> items) {
+    ArrayAdapter<String> adapter = new ArrayAdapter<>(this,
+        R.layout.item_faculty_spinner, items);
+    adapter.setDropDownViewResource(R.layout.item_faculty_spinner);
+    return adapter;
+  }
+
+  /** Створює список під полем; порожній або вимкнений список не відкривається. */
+  private ListPopupWindow createDropDown(final TextView anchor,
+      final ArrayAdapter<String> adapter, final DropDownSelection selection) {
+    final ListPopupWindow popup = new ListPopupWindow(this);
+    popup.setAdapter(adapter);
+    popup.setAnchorView(anchor);
+    popup.setModal(true);
+    popup.setInputMethodMode(ListPopupWindow.INPUT_METHOD_NOT_NEEDED);
+    popup.setDropDownGravity(Gravity.START);
+    popup.setVerticalOffset(dp(4));
+    popup.setBackgroundDrawable(getDrawable(R.drawable.bg_faculty_popup));
+    popup.setOnItemClickListener(new AdapterView.OnItemClickListener() {
       @Override
       public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
-        selectFaculty(position);
+        popup.dismiss();
+        selection.onSelected(position);
       }
     });
-
-    facultyField.setOnClickListener(new View.OnClickListener() {
+    anchor.setOnClickListener(new View.OnClickListener() {
       @Override
       public void onClick(View view) {
-        showFacultyPopup();
+        showDropDown(popup, anchor, adapter);
       }
     });
+    return popup;
   }
 
   /** Показує список під полем; висота — 75% усіх пунктів. */
-  private void showFacultyPopup() {
-    int width = facultyField.getWidth();
+  private void showDropDown(ListPopupWindow popup, TextView anchor,
+      ArrayAdapter<String> adapter) {
+    if (!anchor.isEnabled() || adapter.getCount() == 0) {
+      return;
+    }
+    int width = anchor.getWidth();
     if (width <= 0) {
       return;
     }
-    facultyPopup.setWidth(width);
-    facultyPopup.setHeight(facultyDropDownHeight(facultyAdapter, width));
-    facultyPopup.show();
+    popup.setWidth(width);
+    popup.setHeight(dropDownHeight(adapter, anchor, width));
+    popup.show();
   }
 
-  /** Запам'ятовує вибраний факультет і показує його в полі. */
+  /** Висота списку — висота перших 75% пунктів, решта прокручується. */
+  private int dropDownHeight(ArrayAdapter<String> adapter, TextView anchor, int width) {
+    int visible = Math.max(1, Math.round(adapter.getCount() * 0.75f));
+    int total = 0;
+    int widthSpec = View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY);
+    int heightSpec = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED);
+    ViewGroup parent = (ViewGroup) anchor.getParent();
+    for (int position = 0; position < visible; position++) {
+      View item = adapter.getView(position, null, parent);
+      item.measure(widthSpec, heightSpec);
+      total += item.getMeasuredHeight();
+    }
+    return Math.max(1, total);
+  }
+
+  /** Виставляє візуально й логічно доступність поля зі списком. */
+  private void setFieldEnabled(TextView field, boolean enabled) {
+    field.setEnabled(enabled);
+    field.setAlpha(enabled ? 1f : 0.5f);
+  }
+
+  /** Запам'ятовує вибраний факультет і завантажує його групи. */
   private void selectFaculty(int position) {
     if (position < 0 || position >= facultyNames.size()) {
       return;
     }
     setFacultySelection(position);
-    if (facultyPopup != null) {
+    if (facultyPopup != null && facultyPopup.isShowing()) {
       facultyPopup.dismiss();
     }
+    loadGroupsForFaculty(facultyNames.get(position), null);
   }
 
   /** Виставляє факультет за індексом у списку; -1 — показати підказку. */
@@ -1333,19 +1442,317 @@ public class MainActivity extends Activity {
     facultyField.setText(facultyNames.get(position));
   }
 
-  /** Висота списку — висота перших 75% пунктів, решта прокручується. */
-  private int facultyDropDownHeight(ArrayAdapter<String> adapter, int width) {
-    int visible = Math.max(1, Math.round(adapter.getCount() * 0.75f));
-    int total = 0;
-    int widthSpec = View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY);
-    int heightSpec = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED);
-    ViewGroup parent = (ViewGroup) facultyField.getParent();
-    for (int position = 0; position < visible; position++) {
-      View item = adapter.getView(position, null, parent);
-      item.measure(widthSpec, heightSpec);
-      total += item.getMeasuredHeight();
+  /** Запам'ятовує вибрану кафедру і завантажує її викладачів. */
+  private void selectDepartment(int position) {
+    if (position < 0 || position >= departmentNames.size()) {
+      return;
     }
-    return Math.max(1, total);
+    setDepartmentSelection(position);
+    if (departmentPopup != null && departmentPopup.isShowing()) {
+      departmentPopup.dismiss();
+    }
+    loadTeachersForDepartment(departmentNames.get(position), null);
+  }
+
+  /** Виставляє кафедру за індексом у списку; -1 — показати підказку. */
+  private void setDepartmentSelection(int position) {
+    if (position < 0 || position >= departmentNames.size()) {
+      departmentSelection = -1;
+      departmentField.setText(R.string.department_placeholder);
+      return;
+    }
+    departmentSelection = position;
+    departmentField.setText(departmentNames.get(position));
+  }
+
+  /** Запам'ятовує вибрану групу. */
+  private void selectGroup(int position) {
+    if (position < 0 || position >= groupOptions.size()) {
+      return;
+    }
+    selectedGroup = groupOptions.get(position);
+    groupField.setText(selectedGroup);
+  }
+
+  /** Запам'ятовує вибраного викладача. */
+  private void selectTeacher(int position) {
+    if (position < 0 || position >= teacherOptions.size()) {
+      return;
+    }
+    selectedTeacher = teacherOptions.get(position);
+    legacyTeacherName = "";
+    teacherField.setText(selectedTeacher);
+  }
+
+  /**
+   * Завантажує перелік груп із сервера та залишає лише групи вибраного
+   * факультету. Весь XML існує тільки локально під час розбору.
+   */
+  private void loadGroupsForFaculty(final String facultyName, final String groupToSelect) {
+    final int requestId = ++groupRequestId;
+    final int subgroupToSelect = GroupSubgroup.subgroupOf(groupToSelect);
+    facultyGroups = Collections.emptyList();
+    facultyCourseGroups = Collections.emptyList();
+    resetSubgroupSelector();
+    groupOptions.clear();
+    groupAdapter.notifyDataSetChanged();
+    selectedGroup = null;
+    groupField.setText(R.string.loading_groups);
+    setFieldEnabled(groupField, false);
+
+    new Thread(new Runnable() {
+      @Override
+      public void run() {
+        try {
+          String xml = new ObjectListClient().fetchGroups();
+          final List<String> groups =
+              ObjectListParser.groupsForDepartment(xml, facultyName);
+          xml = null;
+          runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+              if (requestId != groupRequestId
+                  || facultySelection < 0
+                  || !facultyName.equals(facultyNames.get(facultySelection))) {
+                return;
+              }
+              facultyGroups = groups;
+              selectedSubgroup = subgroupToSelect;
+              applyCourseFilter(groupToSelect);
+            }
+          });
+        } catch (final RuntimeException e) {
+          runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+              if (requestId != groupRequestId) {
+                return;
+              }
+              facultyGroups = Collections.emptyList();
+              facultyCourseGroups = Collections.emptyList();
+              resetSubgroupSelector();
+              groupOptions.clear();
+              groupAdapter.notifyDataSetChanged();
+              selectedGroup = null;
+              groupField.setText(R.string.groups_load_failed);
+              setFieldEnabled(groupField, false);
+              toast(getString(R.string.groups_load_failed));
+            }
+          });
+        }
+      }
+    }, "load-groups").start();
+  }
+
+  /**
+   * Наповнює список підгруп і груп відповідно до вибраного курсу. Повний
+   * перелік груп факультету залишається лише на час роботи з цим факультетом.
+   */
+  private void applyCourseFilter(String groupToSelect) {
+    groupOptions.clear();
+    if (facultyGroups.isEmpty()) {
+      facultyCourseGroups = Collections.emptyList();
+      resetSubgroupSelector();
+      selectedGroup = null;
+      groupAdapter.notifyDataSetChanged();
+      groupField.setText(R.string.groups_empty);
+      setFieldEnabled(groupField, false);
+      return;
+    }
+
+    facultyCourseGroups = GroupCourse.filterByCourse(facultyGroups, selectedCourse,
+        LocalDate.now(Constants.UNIVERSITY_ZONE));
+    syncSubgroupOptions(GroupSubgroup.availableSubgroups(facultyCourseGroups));
+    applyGroupFilter(groupToSelect);
+  }
+
+  /**
+   * Показує вибір підгруп, лише якщо серед груп курсу є більше однієї
+   * підгрупи. Якщо залишилася тільки одна підгрупа — блок ховається.
+   */
+  private void syncSubgroupOptions(List<Integer> available) {
+    subgroupSelector.removeAllViews();
+    subgroupOptions.clear();
+    subgroupButtons.clear();
+
+    if (available == null || available.size() <= 1) {
+      selectedSubgroup = 0;
+      subgroupSection.setVisibility(View.GONE);
+      return;
+    }
+
+    subgroupOptions.addAll(available);
+    if (selectedSubgroup != 0 && !subgroupOptions.contains(selectedSubgroup)) {
+      selectedSubgroup = 0;
+    }
+    subgroupSection.setVisibility(View.VISIBLE);
+
+    for (int i = 0; i < subgroupOptions.size(); i++) {
+      final int subgroup = subgroupOptions.get(i);
+      TextView button = (TextView) getLayoutInflater().inflate(
+          R.layout.item_subgroup_number, subgroupSelector, false);
+      button.setText(String.valueOf(subgroup));
+      button.setSelected(selectedSubgroup == subgroup);
+      button.setOnClickListener(new View.OnClickListener() {
+        @Override
+        public void onClick(View view) {
+          selectSubgroup(subgroup);
+        }
+      });
+      subgroupSelector.addView(button);
+      subgroupButtons.add(button);
+    }
+  }
+
+  /** Ховає та очищає вибір підгруп. */
+  private void resetSubgroupSelector() {
+    subgroupOptions.clear();
+    subgroupButtons.clear();
+    subgroupSelector.removeAllViews();
+    selectedSubgroup = 0;
+    subgroupSection.setVisibility(View.GONE);
+  }
+
+  /** Вибирає підгрупу; повторний клік залишає вибір активним. */
+  private void selectSubgroup(int subgroup) {
+    if (subgroup <= 0 || selectedSubgroup == subgroup) {
+      return;
+    }
+    selectedSubgroup = subgroup;
+    updateSubgroupSelection();
+    applyGroupFilter(selectedGroup);
+  }
+
+  /** Підсвічує вибрану цифру підгрупи. */
+  private void updateSubgroupSelection() {
+    for (int i = 0; i < subgroupButtons.size(); i++) {
+      subgroupButtons.get(i).setSelected(subgroupOptions.get(i) == selectedSubgroup);
+    }
+  }
+
+  /** Фільтрує групи курсу за вибраною підгрупою та оновлює список груп. */
+  private void applyGroupFilter(String groupToSelect) {
+    groupOptions.clear();
+
+    if (facultyGroups.isEmpty()) {
+      selectedGroup = null;
+      groupAdapter.notifyDataSetChanged();
+      groupField.setText(R.string.groups_empty);
+      setFieldEnabled(groupField, false);
+      return;
+    }
+    if (facultyCourseGroups.isEmpty()) {
+      selectedGroup = null;
+      groupAdapter.notifyDataSetChanged();
+      groupField.setText(R.string.groups_empty_for_course);
+      setFieldEnabled(groupField, false);
+      return;
+    }
+
+    List<String> filtered = GroupSubgroup.filterBySubgroup(
+        facultyCourseGroups, selectedSubgroup);
+    groupOptions.addAll(filtered);
+    groupAdapter.notifyDataSetChanged();
+
+    if (groupOptions.isEmpty()) {
+      selectedGroup = null;
+      groupField.setText(R.string.groups_empty_for_course);
+      setFieldEnabled(groupField, false);
+      return;
+    }
+
+    setFieldEnabled(groupField, true);
+    if (groupToSelect != null && groupOptions.contains(groupToSelect)) {
+      selectedGroup = groupToSelect;
+      groupField.setText(groupToSelect);
+    } else if (selectedGroup != null && groupOptions.contains(selectedGroup)) {
+      groupField.setText(selectedGroup);
+    } else {
+      selectedGroup = null;
+      groupField.setText(R.string.group_placeholder);
+    }
+  }
+
+  /**
+   * Завантажує перелік викладачів із сервера та залишає лише викладачів
+   * вибраної кафедри. XML не зберігається після розбору.
+   */
+  private void loadTeachersForDepartment(final String departmentName,
+      final String teacherToSelect) {
+    final int requestId = ++teacherRequestId;
+    teacherOptions.clear();
+    teacherAdapter.notifyDataSetChanged();
+    selectedTeacher = null;
+    legacyTeacherName = "";
+    teacherField.setText(R.string.loading_teachers);
+    setFieldEnabled(teacherField, false);
+
+    new Thread(new Runnable() {
+      @Override
+      public void run() {
+        try {
+          String xml = new ObjectListClient().fetchTeachers();
+          final List<String> teachers =
+              ObjectListParser.teachersForDepartment(xml, departmentName);
+          xml = null;
+          runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+              if (requestId != teacherRequestId
+                  || departmentSelection < 0
+                  || !departmentName.equals(departmentNames.get(departmentSelection))) {
+                return;
+              }
+              teacherOptions.clear();
+              teacherOptions.addAll(teachers);
+              teacherAdapter.notifyDataSetChanged();
+              if (teacherOptions.isEmpty()) {
+                teacherField.setText(R.string.teachers_empty);
+                setFieldEnabled(teacherField, false);
+                return;
+              }
+              setFieldEnabled(teacherField, true);
+              if (teacherToSelect != null && teacherOptions.contains(teacherToSelect)) {
+                selectedTeacher = teacherToSelect;
+                teacherField.setText(teacherToSelect);
+              } else {
+                selectedTeacher = null;
+                teacherField.setText(R.string.teacher_placeholder);
+              }
+            }
+          });
+        } catch (final RuntimeException e) {
+          runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+              if (requestId != teacherRequestId) {
+                return;
+              }
+              teacherOptions.clear();
+              teacherAdapter.notifyDataSetChanged();
+              selectedTeacher = null;
+              teacherField.setText(R.string.teachers_load_failed);
+              setFieldEnabled(teacherField, false);
+              toast(getString(R.string.teachers_load_failed));
+            }
+          });
+        }
+      }
+    }, "load-teachers").start();
+  }
+
+  /** Закриває всі відкриті випадаючі списки профілю. */
+  private void dismissPopups() {
+    dismissPopup(facultyPopup);
+    dismissPopup(groupPopup);
+    dismissPopup(departmentPopup);
+    dismissPopup(teacherPopup);
+  }
+
+  private static void dismissPopup(ListPopupWindow popup) {
+    if (popup != null && popup.isShowing()) {
+      popup.dismiss();
+    }
   }
 
   /** Перемикає роль студента або викладача. */
@@ -1354,9 +1761,7 @@ public class MainActivity extends Activity {
       return;
     }
     teacherSelected = teacher;
-    if (facultyPopup != null && facultyPopup.isShowing()) {
-      facultyPopup.dismiss();
-    }
+    dismissPopups();
     updateRoleFields();
   }
 
@@ -1364,18 +1769,54 @@ public class MainActivity extends Activity {
   private void fillProfileForm() {
     teacherSelected = data instanceof Teacher;
     selectedCourse = 0;
+    selectedGroup = null;
+    selectedTeacher = null;
+    legacyTeacherName = "";
+    facultyGroups = Collections.emptyList();
+    facultyCourseGroups = Collections.emptyList();
+    resetSubgroupSelector();
+    groupOptions.clear();
+    teacherOptions.clear();
+    // Нові запити скасовують відповіді попередніх, що ще в дорозі.
+    groupRequestId++;
+    teacherRequestId++;
 
     if (teacherSelected) {
       String name = ((Teacher) data).name;
-      teacherNameInput.setText(name == null ? "" : name);
+      legacyTeacherName = name == null ? "" : name.trim();
+      setFacultySelection(-1);
+      setDepartmentSelection(-1);
+      groupField.setText(R.string.group_placeholder);
+      setFieldEnabled(groupField, false);
+      teacherField.setText(legacyTeacherName.isEmpty()
+          ? getString(R.string.teacher_placeholder) : legacyTeacherName);
+      setFieldEnabled(teacherField, false);
     } else if (data instanceof Student) {
       Student student = (Student) data;
       int index = facultyIds.indexOf(student.faculty == null ? null : student.faculty.trim());
       setFacultySelection(index);
       selectedCourse = parseCourse(student.studyYear);
-      groupInput.setText(student.group == null ? "" : student.group);
+      setDepartmentSelection(-1);
+      teacherField.setText(R.string.teacher_placeholder);
+      setFieldEnabled(teacherField, false);
+      if (index >= 0) {
+        loadGroupsForFaculty(facultyNames.get(index),
+            student.group == null ? null : student.group.trim());
+      } else {
+        groupField.setText(R.string.group_placeholder);
+        setFieldEnabled(groupField, false);
+      }
+    } else {
+      setFacultySelection(-1);
+      setDepartmentSelection(-1);
+      groupField.setText(R.string.group_placeholder);
+      setFieldEnabled(groupField, false);
+      teacherField.setText(R.string.teacher_placeholder);
+      setFieldEnabled(teacherField, false);
     }
 
+    groupAdapter.notifyDataSetChanged();
+    teacherAdapter.notifyDataSetChanged();
     updateCourseSelection();
     updateRoleFields();
   }
@@ -1387,6 +1828,9 @@ public class MainActivity extends Activity {
     }
     selectedCourse = course;
     updateCourseSelection();
+    if (!facultyGroups.isEmpty()) {
+      applyCourseFilter(selectedGroup);
+    }
   }
 
   /** Підсвічує вибрану цифру курсу; якщо курс не вибрано — жодна не активна. */
@@ -1422,15 +1866,16 @@ public class MainActivity extends Activity {
     final UserData entered;
 
     if (teacherSelected) {
-      String name = teacherNameInput.getText().toString().trim();
+      String name = selectedTeacher != null ? selectedTeacher : legacyTeacherName;
+      name = name == null ? "" : name.trim();
       if (name.isEmpty()) {
-        toast(getString(R.string.msg_teacher_name_required));
+        toast(getString(R.string.msg_teacher_required));
         return;
       }
       entered = new Teacher(name);
     } else {
       int position = facultySelection;
-      String group = groupInput.getText().toString().trim();
+      String group = selectedGroup == null ? "" : selectedGroup.trim();
 
       if (position < 0) {
         toast(getString(R.string.faculty_placeholder));
@@ -1438,6 +1883,10 @@ public class MainActivity extends Activity {
       }
       if (selectedCourse == 0) {
         toast(getString(R.string.msg_course_required));
+        return;
+      }
+      if (subgroupOptions.size() > 1 && selectedSubgroup == 0) {
+        toast(getString(R.string.msg_subgroup_required));
         return;
       }
       if (group.isEmpty()) {
@@ -1476,9 +1925,8 @@ public class MainActivity extends Activity {
     dayDate = defaultDayDate();
     Storage.clearSchedule(this);
 
-    // Показуємо збережений варіант: група зберігається так, як її ввів
-    // користувач.
-    fillProfileForm();
+    // Форма вже показує щойно збережені дані, тому не перезаповнюємо її
+    // (це скинуло б вибрану кафедру й зайве перезавантажило б списки).
     renderTab();
     toast(getString(R.string.msg_data_saved));
     refreshSchedule(false);
@@ -1607,9 +2055,7 @@ public class MainActivity extends Activity {
   @Override
   protected void onDestroy() {
     stopRefreshAnimation();
-    if (facultyPopup != null && facultyPopup.isShowing()) {
-      facultyPopup.dismiss();
-    }
+    dismissPopups();
     if (periodPopup != null && periodPopup.isShowing()) {
       periodPopup.dismiss();
     }
