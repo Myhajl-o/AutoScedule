@@ -78,6 +78,9 @@
   <string name="notification_channel_name">Нагадування про пари</string>
   <string name="notification_channel_description">Повідомлення за 10 хвилин до початку пари</string>
   <string name="notification_title">Нагадування про пару</string>
+  <string name="reminder_subject_fallback">Пара</string>
+  <string name="reminder_text">Через %1$d хв: %2$s о %3$s</string>
+  <string name="reminder_group">Група: %1$s</string>
 
   <!-- Календар: період і вибір діапазону. -->
   <string name="calendar_period_label">Період:</string>

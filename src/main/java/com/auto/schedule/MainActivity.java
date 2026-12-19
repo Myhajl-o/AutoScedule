@@ -44,6 +44,7 @@ import com.auto.schedule.model.Student;
 import com.auto.schedule.model.Teacher;
 import com.auto.schedule.model.UserData;
 import com.auto.schedule.reminder.ReminderReceiver;
+import com.auto.schedule.settings.AppLocale;
 import com.auto.schedule.settings.Language;
 import com.auto.schedule.settings.SettingsStore;
 import com.auto.schedule.settings.ThemeMode;
@@ -83,19 +84,11 @@ public class MainActivity extends Activity {
   private static final DateTimeFormatter STAMP_FORMAT =
       DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm");
 
-  private static final Locale UKRAINIAN = new Locale("uk", "UA");
-
-  private static final DateTimeFormatter WEEKDAY_FORMAT =
-      DateTimeFormatter.ofPattern("EEEE", UKRAINIAN);
-
   private static final DateTimeFormatter DAY_NUMBER_FORMAT =
       DateTimeFormatter.ofPattern("dd");
 
   private static final DateTimeFormatter TIME_FORMAT =
       DateTimeFormatter.ofPattern("HH:mm");
-
-  private static final DateTimeFormatter MONTH_FORMAT =
-      DateTimeFormatter.ofPattern("LLLL", UKRAINIAN);
 
   /** Часи, які показуються завжди, навіть якщо пари немає. */
   private static final LocalTime[] FIXED_TIMES = {
@@ -264,8 +257,8 @@ public class MainActivity extends Activity {
   private boolean settingsOpen;
 
   /**
-   * Застосовує збережену тему до конфігурації контексту, щоб ресурси
-   * {@code values-night} (зокрема кольори) підхоплювалися без зміни
+   * Застосовує збережену тему та мову до конфігурації контексту: ресурси
+   * {@code values-night} і {@code values-en} підхоплюються без зміни
    * наявних макетів і фонів.
    */
   @Override
@@ -279,6 +272,7 @@ public class MainActivity extends Activity {
         ? Configuration.UI_MODE_NIGHT_YES
         : Configuration.UI_MODE_NIGHT_NO;
     config.uiMode = (config.uiMode & ~Configuration.UI_MODE_NIGHT_MASK) | nightMode;
+    config = AppLocale.apply(config, SettingsStore.getLanguage(newBase));
     super.attachBaseContext(newBase.createConfigurationContext(config));
   }
 
@@ -678,6 +672,7 @@ public class MainActivity extends Activity {
     screenProfile.setVisibility(View.GONE);
     screenSettings.setVisibility(View.VISIBLE);
     bottomNav.setVisibility(View.GONE);
+    renderScheduleStatus();
   }
 
   /** Закриває налаштування і повертає активну вкладку з нижньою навігацією. */
@@ -695,7 +690,7 @@ public class MainActivity extends Activity {
         renderCalendar();
         break;
       case PROFILE:
-        renderProfile();
+        renderScheduleStatus();
         break;
       default:
         renderDay();
@@ -704,7 +699,8 @@ public class MainActivity extends Activity {
   }
 
   private void renderDay() {
-    dayWeekday.setText(capitalize(WEEKDAY_FORMAT.format(dayDate)));
+    dayWeekday.setText(capitalize(
+        DateTimeFormatter.ofPattern("EEEE", currentLocale()).format(dayDate)));
     dayNumber.setText(DAY_NUMBER_FORMAT.format(dayDate));
 
     dayContainer.removeAllViews();
@@ -1000,7 +996,7 @@ public class MainActivity extends Activity {
     });
   }
 
-  private void renderProfile() {
+  private void renderScheduleStatus() {
     draving();
     profileInfo.setText(statusText);
   }
@@ -1243,7 +1239,7 @@ public class MainActivity extends Activity {
   private void addMonth(LinearLayout container, YearMonth month,
       Set<LocalDate> lessonDays, LocalDate today, boolean pickerMode) {
     TextView title = new TextView(this);
-    title.setText(MONTH_FORMAT.format(month));
+    title.setText(DateTimeFormatter.ofPattern("LLLL", currentLocale()).format(month));
     title.setTextColor(getColor(R.color.text_on_button));
     title.setTextSize(24f);
     title.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
@@ -1429,7 +1425,14 @@ public class MainActivity extends Activity {
       public void onClick(View view) {
         Language next = SettingsStore.getLanguage(MainActivity.this).toggle();
         SettingsStore.setLanguage(MainActivity.this, next);
-        updateLanguageButton(languageButton, next);
+        if (SettingsStore.isNotificationsEnabled(MainActivity.this)) {
+          // Переплановуємо майбутні нагадування, щоб їхній текст теж
+          // відповідав вибраній мові.
+          ReminderReceiver.setNotificationsEnabled(MainActivity.this, true);
+        }
+        // Перестворюємо Activity, щоб усі ресурси інтерфейсу
+        // перечиталися новою мовою; стан налаштувань збережеться.
+        MainActivity.this.recreate();
       }
     });
   }
@@ -2297,12 +2300,17 @@ public class MainActivity extends Activity {
     return Math.round(value * getResources().getDisplayMetrics().density);
   }
 
-  /** Перша літера велика: {@code субота} → {@code Субота}. */
-  private static String capitalize(String value) {
+  /** @return локаль інтерфейсу відповідно до вибраної мови */
+  private Locale currentLocale() {
+    return AppLocale.localeFor(SettingsStore.getLanguage(this));
+  }
+
+  /** Перша літера велика: {@code субота} → {@code Субота} / {@code monday} → {@code Monday}. */
+  private String capitalize(String value) {
     if (value == null || value.isEmpty()) {
       return value;
     }
-    return value.substring(0, 1).toUpperCase(UKRAINIAN) + value.substring(1);
+    return value.substring(0, 1).toUpperCase(currentLocale()) + value.substring(1);
   }
 
   private static Tab parseTab(String value) {

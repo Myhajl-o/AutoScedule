@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app_name">IFNTUNG Schedule</string>
+
+  <string name="header_logo_description">IFNTUNG logo</string>
+
+  <string name="tab_day">Schedule</string>
+  <string name="tab_calendar">Calendar</string>
+  <string name="tab_profile">Profile</string>
+
+  <string name="action_refresh">Refresh schedule</string>
+
+  <string name="role_student">Student</string>
+  <string name="role_teacher">Teacher</string>
+
+  <string name="label_faculty">Faculty</string>
+  <string name="faculty_placeholder">Select faculty</string>
+  <string name="label_course">Course</string>
+  <string name="label_subgroup">Subgroup</string>
+  <string name="label_group">Group</string>
+  <string name="group_placeholder">Select group</string>
+  <string name="label_department">Department</string>
+  <string name="department_placeholder">Select department</string>
+  <string name="label_teacher_name">Teacher name</string>
+  <string name="teacher_placeholder">Select teacher</string>
+
+  <string name="hint_teacher_name">Last name First name</string>
+
+  <string name="msg_teacher_required">Select a teacher</string>
+  <string name="msg_teacher_name_required">Enter teacher name</string>
+  <string name="msg_course_required">Select a course</string>
+  <string name="msg_subgroup_required">Select a subgroup</string>
+  <string name="msg_group_required">Select a group</string>
+  <string name="msg_data_saved">Data saved</string>
+
+  <string name="msg_schedule_updated_day">Schedule updated: %1$d day</string>
+  <string name="msg_schedule_updated_days">Schedule updated: %1$d days</string>
+  <string name="msg_schedule_update_failed">Failed to update schedule: %1$s</string>
+  <string name="msg_notifications_disabled">Notifications are disabled: reminders will not appear</string>
+
+  <string name="loading_groups">Loading groups…</string>
+  <string name="loading_teachers">Loading teachers…</string>
+  <string name="groups_empty">No groups</string>
+  <string name="groups_empty_for_course">No groups for this course</string>
+  <string name="groups_load_failed">Failed to load groups</string>
+  <string name="teachers_empty">No teachers</string>
+  <string name="teachers_load_failed">Failed to load teachers</string>
+
+  <string name="schedule_empty">Schedule not loaded</string>
+  <string name="schedule_loading">Loading schedule…</string>
+  <string name="user_data_missing">User data is not set</string>
+
+  <string name="status_past">finished</string>
+  <string name="status_ongoing">ongoing</string>
+  <string name="status_upcoming">not started</string>
+
+  <string name="profile_status_loading">Loading schedule…</string>
+  <string name="profile_status_empty">Schedule: not loaded</string>
+  <string name="profile_status_summary">Schedule: %1$d %2$s, %3$d %4$s</string>
+  <string name="profile_days_one">day</string>
+  <string name="profile_days_many">days</string>
+  <string name="profile_lessons_one">lesson</string>
+  <string name="profile_lessons_many">lessons</string>
+  <string name="profile_updated">Updated: %1$s</string>
+  <string-array name="weekdays_short">
+    <item>Mon</item>
+    <item>Tue</item>
+    <item>Wed</item>
+    <item>Thu</item>
+    <item>Fri</item>
+    <item>Sat</item>
+    <item>Sun</item>
+  </string-array>
+
+  <string name="action_save">Save</string>
+
+  <string name="notification_channel_name">Class reminders</string>
+  <string name="notification_channel_description">Notifications 10 minutes before class starts</string>
+  <string name="notification_title">Class reminder</string>
+  <string name="reminder_subject_fallback">Class</string>
+  <string name="reminder_text">In %1$d min: %2$s at %3$s</string>
+  <string name="reminder_group">Group: %1$s</string>
+
+  <string name="calendar_period_label">Period:</string>
+  <string name="calendar_period_week">Week</string>
+  <string name="calendar_period_day">Day</string>
+  <string name="calendar_period_custom">Custom</string>
+  <string name="calendar_cancel">cancel</string>
+  <string name="calendar_done">done</string>
+  <string name="calendar_pick_from">Select from</string>
+  <string name="calendar_pick_to">Select to</string>
+  <string name="calendar_empty">No schedule for the selected period</string>
+
+  <string name="settings_title">Settings</string>
+  <string name="action_settings">Settings</string>
+  <string name="action_back">Back</string>
+
+  <string name="settings_notifications">Notifications</string>
+  <string name="settings_theme">Theme</string>
+  <string name="settings_language">Language</string>
+  <string name="language_uk">Укр</string>
+  <string name="language_eng">Eng</string>
+</resources>

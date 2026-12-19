@@ -448,7 +448,7 @@ public class ReminderReceiver extends BroadcastReceiver {
       NotificationSender.cancelAll(context);
       return 0;
     }
-    List<Message> messages = new FormingMessage().forming(schedule, day);
+    List<Message> messages = new FormingMessage().forming(context, schedule, day);
     new ReminderFactory(context).run(messages);
     return messages.size();
   }
