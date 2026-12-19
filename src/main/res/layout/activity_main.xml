@@ -36,11 +36,18 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent" />
 
+            <include
+                android:id="@+id/screen_settings"
+                layout="@layout/screen_settings"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+
         </FrameLayout>
 
         <!-- Нижня панель: тонка лінія-роздільник і три вкладки
              з іконкою та підписом під нею. -->
         <LinearLayout
+            android:id="@+id/bottom_nav"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:background="@color/screen_bg"

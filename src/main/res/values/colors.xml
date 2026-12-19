@@ -20,4 +20,11 @@
 
   <!-- Вертикальна шкала часу. -->
   <color name="timeline_line">#9E9E9E</color>
+
+  <!-- Іконка шестерні налаштувань у шапці профілю. -->
+  <color name="settings_icon">#9E9E9E</color>
+
+  <!-- Рядки налаштувань: чорні підписи та зовнішнє кільце перемикача (світла тема). -->
+  <color name="settings_label">#000000</color>
+  <color name="settings_toggle_ring">#000000</color>
 </resources>

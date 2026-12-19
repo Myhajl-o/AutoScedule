@@ -3,8 +3,10 @@ package com.auto.schedule;
 import android.animation.ObjectAnimator;
 import android.app.Activity;
 import android.app.NotificationManager;
+import android.content.Context;
 import android.content.pm.PackageManager;
 import android.content.res.ColorStateList;
+import android.content.res.Configuration;
 import android.graphics.Typeface;
 import android.os.Build;
 import android.os.Bundle;
@@ -14,6 +16,7 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
+import android.view.Window;
 import android.view.animation.LinearInterpolator;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
@@ -41,6 +44,9 @@ import com.auto.schedule.model.Student;
 import com.auto.schedule.model.Teacher;
 import com.auto.schedule.model.UserData;
 import com.auto.schedule.reminder.ReminderReceiver;
+import com.auto.schedule.settings.Language;
+import com.auto.schedule.settings.SettingsStore;
+import com.auto.schedule.settings.ThemeMode;
 import com.auto.schedule.ui.CalendarModel;
 
 import java.time.LocalDate;
@@ -100,11 +106,6 @@ public class MainActivity extends Activity {
       LocalTime.of(14, 20)
   };
 
-  /** Скорочені дні тижня, понеділок перший. */
-  private static final String[] WEEKDAYS = {
-      "пн", "вт", "ср", "чт", "пт", "сб", "нд"
-  };
-
   /** Клітинки вибору курсу 1–6 у порядку зростання. */
   private static final int[] COURSE_VIEW_IDS = {
       R.id.profile_course_1,
@@ -139,6 +140,7 @@ public class MainActivity extends Activity {
   private static final String STATE_PICKER_CHOOSING_END = "pickerChoosingEnd";
   private static final String STATE_PICKER_START = "pickerStart";
   private static final String STATE_PICKER_END = "pickerEnd";
+  private static final String STATE_SETTINGS_OPEN = "settingsOpen";
 
   /** Вкладки нижньої навігації. */
   private enum Tab {
@@ -184,6 +186,8 @@ public class MainActivity extends Activity {
   private View screenDay;
   private View screenCalendar;
   private View screenProfile;
+  private View screenSettings;
+  private View bottomNav;
 
   private LinearLayout dayContainer;
   private LinearLayout calendarContainer;
@@ -256,9 +260,34 @@ public class MainActivity extends Activity {
   private LocalDate dayDate = LocalDate.now(Constants.UNIVERSITY_ZONE);
   private boolean loading;
 
+  /** Чи відкрито окремий екран налаштувань поверх вкладок. */
+  private boolean settingsOpen;
+
+  /**
+   * Застосовує збережену тему до конфігурації контексту, щоб ресурси
+   * {@code values-night} (зокрема кольори) підхоплювалися без зміни
+   * наявних макетів і фонів.
+   */
+  @Override
+  protected void attachBaseContext(Context newBase) {
+    if (newBase == null) {
+      super.attachBaseContext(null);
+      return;
+    }
+    Configuration config = new Configuration(newBase.getResources().getConfiguration());
+    int nightMode = SettingsStore.getTheme(newBase) == ThemeMode.DARK
+        ? Configuration.UI_MODE_NIGHT_YES
+        : Configuration.UI_MODE_NIGHT_NO;
+    config.uiMode = (config.uiMode & ~Configuration.UI_MODE_NIGHT_MASK) | nightMode;
+    super.attachBaseContext(newBase.createConfigurationContext(config));
+  }
+
   @Override
   protected void onCreate(Bundle savedInstanceState) {
     super.onCreate(savedInstanceState);
+    // Спочатку фарбуємо системні панелі, щоб у темній темі не було
+    // короткого блимання світлих іконок до появи вмісту.
+    applySystemBarColors();
     setContentView(R.layout.activity_main);
 
     headerLogo = findViewById(R.id.header_logo);
@@ -275,6 +304,8 @@ public class MainActivity extends Activity {
     screenDay = findViewById(R.id.screen_day);
     screenCalendar = findViewById(R.id.screen_calendar);
     screenProfile = findViewById(R.id.screen_profile);
+    screenSettings = findViewById(R.id.screen_settings);
+    bottomNav = findViewById(R.id.bottom_nav);
 
     dayScroll = findViewById(R.id.day_scroll);
     dayContainer = findViewById(R.id.day_container);
@@ -309,6 +340,7 @@ public class MainActivity extends Activity {
       pickerChoosingEnd = savedInstanceState.getBoolean(STATE_PICKER_CHOOSING_END);
       pickerStart = readOptionalDate(savedInstanceState.getString(STATE_PICKER_START));
       pickerEnd = readOptionalDate(savedInstanceState.getString(STATE_PICKER_END));
+      settingsOpen = savedInstanceState.getBoolean(STATE_SETTINGS_OPEN);
     }
 
     tabDay.setOnClickListener(new View.OnClickListener() {
@@ -335,6 +367,21 @@ public class MainActivity extends Activity {
       }
     });
 
+    // Шестерня в шапці профілю відкриває окремий екран налаштувань.
+    findViewById(R.id.profile_settings).setOnClickListener(new View.OnClickListener() {
+      @Override
+      public void onClick(View view) {
+        openSettings();
+      }
+    });
+
+    findViewById(R.id.settings_back).setOnClickListener(new View.OnClickListener() {
+      @Override
+      public void onClick(View view) {
+        closeSettings();
+      }
+    });
+
     refreshButton.setOnClickListener(new View.OnClickListener() {
       @Override
       public void onClick(View view) {
@@ -349,6 +396,7 @@ public class MainActivity extends Activity {
       }
     });
 
+    setupSettingsControls();
     setupDaySwipe();
     setupCalendarPeriod();
 
@@ -365,7 +413,12 @@ public class MainActivity extends Activity {
     if (savedInstanceState == null && data == null) {
       tab = Tab.PROFILE;
     }
+    final boolean restoreSettings = settingsOpen;
     showTab(tab);
+    // showTab завжди закриває налаштування, тому відновлюємо збережений стан.
+    if (restoreSettings) {
+      openSettings();
+    }
 
     ReminderReceiver.scheduleDaily(this);
 
@@ -411,10 +464,16 @@ public class MainActivity extends Activity {
         pickerStart == null ? null : pickerStart.toString());
     outState.putString(STATE_PICKER_END,
         pickerEnd == null ? null : pickerEnd.toString());
+    outState.putBoolean(STATE_SETTINGS_OPEN, settingsOpen);
   }
 
   @Override
   public void onBackPressed() {
+    // З налаштувань «назад» повертає на профіль, не змінюючи день розкладу.
+    if (settingsOpen) {
+      closeSettings();
+      return;
+    }
     // Під час вибору діапазону «назад» закриває пікер, не залишаючи календар.
     if (tab == Tab.CALENDAR && pickerOpen) {
       cancelPicker();
@@ -542,20 +601,24 @@ public class MainActivity extends Activity {
   private void draving() {
     StringBuilder text = new StringBuilder();
     if (loading) {
-      text.append("Завантаження розкладу...");
+      text.append(getString(R.string.profile_status_loading));
     } else {
       int dayCount = Storage.countScheduleDays(this);
       int lessons = Storage.countLessons(this);
       ZonedDateTime updated = Storage.loadScheduleUpdateTime(this);
       if (updated == null && dayCount == 0 && lessons == 0) {
-        text.append("Розклад: не завантажено");
+        text.append(getString(R.string.profile_status_empty));
       } else {
-        text.append("Розклад: ").append(dayCount)
-            .append(dayCount == 1 ? " день" : " днів")
-            .append(", ").append(lessons)
-            .append(lessons == 1 ? " заняття" : " занять");
+        text.append(getString(R.string.profile_status_summary,
+            dayCount,
+            getString(dayCount == 1
+                ? R.string.profile_days_one : R.string.profile_days_many),
+            lessons,
+            getString(lessons == 1
+                ? R.string.profile_lessons_one : R.string.profile_lessons_many)));
         if (updated != null) {
-          text.append("\nОновлено: ").append(STAMP_FORMAT.format(updated));
+          text.append('\n').append(getString(R.string.profile_updated,
+              STAMP_FORMAT.format(updated)));
         }
       }
     }
@@ -582,6 +645,12 @@ public class MainActivity extends Activity {
     }
     tab = target;
 
+    // Будь-який перехід на звичайну вкладку закриває налаштування
+    // і повертає нижню навігацію.
+    settingsOpen = false;
+    screenSettings.setVisibility(View.GONE);
+    bottomNav.setVisibility(View.VISIBLE);
+
     screenDay.setVisibility(target == Tab.DAY ? View.VISIBLE : View.GONE);
     screenCalendar.setVisibility(target == Tab.CALENDAR ? View.VISIBLE : View.GONE);
     screenProfile.setVisibility(target == Tab.PROFILE ? View.VISIBLE : View.GONE);
@@ -591,6 +660,32 @@ public class MainActivity extends Activity {
     tabProfile.setSelected(target == Tab.PROFILE);
 
     renderTab();
+  }
+
+  /**
+   * Відкриває окремий екран налаштувань поверх вкладок: вкладки ховаються,
+   * нижня навігація зникає, а активна вкладка (профіль) запам'ятовується,
+   * щоб «назад» повернув саме на неї.
+   */
+  private void openSettings() {
+    dismissPopups();
+    if (pickerOpen) {
+      cancelPicker();
+    }
+    settingsOpen = true;
+    screenDay.setVisibility(View.GONE);
+    screenCalendar.setVisibility(View.GONE);
+    screenProfile.setVisibility(View.GONE);
+    screenSettings.setVisibility(View.VISIBLE);
+    bottomNav.setVisibility(View.GONE);
+  }
+
+  /** Закриває налаштування і повертає активну вкладку з нижньою навігацією. */
+  private void closeSettings() {
+    if (!settingsOpen) {
+      return;
+    }
+    showTab(tab);
   }
 
   /** Малює вміст активної вкладки. */
@@ -1176,7 +1271,7 @@ public class MainActivity extends Activity {
     row.setOrientation(LinearLayout.HORIZONTAL);
     row.setPadding(0, 0, 0, dp(6));
 
-    for (String weekday : WEEKDAYS) {
+    for (String weekday : getResources().getStringArray(R.array.weekdays_short)) {
       TextView label = new TextView(this);
       label.setText(weekday);
       label.setTextColor(getColor(R.color.text_dim_on_light));
@@ -1265,6 +1360,85 @@ public class MainActivity extends Activity {
     loadWindow(dayDate);
     showTab(Tab.DAY);
     scrollDayToTop();
+  }
+
+  // ------------------------------------------------------------------
+  // Налаштування
+  // ------------------------------------------------------------------
+
+  /** Фарбує системні панелі під тему та вибирає світлі/темні іконки. */
+  private void applySystemBarColors() {
+    Window window = getWindow();
+    if (window == null) {
+      return;
+    }
+    int color = getColor(R.color.screen_bg);
+    window.setStatusBarColor(color);
+    window.setNavigationBarColor(color);
+
+    View decor = window.getDecorView();
+    if (decor == null) {
+      return;
+    }
+    int lightFlags = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
+        | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+    int flags = decor.getSystemUiVisibility();
+    if (SettingsStore.getTheme(this) == ThemeMode.LIGHT) {
+      flags |= lightFlags;
+    } else {
+      flags &= ~lightFlags;
+    }
+    decor.setSystemUiVisibility(flags);
+  }
+
+  /** Підключає перемикачі нагадувань, теми та мови до сховища налаштувань. */
+  private void setupSettingsControls() {
+    final View notificationsToggle = findViewById(R.id.settings_notifications_toggle);
+    notificationsToggle.setSelected(SettingsStore.isNotificationsEnabled(this));
+    notificationsToggle.setOnClickListener(new View.OnClickListener() {
+      @Override
+      public void onClick(View view) {
+        boolean enabled = !SettingsStore.isNotificationsEnabled(MainActivity.this);
+        ReminderReceiver.setNotificationsEnabled(MainActivity.this, enabled);
+        notificationsToggle.setSelected(enabled);
+        if (enabled) {
+          // setNotificationsEnabled уже відновив будильники зі сховища;
+          // тепер питаємо дозвіл і попереджаємо про системні обмеження.
+          requestNotificationPermission();
+          warnIfNotificationsDisabled();
+        }
+      }
+    });
+
+    final View themeToggle = findViewById(R.id.settings_theme_toggle);
+    themeToggle.setSelected(SettingsStore.getTheme(this) == ThemeMode.LIGHT);
+    themeToggle.setOnClickListener(new View.OnClickListener() {
+      @Override
+      public void onClick(View view) {
+        ThemeMode next = SettingsStore.getTheme(MainActivity.this).toggle();
+        SettingsStore.setTheme(MainActivity.this, next);
+        themeToggle.setSelected(next == ThemeMode.LIGHT);
+        MainActivity.this.recreate();
+      }
+    });
+
+    final TextView languageButton = findViewById(R.id.settings_language_button);
+    updateLanguageButton(languageButton, SettingsStore.getLanguage(this));
+    languageButton.setOnClickListener(new View.OnClickListener() {
+      @Override
+      public void onClick(View view) {
+        Language next = SettingsStore.getLanguage(MainActivity.this).toggle();
+        SettingsStore.setLanguage(MainActivity.this, next);
+        updateLanguageButton(languageButton, next);
+      }
+    });
+  }
+
+  /** Показує на кнопці мови поточний вибір («Укр» або «Eng»). */
+  private void updateLanguageButton(TextView button, Language language) {
+    button.setText(language == Language.ENGLISH
+        ? R.string.language_eng
+        : R.string.language_uk);
   }
 
   // ------------------------------------------------------------------
@@ -1996,8 +2170,9 @@ public class MainActivity extends Activity {
               renderTab();
               if (!silent) {
                 int days = Storage.countScheduleDays(MainActivity.this);
-                toast("Розклад оновлено: " + days
-                    + (days == 1 ? " день" : " днів"));
+                toast(getString(days == 1
+                    ? R.string.msg_schedule_updated_day
+                    : R.string.msg_schedule_updated_days, days));
               }
             }
           });
@@ -2019,7 +2194,7 @@ public class MainActivity extends Activity {
               draving();
               renderTab();
               if (!silent) {
-                toast("Не вдалося оновити розклад: " + e.getMessage());
+                toast(getString(R.string.msg_schedule_update_failed, e.getMessage()));
               }
             }
           });
@@ -2068,6 +2243,9 @@ public class MainActivity extends Activity {
 
   /** Android 13+ вимагає явного дозволу на показ повідомлень. */
   private void requestNotificationPermission() {
+    if (!SettingsStore.isNotificationsEnabled(this)) {
+      return;
+    }
     if (Build.VERSION.SDK_INT >= 33
         && checkSelfPermission("android.permission.POST_NOTIFICATIONS")
             != PackageManager.PERMISSION_GRANTED) {
@@ -2078,13 +2256,16 @@ public class MainActivity extends Activity {
 
   /** На Android 12 і нижче дозвіл видається в налаштуваннях, а не запитом. */
   private void warnIfNotificationsDisabled() {
+    if (!SettingsStore.isNotificationsEnabled(this)) {
+      return;
+    }
     if (Build.VERSION.SDK_INT >= 33) {
       return;
     }
     NotificationManager manager = (NotificationManager)
         getSystemService(NOTIFICATION_SERVICE);
     if (manager != null && !manager.areNotificationsEnabled()) {
-      toast("Повідомлення вимкнено: нагадування не з'являться");
+      toast(getString(R.string.msg_notifications_disabled));
     }
   }
 
@@ -2092,10 +2273,19 @@ public class MainActivity extends Activity {
   public void onRequestPermissionsResult(int requestCode, String[] permissions,
       int[] grantResults) {
     super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-    if (requestCode == REQUEST_NOTIFICATIONS
-        && (grantResults.length == 0
-            || grantResults[0] != PackageManager.PERMISSION_GRANTED)) {
-      toast("Повідомлення вимкнено: нагадування не з'являться");
+    if (requestCode != REQUEST_NOTIFICATIONS) {
+      return;
+    }
+    boolean granted = grantResults.length > 0
+        && grantResults[0] == PackageManager.PERMISSION_GRANTED;
+    if (granted) {
+      if (SettingsStore.isNotificationsEnabled(this)) {
+        // Будильник міг спрацювати, поки дозвіл ще не було видано, тому
+        // повторно плануємо нагадування вже з активним дозволом.
+        ReminderReceiver.setNotificationsEnabled(this, true);
+      }
+    } else if (SettingsStore.isNotificationsEnabled(this)) {
+      toast(getString(R.string.msg_notifications_disabled));
     }
   }
 

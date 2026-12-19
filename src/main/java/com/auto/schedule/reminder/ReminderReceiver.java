@@ -17,6 +17,7 @@ import com.auto.schedule.model.Message;
 import com.auto.schedule.model.Schedule;
 import com.auto.schedule.model.SchedulePeriod;
 import com.auto.schedule.model.UserData;
+import com.auto.schedule.settings.SettingsStore;
 
 import java.time.Instant;
 import java.time.LocalDate;
@@ -442,13 +443,56 @@ public class ReminderReceiver extends BroadcastReceiver {
    * @return кількість запланованих нагадувань
    */
   public static int scheduleReminders(Context context, Schedule schedule, LocalDate day) {
+    if (!SettingsStore.isNotificationsEnabled(context)) {
+      cancelReminders(context);
+      NotificationSender.cancelAll(context);
+      return 0;
+    }
     List<Message> messages = new FormingMessage().forming(schedule, day);
     new ReminderFactory(context).run(messages);
     return messages.size();
   }
 
+  /**
+   * Скасовує всі заплановані нагадування, не чіпаючи фонові оновлення
+   * розкладу. Використовується, коли нагадування вимкнено в налаштуваннях.
+   */
+  public static void cancelReminders(Context context) {
+    if (context == null) {
+      return;
+    }
+    new ReminderFactory(context).run(Collections.<Message>emptyList());
+  }
+
+  /**
+   * Зберігає прапорець нагадувань і одразу синхронізує заплановані
+   * будильники: вимикає їх або відновлює зі збереженого розкладу.
+   *
+   * <p>Майбутній перемикач у налаштуваннях має викликати саме цей метод,
+   * щоб не забути скасувати чи відновити нагадування.</p>
+   */
+  public static void setNotificationsEnabled(Context context, boolean enabled) {
+    if (context == null) {
+      return;
+    }
+    Context app = context.getApplicationContext();
+    if (app == null) {
+      app = context;
+    }
+    SettingsStore.setNotificationsEnabled(app, enabled);
+    if (enabled) {
+      restoreReminders(app);
+    } else {
+      cancelReminders(app);
+      NotificationSender.cancelAll(app);
+    }
+  }
+
   /** Показує нагадування, яке спрацювало. */
   private static void showReminder(Context context, Intent intent) {
+    if (!SettingsStore.isNotificationsEnabled(context)) {
+      return;
+    }
     String message = intent.getStringExtra(EXTRA_MESSAGE);
     long time = intent.getLongExtra(EXTRA_TIME, 0L);
     if (message == null || message.trim().isEmpty()) {

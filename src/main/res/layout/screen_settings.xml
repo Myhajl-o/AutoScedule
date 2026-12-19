@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/screen_bg"
+    android:orientation="vertical"
+    android:visibility="gone">
+
+    <!-- Шапка налаштувань: кнопка «Назад» ліворуч, заголовок по центру. -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/settings_header_height"
+        android:paddingStart="@dimen/screen_padding"
+        android:paddingTop="8dp"
+        android:paddingEnd="@dimen/screen_padding">
+
+        <ImageButton
+            android:id="@+id/settings_back"
+            style="@style/Widget.AutoSchedule.SettingsBack"
+            android:layout_gravity="start|center_vertical"
+            android:contentDescription="@string/action_back"
+            android:src="@drawable/ic_back_arrow" />
+
+        <TextView
+            android:id="@+id/settings_title"
+            style="@style/Widget.AutoSchedule.ScreenTitle"
+            android:layout_gravity="center"
+            android:text="@string/settings_title" />
+
+    </FrameLayout>
+
+    <ScrollView
+        android:id="@+id/settings_scroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true"
+        android:scrollbars="vertical">
+
+        <!-- Рядки налаштувань: починаються на 50dp нижче шапки. -->
+        <LinearLayout
+            android:id="@+id/settings_items"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="@dimen/screen_padding"
+            android:paddingTop="@dimen/settings_content_top"
+            android:paddingEnd="@dimen/screen_padding"
+            android:paddingBottom="@dimen/screen_padding">
+
+            <!-- Сповіщення: підпис ліворуч, перемикач праворуч (типово увімкнено). -->
+            <LinearLayout
+                android:id="@+id/settings_notifications_row"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:minHeight="@dimen/settings_row_min_height"
+                android:orientation="horizontal">
+
+                <TextView
+                    style="@style/Widget.AutoSchedule.SettingsLabel"
+                    android:text="@string/settings_notifications" />
+
+                <View
+                    android:id="@+id/settings_notifications_toggle"
+                    style="@style/Widget.AutoSchedule.SettingsToggle"
+                    android:contentDescription="@string/settings_notifications" />
+
+            </LinearLayout>
+
+            <!-- Тема: підпис ліворуч, перемикач праворуч (типово світла тема — увімкнено). -->
+            <LinearLayout
+                android:id="@+id/settings_theme_row"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/settings_row_spacing"
+                android:gravity="center_vertical"
+                android:minHeight="@dimen/settings_row_min_height"
+                android:orientation="horizontal">
+
+                <TextView
+                    style="@style/Widget.AutoSchedule.SettingsLabel"
+                    android:text="@string/settings_theme" />
+
+                <View
+                    android:id="@+id/settings_theme_toggle"
+                    style="@style/Widget.AutoSchedule.SettingsToggle"
+                    android:contentDescription="@string/settings_theme" />
+
+            </LinearLayout>
+
+            <!-- Мова: підпис ліворуч, кнопка вибору мови праворуч (типово «Укр»). -->
+            <LinearLayout
+                android:id="@+id/settings_language_row"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/settings_row_spacing"
+                android:gravity="center_vertical"
+                android:minHeight="@dimen/settings_row_min_height"
+                android:orientation="horizontal">
+
+                <TextView
+                    style="@style/Widget.AutoSchedule.SettingsLabel"
+                    android:text="@string/settings_language" />
+
+                <TextView
+                    android:id="@+id/settings_language_button"
+                    style="@style/Widget.AutoSchedule.SettingsLanguageButton"
+                    android:text="@string/language_uk" />
+
+            </LinearLayout>
+
+        </LinearLayout>
+
+    </ScrollView>
+
+</LinearLayout>

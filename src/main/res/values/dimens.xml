@@ -24,4 +24,27 @@
   <dimen name="timeline_column_width">88dp</dimen>
   <dimen name="timeline_slot_min_height">150dp</dimen>
   <dimen name="calendar_day_size">40dp</dimen>
+
+  <!-- Екран налаштувань і кнопка входу до нього. -->
+  <dimen name="settings_header_height">56dp</dimen>
+  <dimen name="settings_back_size">44dp</dimen>
+  <dimen name="settings_back_corner">10dp</dimen>
+  <dimen name="settings_title_size">20sp</dimen>
+  <dimen name="profile_settings_size">44dp</dimen>
+
+  <!-- Рядки налаштувань: відступ від шапки, крок між рядками, розміри перемикача
+       та кнопки вибору мови. -->
+  <dimen name="settings_content_top">50dp</dimen>
+  <dimen name="settings_row_spacing">24dp</dimen>
+  <dimen name="settings_row_min_height">48dp</dimen>
+  <dimen name="settings_toggle_size">48dp</dimen>
+  <dimen name="settings_toggle_inset">10dp</dimen>
+  <dimen name="settings_toggle_dot_inset">16dp</dimen>
+  <dimen name="settings_toggle_stroke">2dp</dimen>
+  <dimen name="settings_language_corner">10dp</dimen>
+  <dimen name="settings_language_min_width">72dp</dimen>
+  <dimen name="settings_language_padding_h">16dp</dimen>
+  <dimen name="settings_language_padding_v">8dp</dimen>
+  <dimen name="settings_label_text_size">18sp</dimen>
+  <dimen name="settings_language_text_size">16sp</dimen>
 </resources>
