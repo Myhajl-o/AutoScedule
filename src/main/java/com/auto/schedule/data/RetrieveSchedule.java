@@ -1,6 +1,7 @@
 package com.auto.schedule.data;
 
 import com.auto.schedule.model.Schedule;
+import com.auto.schedule.model.Student;
 import com.auto.schedule.model.UserData;
 import com.auto.schedule.model.UserRole;
 
@@ -72,7 +73,13 @@ public class RetrieveSchedule {
     }
 
     String xml = source.get(user, range);
-    return new CreateSchedule().creating(xml);
+    List<Schedule> days = new CreateSchedule().creating(xml);
+    if (user instanceof Student) {
+      // Вибір навчальної підгрупи не змінює запит до сервера: фільтруємо
+      // розібраний розклад до збереження в SQLite та планування нагадувань.
+      days = LessonSubgroup.filterBySubgroup(days, ((Student) user).subgroup);
+    }
+    return days;
   }
 
   /**

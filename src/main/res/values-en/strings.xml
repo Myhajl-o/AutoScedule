@@ -16,8 +16,9 @@
   <string name="label_faculty">Faculty</string>
   <string name="faculty_placeholder">Select faculty</string>
   <string name="label_course">Course</string>
-  <string name="label_subgroup">Subgroup</string>
+  <string name="label_group_number">Group number</string>
   <string name="label_group">Group</string>
+  <string name="label_subgroup">Subgroup</string>
   <string name="group_placeholder">Select group</string>
   <string name="label_department">Department</string>
   <string name="department_placeholder">Select department</string>
@@ -29,7 +30,7 @@
   <string name="msg_teacher_required">Select a teacher</string>
   <string name="msg_teacher_name_required">Enter teacher name</string>
   <string name="msg_course_required">Select a course</string>
-  <string name="msg_subgroup_required">Select a subgroup</string>
+  <string name="msg_group_number_required">Select group number</string>
   <string name="msg_group_required">Select a group</string>
   <string name="msg_data_saved">Data saved</string>
 

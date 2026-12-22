@@ -147,7 +147,7 @@
           <mxGeometry height="31" width="250" y="104" as="geometry" />
         </mxCell>
         <mxCell id="class-Student" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=29;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;whiteSpace=wrap;fillColor=#d5e8d4;strokeColor=#82b366;" value="Student" vertex="1">
-          <mxGeometry height="216" width="250" x="310" y="430" as="geometry" />
+          <mxGeometry height="241" width="250" x="310" y="430" as="geometry" />
         </mxCell>
         <mxCell id="class-Student-m0" parent="class-Student" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="+ faculty : String" vertex="1">
           <mxGeometry height="25" width="250" y="29" as="geometry" />
@@ -158,17 +158,20 @@
         <mxCell id="class-Student-m2" parent="class-Student" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="+ group : String" vertex="1">
           <mxGeometry height="25" width="250" y="79" as="geometry" />
         </mxCell>
+        <mxCell id="class-Student-subgroup" parent="class-Student" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="+ subgroup : int" vertex="1">
+          <mxGeometry height="25" width="250" y="104" as="geometry" />
+        </mxCell>
         <mxCell id="class-Student-m3" parent="class-Student" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="+ scheduleParams() : Map&lt;String, String&gt;" vertex="1">
-          <mxGeometry height="31" width="250" y="104" as="geometry" />
+          <mxGeometry height="31" width="250" y="129" as="geometry" />
         </mxCell>
         <mxCell id="class-Student-m4" parent="class-Student" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="+ toValues() : List&lt;String&gt;" vertex="1">
-          <mxGeometry height="25" width="250" y="135" as="geometry" />
-        </mxCell>
-        <mxCell id="class-Student-m5" parent="class-Student" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="+ describe() : String" vertex="1">
           <mxGeometry height="25" width="250" y="160" as="geometry" />
         </mxCell>
+        <mxCell id="class-Student-m5" parent="class-Student" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="+ describe() : String" vertex="1">
+          <mxGeometry height="25" width="250" y="185" as="geometry" />
+        </mxCell>
         <mxCell id="class-Student-m6" parent="class-Student" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="+ fromValues(in values : List&lt;String&gt;) : Student" vertex="1">
-          <mxGeometry height="31" width="250" y="185" as="geometry" />
+          <mxGeometry height="31" width="250" y="210" as="geometry" />
         </mxCell>
         <mxCell id="class-Teacher" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=29;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;whiteSpace=wrap;fillColor=#d5e8d4;strokeColor=#82b366;" value="Teacher" vertex="1">
           <mxGeometry height="166" width="250" x="310" y="680" as="geometry" />
@@ -527,6 +530,27 @@
         <mxCell id="class-SchedulePeriod-m4" parent="class-SchedulePeriod" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="+ fromName(in value : String) : SchedulePeriod" vertex="1">
           <mxGeometry height="31" width="250" y="129" as="geometry" />
         </mxCell>
+        <mxCell id="class-LessonSubgroup" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=29;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#666666;" value="LessonSubgroup" vertex="1">
+          <mxGeometry height="210" width="250" x="310" y="1100" as="geometry" />
+        </mxCell>
+        <mxCell id="class-LessonSubgroup-m0" parent="class-LessonSubgroup" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="ALL, FIRST, SECOND" vertex="1">
+          <mxGeometry height="25" width="250" y="29" as="geometry" />
+        </mxCell>
+        <mxCell id="class-LessonSubgroup-m1" parent="class-LessonSubgroup" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="+ normalize(in subgroup : int) : int" vertex="1">
+          <mxGeometry height="25" width="250" y="54" as="geometry" />
+        </mxCell>
+        <mxCell id="class-LessonSubgroup-m2" parent="class-LessonSubgroup" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="+ parse(in value : String) : int" vertex="1">
+          <mxGeometry height="25" width="250" y="79" as="geometry" />
+        </mxCell>
+        <mxCell id="class-LessonSubgroup-m3" parent="class-LessonSubgroup" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="+ markers(in value : String) : Set&lt;Integer&gt;" vertex="1">
+          <mxGeometry height="31" width="250" y="104" as="geometry" />
+        </mxCell>
+        <mxCell id="class-LessonSubgroup-m4" parent="class-LessonSubgroup" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="+ matches(in lesson : Lesson, in subgroup : int) : boolean" vertex="1">
+          <mxGeometry height="31" width="250" y="135" as="geometry" />
+        </mxCell>
+        <mxCell id="class-LessonSubgroup-m5" parent="class-LessonSubgroup" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" value="+ filterBySubgroup(in days : List&lt;Schedule&gt;, in subgroup : int) : List&lt;Schedule&gt;" vertex="1">
+          <mxGeometry height="44" width="250" y="166" as="geometry" />
+        </mxCell>
         <mxCell id="edge-student-userdata" edge="1" parent="1" source="class-Student" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=0;" target="class-UserData">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
@@ -581,6 +605,9 @@
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="edge-retrieve-create" edge="1" parent="1" source="class-RetrieveSchedule" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=0;dashed=1;" target="class-CreateSchedule">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-retrieve-lesson-subgroup" edge="1" parent="1" source="class-RetrieveSchedule" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=0;dashed=1;" target="class-LessonSubgroup">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="edge-create-schedule" edge="1" parent="1" source="class-CreateSchedule" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=0;dashed=1;" target="class-Schedule">

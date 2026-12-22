@@ -58,62 +58,80 @@
                 android:layout_height="@dimen/tab_line_height"
                 android:background="@color/divider_on_light" />
 
-            <LinearLayout
+            <FrameLayout
+                android:id="@+id/tab_strip"
                 android:layout_width="match_parent"
-                android:layout_height="@dimen/bottom_nav_height"
-                android:orientation="horizontal"
-                android:paddingStart="@dimen/screen_padding"
-                android:paddingEnd="@dimen/screen_padding">
+                android:layout_height="@dimen/bottom_nav_height">
+
+                <!-- Спільна підсвітка активної вкладки: плавно переїжджає
+                     під натиснуту кнопку й підлаштовує ширину. -->
+                <View
+                    android:id="@+id/tab_indicator"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:background="@drawable/bg_tab_active"
+                    android:clickable="false"
+                    android:focusable="false"
+                    android:importantForAccessibility="no" />
 
                 <LinearLayout
-                    android:id="@+id/tab_day"
-                    style="@style/Widget.AutoSchedule.Tab"
-                    android:layout_weight="38">
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:orientation="horizontal"
+                    android:paddingStart="@dimen/screen_padding"
+                    android:paddingEnd="@dimen/screen_padding">
 
-                    <ImageView
-                        android:id="@+id/tab_day_icon"
-                        style="@style/Widget.AutoSchedule.TabIcon"
-                        android:src="@drawable/ic_tab_schedule" />
+                    <LinearLayout
+                        android:id="@+id/tab_day"
+                        style="@style/Widget.AutoSchedule.Tab"
+                        android:layout_weight="38">
 
-                    <TextView
-                        style="@style/Widget.AutoSchedule.TabLabel"
-                        android:text="@string/tab_day" />
+                        <ImageView
+                            android:id="@+id/tab_day_icon"
+                            style="@style/Widget.AutoSchedule.TabIcon"
+                            android:src="@drawable/ic_tab_schedule" />
+
+                        <TextView
+                            style="@style/Widget.AutoSchedule.TabLabel"
+                            android:text="@string/tab_day" />
+
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/tab_calendar"
+                        style="@style/Widget.AutoSchedule.Tab"
+                        android:layout_weight="38">
+
+                        <ImageView
+                            android:id="@+id/tab_calendar_icon"
+                            style="@style/Widget.AutoSchedule.TabIcon"
+                            android:src="@drawable/ic_tab_calendar" />
+
+                        <TextView
+                            style="@style/Widget.AutoSchedule.TabLabel"
+                            android:text="@string/tab_calendar" />
+
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/tab_profile"
+                        style="@style/Widget.AutoSchedule.Tab"
+                        android:layout_weight="24">
+
+                        <ImageView
+                            android:id="@+id/tab_profile_icon"
+                            style="@style/Widget.AutoSchedule.TabIcon"
+                            android:src="@drawable/ic_tab_profile" />
+
+                        <TextView
+                            style="@style/Widget.AutoSchedule.TabLabel"
+                            android:text="@string/tab_profile" />
+
+                    </LinearLayout>
 
                 </LinearLayout>
 
-                <LinearLayout
-                    android:id="@+id/tab_calendar"
-                    style="@style/Widget.AutoSchedule.Tab"
-                    android:layout_weight="38">
-
-                    <ImageView
-                        android:id="@+id/tab_calendar_icon"
-                        style="@style/Widget.AutoSchedule.TabIcon"
-                        android:src="@drawable/ic_tab_calendar" />
-
-                    <TextView
-                        style="@style/Widget.AutoSchedule.TabLabel"
-                        android:text="@string/tab_calendar" />
-
-                </LinearLayout>
-
-                <LinearLayout
-                    android:id="@+id/tab_profile"
-                    style="@style/Widget.AutoSchedule.Tab"
-                    android:layout_weight="24">
-
-                    <ImageView
-                        android:id="@+id/tab_profile_icon"
-                        style="@style/Widget.AutoSchedule.TabIcon"
-                        android:src="@drawable/ic_tab_profile" />
-
-                    <TextView
-                        style="@style/Widget.AutoSchedule.TabLabel"
-                        android:text="@string/tab_profile" />
-
-                </LinearLayout>
-
-            </LinearLayout>
+            </FrameLayout>
 
         </LinearLayout>
 
