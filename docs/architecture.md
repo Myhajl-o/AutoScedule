@@ -35,7 +35,7 @@
 4. Day swipe/click, tab switches, back navigation and calendar day opens only query SQLite (`Storage.loadSchedule3Days()`, `loadLessonDays()`, `loadScheduleDay()`); they never start network requests. Vertical scroll/day rendering uses the in-memory 3-day window only.
 5. Parse failures/timeouts surface as `RuntimeException`; non-silent refresh shows a Ukrainian toast with `Storage.countScheduleDays()`.
 
-- **Bottom navigation indicator:** the active-tab pill is a single `tab_indicator` view behind the tab row (`tab_strip`), not a per-tab background. `showTab()` animates its `translationX` and width to the selected tab over 220ms with `DecelerateInterpolator`; repeated taps cancel the running animator and continue from the current position, and the first placement after layout is instant. Tab backgrounds are transparent; labels/icons still switch color through the `tab_text` selected-state selector.
+- **Selection indicators:** every selector uses one shared `SlidingIndicator` helper and a single indicator view behind its buttons: bottom navigation (`tab_indicator`), profile role (`profile_role_indicator`), course (`profile_course_indicator`), and subgroup (`profile_subgroup_indicator`). Moving to another item animates both `translationX` and width over `90ms` with `DecelerateInterpolator`; repeated taps cancel the running animator and continue from the current position, and placement after layout is instant. Button backgrounds are transparent; selected text/icons keep their selected-state colors.
 
 ## Profile flow
 

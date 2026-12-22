@@ -1,7 +1,6 @@
 package com.auto.schedule;
 
 import android.animation.ObjectAnimator;
-import android.animation.ValueAnimator;
 import android.app.Activity;
 import android.app.NotificationManager;
 import android.content.Context;
@@ -18,7 +17,6 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
 import android.view.Window;
-import android.view.animation.DecelerateInterpolator;
 import android.view.animation.LinearInterpolator;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
@@ -51,6 +49,7 @@ import com.auto.schedule.settings.Language;
 import com.auto.schedule.settings.SettingsStore;
 import com.auto.schedule.settings.ThemeMode;
 import com.auto.schedule.ui.CalendarModel;
+import com.auto.schedule.ui.SlidingIndicator;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -126,8 +125,8 @@ public class MainActivity extends Activity {
   /** Логотип у шапці дня менший за стартовий, тому під час польоту зменшується. */
   private static final float SPLASH_LOGO_SCALE = 0.8f;
 
-  /** Тривалість переїзду підсвітки між вкладками. */
-  private static final long TAB_INDICATOR_MS = 220L;
+  /** Тривалість переїзду будь-якої підсвітки вибору. */
+  private static final long QUICK_ANIMATION_MS = 90L;
 
   /** Мінімальна довжина горизонтального свайпу для зміни дня. */
   private static final float SWIPE_MIN_DP = 60f;
@@ -182,8 +181,7 @@ public class MainActivity extends Activity {
   private View tabProfile;
 
   /** Спільна підсвітка активної вкладки та її анімація переїзду. */
-  private View tabIndicator;
-  private ValueAnimator tabIndicatorAnimator;
+  private SlidingIndicator tabIndicator;
 
   private View screenDay;
   private View screenCalendar;
@@ -216,15 +214,18 @@ public class MainActivity extends Activity {
   /** Поля профілю: роль і залежні від неї дані. */
   private TextView roleStudent;
   private TextView roleTeacher;
+  private SlidingIndicator roleIndicator;
   private boolean teacherSelected;
   private TextView facultyField;
   private ListPopupWindow facultyPopup;
   private ArrayAdapter<String> facultyAdapter;
   private int facultySelection = -1;
   private final TextView[] courseButtons = new TextView[COURSE_VIEW_IDS.length];
+  private SlidingIndicator courseIndicator;
   private int selectedCourse;
   private View subgroupSection;
-  private LinearLayout subgroupSelector;
+  private LinearLayout subgroupRow;
+  private SlidingIndicator subgroupIndicator;
   private final List<Integer> subgroupOptions = new ArrayList<>();
   private final List<TextView> subgroupButtons = new ArrayList<>();
   private int selectedSubgroup;
@@ -301,7 +302,13 @@ public class MainActivity extends Activity {
     tabDay = findViewById(R.id.tab_day);
     tabCalendar = findViewById(R.id.tab_calendar);
     tabProfile = findViewById(R.id.tab_profile);
-    tabIndicator = findViewById(R.id.tab_indicator);
+    tabIndicator = new SlidingIndicator(findViewById(R.id.tab_indicator), QUICK_ANIMATION_MS);
+    roleIndicator = new SlidingIndicator(findViewById(R.id.profile_role_indicator),
+        QUICK_ANIMATION_MS);
+    courseIndicator = new SlidingIndicator(findViewById(R.id.profile_course_indicator),
+        QUICK_ANIMATION_MS);
+    subgroupIndicator = new SlidingIndicator(findViewById(R.id.profile_subgroup_indicator),
+        QUICK_ANIMATION_MS);
 
     tintTabIcons();
 
@@ -330,7 +337,7 @@ public class MainActivity extends Activity {
     roleTeacher = findViewById(R.id.profile_role_teacher);
     facultyField = findViewById(R.id.profile_faculty);
     subgroupSection = findViewById(R.id.profile_subgroup_section);
-    subgroupSelector = findViewById(R.id.profile_subgroup_selector);
+    subgroupRow = findViewById(R.id.profile_subgroup_row);
     groupField = findViewById(R.id.profile_group);
     departmentField = findViewById(R.id.profile_department);
     teacherField = findViewById(R.id.profile_teacher_name);
@@ -665,6 +672,9 @@ public class MainActivity extends Activity {
     tabProfile.setSelected(target == Tab.PROFILE);
 
     moveTabIndicator(tabChanged);
+    if (target == Tab.PROFILE) {
+      syncProfileIndicatorsAfterLayout();
+    }
     renderTab();
   }
 
@@ -694,7 +704,7 @@ public class MainActivity extends Activity {
       // Чекаємо розмітки, але не крутимо повторні post, поки панель
       // прихована екраном налаштувань.
       if (bottomNav != null && bottomNav.getVisibility() == View.VISIBLE) {
-        tabIndicator.post(new Runnable() {
+        afterNextLayout(target, new Runnable() {
           @Override
           public void run() {
             moveTabIndicator(false);
@@ -703,46 +713,42 @@ public class MainActivity extends Activity {
       }
       return;
     }
-
-    final int targetLeft = target.getLeft();
-    final int targetWidth = target.getWidth();
-    if (!animate || tabIndicator.getWidth() == 0) {
-      setTabIndicatorBounds(targetLeft, targetWidth);
-      return;
-    }
-
-    final int startLeft = Math.round(tabIndicator.getTranslationX());
-    final int startWidth = tabIndicator.getWidth();
-    if (startLeft == targetLeft && startWidth == targetWidth) {
-      return;
-    }
-
-    if (tabIndicatorAnimator != null) {
-      tabIndicatorAnimator.cancel();
-    }
-    tabIndicatorAnimator = ValueAnimator.ofFloat(0f, 1f);
-    tabIndicatorAnimator.setDuration(TAB_INDICATOR_MS);
-    tabIndicatorAnimator.setInterpolator(new DecelerateInterpolator());
-    tabIndicatorAnimator.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
-      @Override
-      public void onAnimationUpdate(ValueAnimator animation) {
-        float fraction = (float) animation.getAnimatedValue();
-        int left = Math.round(startLeft + (targetLeft - startLeft) * fraction);
-        int width = Math.round(startWidth + (targetWidth - startWidth) * fraction);
-        setTabIndicatorBounds(left, width);
-      }
-    });
-    tabIndicatorAnimator.start();
+    tabIndicator.moveTo(target, animate);
   }
 
-  /** Виставляє позицію та ширину підсвітки без зміни її вигляду. */
-  private void setTabIndicatorBounds(int left, int width) {
-    ViewGroup.LayoutParams params = tabIndicator.getLayoutParams();
-    if (params.width != width) {
-      params.width = width;
-      tabIndicator.setLayoutParams(params);
+  /** Виконує дію після наступної розмітки {@code view} (один раз). */
+  private static void afterNextLayout(View view, final Runnable action) {
+    view.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {
+      @Override
+      public void onLayoutChange(View v, int left, int top, int right, int bottom,
+          int oldLeft, int oldTop, int oldRight, int oldBottom) {
+        v.removeOnLayoutChangeListener(this);
+        action.run();
+      }
+    });
+  }
+
+  /** Виставляє всі підсвітки профілю без анімації. */
+  private void syncProfileIndicators() {
+    updateRoleFields(false);
+    updateCourseSelection(false);
+    updateSubgroupSelection(false);
+  }
+
+  /** Після показу вкладки профілю розміри ще нульові — чекаємо розмітки. */
+  private void syncProfileIndicatorsAfterLayout() {
+    if (roleStudent.getWidth() > 0) {
+      syncProfileIndicators();
+      return;
     }
-    tabIndicator.setTranslationX(left);
+    afterNextLayout(screenProfile, new Runnable() {
+      @Override
+      public void run() {
+        if (tab == Tab.PROFILE && !settingsOpen) {
+          syncProfileIndicators();
+        }
+      }
+    });
   }
 
   /**
@@ -1837,13 +1843,14 @@ public class MainActivity extends Activity {
    * підгрупи. Якщо залишилася тільки одна підгрупа — блок ховається.
    */
   private void syncSubgroupOptions(List<Integer> available) {
-    subgroupSelector.removeAllViews();
+    subgroupRow.removeAllViews();
     subgroupOptions.clear();
     subgroupButtons.clear();
 
     if (available == null || available.size() <= 1) {
       selectedSubgroup = 0;
       subgroupSection.setVisibility(View.GONE);
+      subgroupIndicator.hide();
       return;
     }
 
@@ -1856,7 +1863,7 @@ public class MainActivity extends Activity {
     for (int i = 0; i < subgroupOptions.size(); i++) {
       final int subgroup = subgroupOptions.get(i);
       TextView button = (TextView) getLayoutInflater().inflate(
-          R.layout.item_subgroup_number, subgroupSelector, false);
+          R.layout.item_subgroup_number, subgroupRow, false);
       button.setText(String.valueOf(subgroup));
       button.setSelected(selectedSubgroup == subgroup);
       button.setOnClickListener(new View.OnClickListener() {
@@ -1865,8 +1872,17 @@ public class MainActivity extends Activity {
           selectSubgroup(subgroup);
         }
       });
-      subgroupSelector.addView(button);
+      subgroupRow.addView(button);
       subgroupButtons.add(button);
+    }
+    updateSubgroupSelection(false);
+    if (!subgroupButtons.isEmpty() && subgroupButtons.get(0).getWidth() == 0) {
+      afterNextLayout(subgroupRow, new Runnable() {
+        @Override
+        public void run() {
+          updateSubgroupSelection(false);
+        }
+      });
     }
   }
 
@@ -1874,9 +1890,10 @@ public class MainActivity extends Activity {
   private void resetSubgroupSelector() {
     subgroupOptions.clear();
     subgroupButtons.clear();
-    subgroupSelector.removeAllViews();
+    subgroupRow.removeAllViews();
     selectedSubgroup = 0;
     subgroupSection.setVisibility(View.GONE);
+    subgroupIndicator.hide();
   }
 
   /** Вибирає підгрупу; повторний клік залишає вибір активним. */
@@ -1885,15 +1902,21 @@ public class MainActivity extends Activity {
       return;
     }
     selectedSubgroup = subgroup;
-    updateSubgroupSelection();
+    updateSubgroupSelection(true);
     applyGroupFilter(selectedGroup);
   }
 
-  /** Підсвічує вибрану цифру підгрупи. */
-  private void updateSubgroupSelection() {
+  /** Підсвічує вибрану цифру підгрупи; якщо вибору немає — індикатор ховається. */
+  private void updateSubgroupSelection(boolean animate) {
     for (int i = 0; i < subgroupButtons.size(); i++) {
       subgroupButtons.get(i).setSelected(subgroupOptions.get(i) == selectedSubgroup);
     }
+    int index = subgroupOptions.indexOf(selectedSubgroup);
+    if (index < 0 || subgroupSection.getVisibility() != View.VISIBLE) {
+      subgroupIndicator.hide();
+      return;
+    }
+    subgroupIndicator.moveTo(subgroupButtons.get(index), animate);
   }
 
   /** Фільтрує групи курсу за вибраною підгрупою та оновлює список груп. */
@@ -2028,7 +2051,7 @@ public class MainActivity extends Activity {
     }
     teacherSelected = teacher;
     dismissPopups();
-    updateRoleFields();
+    updateRoleFields(true);
   }
 
   /** Заповнює форму збереженими даними користувача. */
@@ -2061,8 +2084,7 @@ public class MainActivity extends Activity {
       Student student = (Student) data;
       int index = facultyIds.indexOf(student.faculty == null ? null : student.faculty.trim());
       setFacultySelection(index);
-      selectedCourse = parseCourse(student.studyYear);
-      setDepartmentSelection(-1);
+      selectedCourse = parseCourse(student.studyYear);      setDepartmentSelection(-1);
       teacherField.setText(R.string.teacher_placeholder);
       setFieldEnabled(teacherField, false);
       if (index >= 0) {
@@ -2083,8 +2105,8 @@ public class MainActivity extends Activity {
 
     groupAdapter.notifyDataSetChanged();
     teacherAdapter.notifyDataSetChanged();
-    updateCourseSelection();
-    updateRoleFields();
+    updateCourseSelection(false);
+    updateRoleFields(false);
   }
 
   /** Вибирає курс 1–6; повторний клік залишає вибір активним. */
@@ -2093,17 +2115,22 @@ public class MainActivity extends Activity {
       return;
     }
     selectedCourse = course;
-    updateCourseSelection();
+    updateCourseSelection(true);
     if (!facultyGroups.isEmpty()) {
       applyCourseFilter(selectedGroup);
     }
   }
 
   /** Підсвічує вибрану цифру курсу; якщо курс не вибрано — жодна не активна. */
-  private void updateCourseSelection() {
+  private void updateCourseSelection(boolean animate) {
     for (int i = 0; i < courseButtons.length; i++) {
       courseButtons[i].setSelected(selectedCourse == i + 1);
     }
+    if (selectedCourse < 1 || selectedCourse > courseButtons.length) {
+      courseIndicator.hide();
+      return;
+    }
+    courseIndicator.moveTo(courseButtons[selectedCourse - 1], animate);
   }
 
   /** Перетворює збережений курс у 1–6; некоректне значення означає «не вибрано». */
@@ -2119,12 +2146,16 @@ public class MainActivity extends Activity {
     }
   }
 
-  /** Показує поля вибраної ролі та підсвічує відповідну половину. */
-  private void updateRoleFields() {
+  /**
+   * Показує поля вибраної ролі та підсвічує відповідну половину.
+   * Анімована версія використовується для кліків, без анімації — для заповнення.
+   */
+  private void updateRoleFields(boolean animate) {
     roleStudent.setSelected(!teacherSelected);
     roleTeacher.setSelected(teacherSelected);
     teacherFields.setVisibility(teacherSelected ? View.VISIBLE : View.GONE);
     studentFields.setVisibility(teacherSelected ? View.GONE : View.VISIBLE);
+    roleIndicator.moveTo(teacherSelected ? roleTeacher : roleStudent, animate);
   }
 
   /** Перевіряє форму та зберігає дані користувача. */

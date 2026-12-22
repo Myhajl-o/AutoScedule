@@ -51,34 +51,47 @@
             android:orientation="vertical"
             android:padding="20dp">
 
-            <!-- Перемикач ролі: активна половина заливається #DDA180. -->
-            <LinearLayout
+            <!-- Перемикач ролі: одна підсвітка плавно переїжджає між половинами. -->
+            <FrameLayout
                 android:id="@+id/profile_role"
                 android:layout_width="match_parent"
                 android:layout_height="@dimen/profile_segment_height"
                 android:background="@drawable/bg_role_switch"
-                android:orientation="horizontal"
                 android:padding="@dimen/input_border">
 
-                <TextView
-                    android:id="@+id/profile_role_student"
-                    style="@style/Widget.AutoSchedule.RoleSegment"
+                <View
+                    android:id="@+id/profile_role_indicator"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
-                    android:layout_weight="1"
-                    android:background="@drawable/bg_role_segment_left"
-                    android:text="@string/role_student" />
+                    android:background="@drawable/bg_role_indicator"
+                    android:clickable="false"
+                    android:focusable="false"
+                    android:importantForAccessibility="no" />
 
-                <TextView
-                    android:id="@+id/profile_role_teacher"
-                    style="@style/Widget.AutoSchedule.RoleSegment"
-                    android:layout_width="0dp"
+                <LinearLayout
+                    android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:layout_weight="1"
-                    android:background="@drawable/bg_role_segment_right"
-                    android:text="@string/role_teacher" />
+                    android:orientation="horizontal">
 
-            </LinearLayout>
+                    <TextView
+                        android:id="@+id/profile_role_student"
+                        style="@style/Widget.AutoSchedule.RoleSegment"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:text="@string/role_student" />
+
+                    <TextView
+                        android:id="@+id/profile_role_teacher"
+                        style="@style/Widget.AutoSchedule.RoleSegment"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:text="@string/role_teacher" />
+
+                </LinearLayout>
+
+            </FrameLayout>
 
             <!-- Спільна рамка навколо полів, що залежать від ролі. -->
             <LinearLayout
@@ -111,45 +124,60 @@
                         style="@style/Widget.AutoSchedule.Label"
                         android:text="@string/label_course" />
 
-                    <LinearLayout
+                    <FrameLayout
                         android:id="@+id/profile_course_selector"
                         android:layout_width="match_parent"
                         android:layout_height="@dimen/profile_segment_height"
                         android:layout_marginTop="6dp"
-                        android:background="@drawable/bg_course_selector"
-                        android:orientation="horizontal">
+                        android:background="@drawable/bg_course_selector">
 
-                        <TextView
-                            android:id="@+id/profile_course_1"
-                            style="@style/Widget.AutoSchedule.CourseNumber"
-                            android:text="1" />
+                        <View
+                            android:id="@+id/profile_course_indicator"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:background="@drawable/bg_course_indicator"
+                            android:clickable="false"
+                            android:focusable="false"
+                            android:importantForAccessibility="no" />
 
-                        <TextView
-                            android:id="@+id/profile_course_2"
-                            style="@style/Widget.AutoSchedule.CourseNumber"
-                            android:text="2" />
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:orientation="horizontal">
 
-                        <TextView
-                            android:id="@+id/profile_course_3"
-                            style="@style/Widget.AutoSchedule.CourseNumber"
-                            android:text="3" />
+                            <TextView
+                                android:id="@+id/profile_course_1"
+                                style="@style/Widget.AutoSchedule.CourseNumber"
+                                android:text="1" />
 
-                        <TextView
-                            android:id="@+id/profile_course_4"
-                            style="@style/Widget.AutoSchedule.CourseNumber"
-                            android:text="4" />
+                            <TextView
+                                android:id="@+id/profile_course_2"
+                                style="@style/Widget.AutoSchedule.CourseNumber"
+                                android:text="2" />
 
-                        <TextView
-                            android:id="@+id/profile_course_5"
-                            style="@style/Widget.AutoSchedule.CourseNumber"
-                            android:text="5" />
+                            <TextView
+                                android:id="@+id/profile_course_3"
+                                style="@style/Widget.AutoSchedule.CourseNumber"
+                                android:text="3" />
 
-                        <TextView
-                            android:id="@+id/profile_course_6"
-                            style="@style/Widget.AutoSchedule.CourseNumber"
-                            android:text="6" />
+                            <TextView
+                                android:id="@+id/profile_course_4"
+                                style="@style/Widget.AutoSchedule.CourseNumber"
+                                android:text="4" />
 
-                    </LinearLayout>
+                            <TextView
+                                android:id="@+id/profile_course_5"
+                                style="@style/Widget.AutoSchedule.CourseNumber"
+                                android:text="5" />
+
+                            <TextView
+                                android:id="@+id/profile_course_6"
+                                style="@style/Widget.AutoSchedule.CourseNumber"
+                                android:text="6" />
+
+                        </LinearLayout>
+
+                    </FrameLayout>
 
                     <!-- Вибір підгрупи: показується лише після вибору факультету,
                          коли в списку сервера є більше ніж одна підгрупа. -->
@@ -164,13 +192,29 @@
                             style="@style/Widget.AutoSchedule.Label"
                             android:text="@string/label_subgroup" />
 
-                        <LinearLayout
+                        <FrameLayout
                             android:id="@+id/profile_subgroup_selector"
                             android:layout_width="match_parent"
                             android:layout_height="@dimen/profile_segment_height"
                             android:layout_marginTop="6dp"
-                            android:background="@drawable/bg_course_selector"
-                            android:orientation="horizontal" />
+                            android:background="@drawable/bg_course_selector">
+
+                            <View
+                                android:id="@+id/profile_subgroup_indicator"
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:background="@drawable/bg_course_indicator"
+                                android:clickable="false"
+                                android:focusable="false"
+                                android:importantForAccessibility="no" />
+
+                            <LinearLayout
+                                android:id="@+id/profile_subgroup_row"
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:orientation="horizontal" />
+
+                        </FrameLayout>
 
                     </LinearLayout>
 
