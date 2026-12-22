@@ -17,6 +17,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
 import android.view.Window;
+import android.view.animation.DecelerateInterpolator;
 import android.view.animation.LinearInterpolator;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
@@ -124,6 +125,15 @@ public class MainActivity extends Activity {
   /** Логотип у шапці дня менший за стартовий, тому під час польоту зменшується. */
   private static final float SPLASH_LOGO_SCALE = 0.8f;
 
+  /** Тривалість переходу між вкладками та екраном налаштувань. */
+  private static final long TAB_SWITCH_MS = 180L;
+
+  /** Тривалість невеликих анімацій у профілі. */
+  private static final long PROFILE_SWITCH_MS = 170L;
+
+  /** Невеликий зсув екранів під час переходу між вкладками (dp). */
+  private static final float TAB_SLIDE_DP = 10f;
+
   /** Мінімальна довжина горизонтального свайпу для зміни дня. */
   private static final float SWIPE_MIN_DP = 60f;
 
@@ -181,6 +191,9 @@ public class MainActivity extends Activity {
   private View screenProfile;
   private View screenSettings;
   private View bottomNav;
+
+  /** Поточний видимий екран для плавного переходу між вкладками. */
+  private View visibleScreen;
 
   private LinearLayout dayContainer;
   private LinearLayout calendarContainer;
@@ -637,23 +650,95 @@ public class MainActivity extends Activity {
     if (pickerOpen && target != Tab.CALENDAR) {
       cancelPicker();
     }
+    Tab previousTab = tab;
+    boolean fromSettings = settingsOpen;
     tab = target;
 
     // Будь-який перехід на звичайну вкладку закриває налаштування
     // і повертає нижню навігацію.
     settingsOpen = false;
-    screenSettings.setVisibility(View.GONE);
     bottomNav.setVisibility(View.VISIBLE);
 
-    screenDay.setVisibility(target == Tab.DAY ? View.VISIBLE : View.GONE);
-    screenCalendar.setVisibility(target == Tab.CALENDAR ? View.VISIBLE : View.GONE);
-    screenProfile.setVisibility(target == Tab.PROFILE ? View.VISIBLE : View.GONE);
+    int direction = target.ordinal() - previousTab.ordinal();
+    if (fromSettings) {
+      // Повернення з налаштувань — легкий рух у зворотний бік.
+      direction = -1;
+    }
+    switchToScreen(screenView(target), direction);
 
     tabDay.setSelected(target == Tab.DAY);
     tabCalendar.setSelected(target == Tab.CALENDAR);
     tabProfile.setSelected(target == Tab.PROFILE);
 
     renderTab();
+  }
+
+  /** @return кореневий екран вкладки */
+  private View screenView(Tab target) {
+    switch (target) {
+      case CALENDAR:
+        return screenCalendar;
+      case PROFILE:
+        return screenProfile;
+      default:
+        return screenDay;
+    }
+  }
+
+  /**
+   * Плавно перемикає видимий екран: старий коротко зникає, а новий
+   * з'являється з невеликим зсувом у напрямку переходу.
+   */
+  private void switchToScreen(final View next, int direction) {
+    final View previous = visibleScreen;
+    visibleScreen = next;
+
+    View[] screens = {screenDay, screenCalendar, screenProfile, screenSettings};
+    for (View screen : screens) {
+      screen.animate().cancel();
+      if (screen != next && screen != previous) {
+        screen.setVisibility(View.GONE);
+        screen.setAlpha(1f);
+        screen.setTranslationX(0f);
+      }
+    }
+
+    if (previous == null || previous == next) {
+      next.setVisibility(View.VISIBLE);
+      next.setAlpha(1f);
+      next.setTranslationX(0f);
+      return;
+    }
+
+    float slide = dp(TAB_SLIDE_DP);
+    float outOffset = direction >= 0 ? -slide : slide;
+    previous.setVisibility(View.VISIBLE);
+    previous.animate()
+        .alpha(0f)
+        .translationX(outOffset)
+        .setDuration(TAB_SWITCH_MS)
+        .setInterpolator(new DecelerateInterpolator())
+        .withEndAction(new Runnable() {
+          @Override
+          public void run() {
+            if (visibleScreen != previous) {
+              previous.setVisibility(View.GONE);
+              previous.setAlpha(1f);
+              previous.setTranslationX(0f);
+            }
+          }
+        })
+        .start();
+
+    next.setVisibility(View.VISIBLE);
+    next.setAlpha(0f);
+    next.setTranslationX(direction >= 0 ? slide : -slide);
+    next.animate()
+        .alpha(1f)
+        .translationX(0f)
+        .setDuration(TAB_SWITCH_MS)
+        .setInterpolator(new DecelerateInterpolator())
+        .start();
   }
 
   /**
@@ -667,11 +752,8 @@ public class MainActivity extends Activity {
       cancelPicker();
     }
     settingsOpen = true;
-    screenDay.setVisibility(View.GONE);
-    screenCalendar.setVisibility(View.GONE);
-    screenProfile.setVisibility(View.GONE);
-    screenSettings.setVisibility(View.VISIBLE);
     bottomNav.setVisibility(View.GONE);
+    switchToScreen(screenSettings, 1);
     renderScheduleStatus();
   }
 
@@ -1592,8 +1674,10 @@ public class MainActivity extends Activity {
 
   /** Виставляє візуально й логічно доступність поля зі списком. */
   private void setFieldEnabled(TextView field, boolean enabled) {
+    field.animate().cancel();
     field.setEnabled(enabled);
     field.setAlpha(enabled ? 1f : 0.5f);
+    field.setTranslationY(0f);
   }
 
   /** Запам'ятовує вибраний факультет і завантажує його групи. */
@@ -1754,7 +1838,7 @@ public class MainActivity extends Activity {
 
     if (available == null || available.size() <= 1) {
       selectedSubgroup = 0;
-      subgroupSection.setVisibility(View.GONE);
+      setSubgroupSectionVisible(false);
       return;
     }
 
@@ -1762,7 +1846,7 @@ public class MainActivity extends Activity {
     if (selectedSubgroup != 0 && !subgroupOptions.contains(selectedSubgroup)) {
       selectedSubgroup = 0;
     }
-    subgroupSection.setVisibility(View.VISIBLE);
+    setSubgroupSectionVisible(true);
 
     for (int i = 0; i < subgroupOptions.size(); i++) {
       final int subgroup = subgroupOptions.get(i);
@@ -1779,6 +1863,37 @@ public class MainActivity extends Activity {
       subgroupSelector.addView(button);
       subgroupButtons.add(button);
     }
+    for (int i = 0; i < subgroupButtons.size(); i++) {
+      if (subgroupOptions.get(i) == selectedSubgroup) {
+        animateSelection(subgroupButtons.get(i));
+        break;
+      }
+    }
+  }
+
+  /** Плавно показує або ховає блок вибору підгрупи. */
+  private void setSubgroupSectionVisible(boolean visible) {
+    subgroupSection.animate().cancel();
+    if (!visible) {
+      subgroupSection.setVisibility(View.GONE);
+      subgroupSection.setAlpha(1f);
+      subgroupSection.setTranslationY(0f);
+      return;
+    }
+    if (subgroupSection.getVisibility() == View.VISIBLE) {
+      subgroupSection.setAlpha(1f);
+      subgroupSection.setTranslationY(0f);
+      return;
+    }
+    subgroupSection.setVisibility(View.VISIBLE);
+    subgroupSection.setAlpha(0f);
+    subgroupSection.setTranslationY(-dp(6));
+    subgroupSection.animate()
+        .alpha(1f)
+        .translationY(0f)
+        .setDuration(PROFILE_SWITCH_MS)
+        .setInterpolator(new DecelerateInterpolator())
+        .start();
   }
 
   /** Ховає та очищає вибір підгруп. */
@@ -1787,7 +1902,7 @@ public class MainActivity extends Activity {
     subgroupButtons.clear();
     subgroupSelector.removeAllViews();
     selectedSubgroup = 0;
-    subgroupSection.setVisibility(View.GONE);
+    setSubgroupSectionVisible(false);
   }
 
   /** Вибирає підгрупу; повторний клік залишає вибір активним. */
@@ -1796,14 +1911,18 @@ public class MainActivity extends Activity {
       return;
     }
     selectedSubgroup = subgroup;
-    updateSubgroupSelection();
+    updateSubgroupSelection(true);
     applyGroupFilter(selectedGroup);
   }
 
   /** Підсвічує вибрану цифру підгрупи. */
-  private void updateSubgroupSelection() {
+  private void updateSubgroupSelection(boolean animate) {
     for (int i = 0; i < subgroupButtons.size(); i++) {
-      subgroupButtons.get(i).setSelected(subgroupOptions.get(i) == selectedSubgroup);
+      boolean selected = subgroupOptions.get(i) == selectedSubgroup;
+      subgroupButtons.get(i).setSelected(selected);
+      if (animate && selected) {
+        animateSelection(subgroupButtons.get(i));
+      }
     }
   }
 
@@ -1816,6 +1935,7 @@ public class MainActivity extends Activity {
       groupAdapter.notifyDataSetChanged();
       groupField.setText(R.string.groups_empty);
       setFieldEnabled(groupField, false);
+      animateFieldRefresh(groupField);
       return;
     }
     if (facultyCourseGroups.isEmpty()) {
@@ -1823,6 +1943,7 @@ public class MainActivity extends Activity {
       groupAdapter.notifyDataSetChanged();
       groupField.setText(R.string.groups_empty_for_course);
       setFieldEnabled(groupField, false);
+      animateFieldRefresh(groupField);
       return;
     }
 
@@ -1835,6 +1956,7 @@ public class MainActivity extends Activity {
       selectedGroup = null;
       groupField.setText(R.string.groups_empty_for_course);
       setFieldEnabled(groupField, false);
+      animateFieldRefresh(groupField);
       return;
     }
 
@@ -1848,6 +1970,21 @@ public class MainActivity extends Activity {
       selectedGroup = null;
       groupField.setText(R.string.group_placeholder);
     }
+    animateFieldRefresh(groupField);
+  }
+
+  /** Коротко освіжає поле зі списком груп після зміни курсу чи підгрупи. */
+  private void animateFieldRefresh(TextView field) {
+    field.animate().cancel();
+    float targetAlpha = field.isEnabled() ? 1f : 0.5f;
+    field.setAlpha(Math.min(targetAlpha, 0.4f));
+    field.setTranslationY(-dp(4));
+    field.animate()
+        .alpha(targetAlpha)
+        .translationY(0f)
+        .setDuration(PROFILE_SWITCH_MS)
+        .setInterpolator(new DecelerateInterpolator())
+        .start();
   }
 
   /**
@@ -1939,7 +2076,7 @@ public class MainActivity extends Activity {
     }
     teacherSelected = teacher;
     dismissPopups();
-    updateRoleFields();
+    updateRoleFields(true);
   }
 
   /** Заповнює форму збереженими даними користувача. */
@@ -1994,8 +2131,8 @@ public class MainActivity extends Activity {
 
     groupAdapter.notifyDataSetChanged();
     teacherAdapter.notifyDataSetChanged();
-    updateCourseSelection();
-    updateRoleFields();
+    updateCourseSelection(false);
+    updateRoleFields(false);
   }
 
   /** Вибирає курс 1–6; повторний клік залишає вибір активним. */
@@ -2004,17 +2141,34 @@ public class MainActivity extends Activity {
       return;
     }
     selectedCourse = course;
-    updateCourseSelection();
+    updateCourseSelection(true);
     if (!facultyGroups.isEmpty()) {
       applyCourseFilter(selectedGroup);
     }
   }
 
   /** Підсвічує вибрану цифру курсу; якщо курс не вибрано — жодна не активна. */
-  private void updateCourseSelection() {
+  private void updateCourseSelection(boolean animate) {
     for (int i = 0; i < courseButtons.length; i++) {
-      courseButtons[i].setSelected(selectedCourse == i + 1);
+      boolean selected = selectedCourse == i + 1;
+      courseButtons[i].setSelected(selected);
+      if (animate && selected) {
+        animateSelection(courseButtons[i]);
+      }
     }
+  }
+
+  /** Невелике «натискання» вибраної клітинки курсу чи підгрупи. */
+  private void animateSelection(View view) {
+    view.animate().cancel();
+    view.setScaleX(0.92f);
+    view.setScaleY(0.92f);
+    view.animate()
+        .scaleX(1f)
+        .scaleY(1f)
+        .setDuration(PROFILE_SWITCH_MS)
+        .setInterpolator(new DecelerateInterpolator())
+        .start();
   }
 
   /** Перетворює збережений курс у 1–6; некоректне значення означає «не вибрано». */
@@ -2031,11 +2185,35 @@ public class MainActivity extends Activity {
   }
 
   /** Показує поля вибраної ролі та підсвічує відповідну половину. */
-  private void updateRoleFields() {
+  private void updateRoleFields(boolean animate) {
     roleStudent.setSelected(!teacherSelected);
     roleTeacher.setSelected(teacherSelected);
-    teacherFields.setVisibility(teacherSelected ? View.VISIBLE : View.GONE);
-    studentFields.setVisibility(teacherSelected ? View.GONE : View.VISIBLE);
+
+    View show = teacherSelected ? teacherFields : studentFields;
+    View hide = teacherSelected ? studentFields : teacherFields;
+    boolean switched = show.getVisibility() != View.VISIBLE;
+
+    hide.animate().cancel();
+    show.animate().cancel();
+    hide.setVisibility(View.GONE);
+    hide.setAlpha(1f);
+    hide.setTranslationX(0f);
+
+    show.setVisibility(View.VISIBLE);
+    if (animate && switched) {
+      // Студент з'являється зліва, викладач — справа.
+      show.setAlpha(0f);
+      show.setTranslationX((teacherSelected ? 1 : -1) * dp(10));
+      show.animate()
+          .alpha(1f)
+          .translationX(0f)
+          .setDuration(PROFILE_SWITCH_MS)
+          .setInterpolator(new DecelerateInterpolator())
+          .start();
+    } else {
+      show.setAlpha(1f);
+      show.setTranslationX(0f);
+    }
   }
 
   /** Перевіряє форму та зберігає дані користувача. */
