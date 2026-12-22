@@ -179,10 +179,11 @@
 
                     </FrameLayout>
 
-                    <!-- Вибір підгрупи: показується лише після вибору факультету,
-                         коли в списку сервера є більше ніж одна підгрупа. -->
+                    <!-- Вибір номера групи в назві (наприклад, ІП-25-1):
+                         показується лише після вибору факультету,
+                         коли в списку сервера є більше ніж одна група. -->
                     <LinearLayout
-                        android:id="@+id/profile_subgroup_section"
+                        android:id="@+id/profile_group_number_section"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
@@ -190,17 +191,17 @@
 
                         <TextView
                             style="@style/Widget.AutoSchedule.Label"
-                            android:text="@string/label_subgroup" />
+                            android:text="@string/label_group_number" />
 
                         <FrameLayout
-                            android:id="@+id/profile_subgroup_selector"
+                            android:id="@+id/profile_group_number_selector"
                             android:layout_width="match_parent"
                             android:layout_height="@dimen/profile_segment_height"
                             android:layout_marginTop="6dp"
                             android:background="@drawable/bg_course_selector">
 
                             <View
-                                android:id="@+id/profile_subgroup_indicator"
+                                android:id="@+id/profile_group_number_indicator"
                                 android:layout_width="0dp"
                                 android:layout_height="match_parent"
                                 android:background="@drawable/bg_course_indicator"
@@ -209,7 +210,7 @@
                                 android:importantForAccessibility="no" />
 
                             <LinearLayout
-                                android:id="@+id/profile_subgroup_row"
+                                android:id="@+id/profile_group_number_row"
                                 android:layout_width="match_parent"
                                 android:layout_height="match_parent"
                                 android:orientation="horizontal" />
@@ -226,6 +227,48 @@
                         android:id="@+id/profile_group"
                         style="@style/Widget.AutoSchedule.DropDown"
                         android:text="@string/group_placeholder" />
+
+                    <!-- Необов'язковий вибір навчальної підгрупи 1 або 2.
+                         Повторний клік по вибраній цифрі знімає вибір. -->
+                    <TextView
+                        style="@style/Widget.AutoSchedule.Label"
+                        android:text="@string/label_subgroup" />
+
+                    <FrameLayout
+                        android:id="@+id/profile_lesson_subgroup_selector"
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/profile_segment_height"
+                        android:layout_marginTop="6dp"
+                        android:background="@drawable/bg_course_selector">
+
+                        <View
+                            android:id="@+id/profile_lesson_subgroup_indicator"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:background="@drawable/bg_course_indicator"
+                            android:clickable="false"
+                            android:focusable="false"
+                            android:importantForAccessibility="no" />
+
+                        <LinearLayout
+                            android:id="@+id/profile_lesson_subgroup_row"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:id="@+id/profile_lesson_subgroup_1"
+                                style="@style/Widget.AutoSchedule.CourseNumber"
+                                android:text="1" />
+
+                            <TextView
+                                android:id="@+id/profile_lesson_subgroup_2"
+                                style="@style/Widget.AutoSchedule.CourseNumber"
+                                android:text="2" />
+
+                        </LinearLayout>
+
+                    </FrameLayout>
 
                 </LinearLayout>
 

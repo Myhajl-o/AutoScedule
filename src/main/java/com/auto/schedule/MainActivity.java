@@ -109,6 +109,12 @@ public class MainActivity extends Activity {
       R.id.profile_course_6
   };
 
+  /** Клітинки вибору навчальної підгрупи 1–2 у порядку зростання. */
+  private static final int[] LESSON_SUBGROUP_VIEW_IDS = {
+      R.id.profile_lesson_subgroup_1,
+      R.id.profile_lesson_subgroup_2
+  };
+
   /** Код запиту дозволу на повідомлення (Android 13+). */
   private static final int REQUEST_NOTIFICATIONS = 1;
 
@@ -220,12 +226,16 @@ public class MainActivity extends Activity {
   private final TextView[] courseButtons = new TextView[COURSE_VIEW_IDS.length];
   private SlidingIndicator courseIndicator;
   private int selectedCourse;
-  private View subgroupSection;
-  private LinearLayout subgroupRow;
-  private SlidingIndicator subgroupIndicator;
-  private final List<Integer> subgroupOptions = new ArrayList<>();
-  private final List<TextView> subgroupButtons = new ArrayList<>();
-  private int selectedSubgroup;
+  private final TextView[] lessonSubgroupButtons =
+      new TextView[LESSON_SUBGROUP_VIEW_IDS.length];
+  private SlidingIndicator lessonSubgroupIndicator;
+  private int selectedLessonSubgroup;
+  private View groupNumberSection;
+  private LinearLayout groupNumberRow;
+  private SlidingIndicator groupNumberIndicator;
+  private final List<Integer> groupNumberOptions = new ArrayList<>();
+  private final List<TextView> groupNumberButtons = new ArrayList<>();
+  private int selectedGroupNumber;
   private TextView groupField;
   private ListPopupWindow groupPopup;
   private ArrayAdapter<String> groupAdapter;
@@ -304,8 +314,10 @@ public class MainActivity extends Activity {
         QUICK_ANIMATION_MS);
     courseIndicator = new SlidingIndicator(findViewById(R.id.profile_course_indicator),
         QUICK_ANIMATION_MS);
-    subgroupIndicator = new SlidingIndicator(findViewById(R.id.profile_subgroup_indicator),
-        QUICK_ANIMATION_MS);
+    lessonSubgroupIndicator = new SlidingIndicator(
+        findViewById(R.id.profile_lesson_subgroup_indicator), QUICK_ANIMATION_MS);
+    groupNumberIndicator = new SlidingIndicator(
+        findViewById(R.id.profile_group_number_indicator), QUICK_ANIMATION_MS);
 
     tintTabIcons();
 
@@ -330,8 +342,8 @@ public class MainActivity extends Activity {
     roleStudent = findViewById(R.id.profile_role_student);
     roleTeacher = findViewById(R.id.profile_role_teacher);
     facultyField = findViewById(R.id.profile_faculty);
-    subgroupSection = findViewById(R.id.profile_subgroup_section);
-    subgroupRow = findViewById(R.id.profile_subgroup_row);
+    groupNumberSection = findViewById(R.id.profile_group_number_section);
+    groupNumberRow = findViewById(R.id.profile_group_number_row);
     groupField = findViewById(R.id.profile_group);
     departmentField = findViewById(R.id.profile_department);
     teacherField = findViewById(R.id.profile_teacher_name);
@@ -726,7 +738,8 @@ public class MainActivity extends Activity {
   private void syncProfileIndicators() {
     updateRoleFields(false);
     updateCourseSelection(false);
-    updateSubgroupSelection(false);
+    updateLessonSubgroupSelection(false);
+    updateGroupNumberSelection(false);
   }
 
   /** Після показу вкладки профілю розміри ще нульові — чекаємо розмітки. */
@@ -1571,6 +1584,17 @@ public class MainActivity extends Activity {
       });
     }
 
+    for (int i = 0; i < lessonSubgroupButtons.length; i++) {
+      lessonSubgroupButtons[i] = findViewById(LESSON_SUBGROUP_VIEW_IDS[i]);
+      final int subgroup = i + 1;
+      lessonSubgroupButtons[i].setOnClickListener(new View.OnClickListener() {
+        @Override
+        public void onClick(View view) {
+          selectLessonSubgroup(subgroup);
+        }
+      });
+    }
+
     facultyNames.clear();
     facultyIds.clear();
     for (Map.Entry<String, String> entry : Constants.FACULTIES.entrySet()) {
@@ -1764,10 +1788,10 @@ public class MainActivity extends Activity {
    */
   private void loadGroupsForFaculty(final String facultyName, final String groupToSelect) {
     final int requestId = ++groupRequestId;
-    final int subgroupToSelect = GroupSubgroup.subgroupOf(groupToSelect);
+    final int groupNumberToSelect = GroupSubgroup.subgroupOf(groupToSelect);
     facultyGroups = Collections.emptyList();
     facultyCourseGroups = Collections.emptyList();
-    resetSubgroupSelector();
+    resetGroupNumberSelector();
     groupOptions.clear();
     groupAdapter.notifyDataSetChanged();
     selectedGroup = null;
@@ -1791,7 +1815,7 @@ public class MainActivity extends Activity {
                 return;
               }
               facultyGroups = groups;
-              selectedSubgroup = subgroupToSelect;
+              selectedGroupNumber = groupNumberToSelect;
               applyCourseFilter(groupToSelect);
             }
           });
@@ -1804,7 +1828,7 @@ public class MainActivity extends Activity {
               }
               facultyGroups = Collections.emptyList();
               facultyCourseGroups = Collections.emptyList();
-              resetSubgroupSelector();
+              resetGroupNumberSelector();
               groupOptions.clear();
               groupAdapter.notifyDataSetChanged();
               selectedGroup = null;
@@ -1819,14 +1843,14 @@ public class MainActivity extends Activity {
   }
 
   /**
-   * Наповнює список підгруп і груп відповідно до вибраного курсу. Повний
+   * Наповнює список номерів груп і груп відповідно до вибраного курсу. Повний
    * перелік груп факультету залишається лише на час роботи з цим факультетом.
    */
   private void applyCourseFilter(String groupToSelect) {
     groupOptions.clear();
     if (facultyGroups.isEmpty()) {
       facultyCourseGroups = Collections.emptyList();
-      resetSubgroupSelector();
+      resetGroupNumberSelector();
       selectedGroup = null;
       groupAdapter.notifyDataSetChanged();
       groupField.setText(R.string.groups_empty);
@@ -1836,92 +1860,92 @@ public class MainActivity extends Activity {
 
     facultyCourseGroups = GroupCourse.filterByCourse(facultyGroups, selectedCourse,
         LocalDate.now(Constants.UNIVERSITY_ZONE));
-    syncSubgroupOptions(GroupSubgroup.availableSubgroups(facultyCourseGroups));
+    syncGroupNumberOptions(GroupSubgroup.availableSubgroups(facultyCourseGroups));
     applyGroupFilter(groupToSelect);
   }
 
   /**
-   * Показує вибір підгруп, лише якщо серед груп курсу є більше однієї
-   * підгрупи. Якщо залишилася тільки одна підгрупа — блок ховається.
+   * Показує вибір номера групи, лише якщо серед груп курсу є більше одного
+   * номера. Якщо залишився тільки один номер — блок ховається.
    */
-  private void syncSubgroupOptions(List<Integer> available) {
-    subgroupRow.removeAllViews();
-    subgroupOptions.clear();
-    subgroupButtons.clear();
+  private void syncGroupNumberOptions(List<Integer> available) {
+    groupNumberRow.removeAllViews();
+    groupNumberOptions.clear();
+    groupNumberButtons.clear();
 
     if (available == null || available.size() <= 1) {
-      selectedSubgroup = 0;
-      subgroupSection.setVisibility(View.GONE);
-      subgroupIndicator.hide();
+      selectedGroupNumber = 0;
+      groupNumberSection.setVisibility(View.GONE);
+      groupNumberIndicator.hide();
       return;
     }
 
-    subgroupOptions.addAll(available);
-    if (selectedSubgroup != 0 && !subgroupOptions.contains(selectedSubgroup)) {
-      selectedSubgroup = 0;
+    groupNumberOptions.addAll(available);
+    if (selectedGroupNumber != 0 && !groupNumberOptions.contains(selectedGroupNumber)) {
+      selectedGroupNumber = 0;
     }
-    subgroupSection.setVisibility(View.VISIBLE);
+    groupNumberSection.setVisibility(View.VISIBLE);
 
-    for (int i = 0; i < subgroupOptions.size(); i++) {
-      final int subgroup = subgroupOptions.get(i);
+    for (int i = 0; i < groupNumberOptions.size(); i++) {
+      final int groupNumber = groupNumberOptions.get(i);
       TextView button = (TextView) getLayoutInflater().inflate(
-          R.layout.item_subgroup_number, subgroupRow, false);
-      button.setText(String.valueOf(subgroup));
-      button.setSelected(selectedSubgroup == subgroup);
+          R.layout.item_subgroup_number, groupNumberRow, false);
+      button.setText(String.valueOf(groupNumber));
+      button.setSelected(selectedGroupNumber == groupNumber);
       button.setOnClickListener(new View.OnClickListener() {
         @Override
         public void onClick(View view) {
-          selectSubgroup(subgroup);
+          selectGroupNumber(groupNumber);
         }
       });
-      subgroupRow.addView(button);
-      subgroupButtons.add(button);
+      groupNumberRow.addView(button);
+      groupNumberButtons.add(button);
     }
-    updateSubgroupSelection(false);
-    if (!subgroupButtons.isEmpty() && subgroupButtons.get(0).getWidth() == 0) {
-      afterNextLayout(subgroupRow, new Runnable() {
+    updateGroupNumberSelection(false);
+    if (!groupNumberButtons.isEmpty() && groupNumberButtons.get(0).getWidth() == 0) {
+      afterNextLayout(groupNumberRow, new Runnable() {
         @Override
         public void run() {
-          updateSubgroupSelection(false);
+          updateGroupNumberSelection(false);
         }
       });
     }
   }
 
-  /** Ховає та очищає вибір підгруп. */
-  private void resetSubgroupSelector() {
-    subgroupOptions.clear();
-    subgroupButtons.clear();
-    subgroupRow.removeAllViews();
-    selectedSubgroup = 0;
-    subgroupSection.setVisibility(View.GONE);
-    subgroupIndicator.hide();
+  /** Ховає та очищає вибір номера групи. */
+  private void resetGroupNumberSelector() {
+    groupNumberOptions.clear();
+    groupNumberButtons.clear();
+    groupNumberRow.removeAllViews();
+    selectedGroupNumber = 0;
+    groupNumberSection.setVisibility(View.GONE);
+    groupNumberIndicator.hide();
   }
 
-  /** Вибирає підгрупу; повторний клік залишає вибір активним. */
-  private void selectSubgroup(int subgroup) {
-    if (subgroup <= 0 || selectedSubgroup == subgroup) {
+  /** Вибирає номер групи; повторний клік залишає вибір активним. */
+  private void selectGroupNumber(int groupNumber) {
+    if (groupNumber <= 0 || selectedGroupNumber == groupNumber) {
       return;
     }
-    selectedSubgroup = subgroup;
-    updateSubgroupSelection(true);
+    selectedGroupNumber = groupNumber;
+    updateGroupNumberSelection(true);
     applyGroupFilter(selectedGroup);
   }
 
-  /** Підсвічує вибрану цифру підгрупи; якщо вибору немає — індикатор ховається. */
-  private void updateSubgroupSelection(boolean animate) {
-    for (int i = 0; i < subgroupButtons.size(); i++) {
-      subgroupButtons.get(i).setSelected(subgroupOptions.get(i) == selectedSubgroup);
+  /** Підсвічує вибраний номер групи; якщо вибору немає — індикатор ховається. */
+  private void updateGroupNumberSelection(boolean animate) {
+    for (int i = 0; i < groupNumberButtons.size(); i++) {
+      groupNumberButtons.get(i).setSelected(groupNumberOptions.get(i) == selectedGroupNumber);
     }
-    int index = subgroupOptions.indexOf(selectedSubgroup);
-    if (index < 0 || subgroupSection.getVisibility() != View.VISIBLE) {
-      subgroupIndicator.hide();
+    int index = groupNumberOptions.indexOf(selectedGroupNumber);
+    if (index < 0 || groupNumberSection.getVisibility() != View.VISIBLE) {
+      groupNumberIndicator.hide();
       return;
     }
-    subgroupIndicator.moveTo(subgroupButtons.get(index), animate);
+    groupNumberIndicator.moveTo(groupNumberButtons.get(index), animate);
   }
 
-  /** Фільтрує групи курсу за вибраною підгрупою та оновлює список груп. */
+  /** Фільтрує групи курсу за вибраним номером групи та оновлює список груп. */
   private void applyGroupFilter(String groupToSelect) {
     groupOptions.clear();
 
@@ -1941,7 +1965,7 @@ public class MainActivity extends Activity {
     }
 
     List<String> filtered = GroupSubgroup.filterBySubgroup(
-        facultyCourseGroups, selectedSubgroup);
+        facultyCourseGroups, selectedGroupNumber);
     groupOptions.addAll(filtered);
     groupAdapter.notifyDataSetChanged();
 
@@ -2060,12 +2084,13 @@ public class MainActivity extends Activity {
   private void fillProfileForm() {
     teacherSelected = data instanceof Teacher;
     selectedCourse = 0;
+    selectedLessonSubgroup = 0;
     selectedGroup = null;
     selectedTeacher = null;
     legacyTeacherName = "";
     facultyGroups = Collections.emptyList();
     facultyCourseGroups = Collections.emptyList();
-    resetSubgroupSelector();
+    resetGroupNumberSelector();
     groupOptions.clear();
     teacherOptions.clear();
     // Нові запити скасовують відповіді попередніх, що ще в дорозі.
@@ -2086,7 +2111,9 @@ public class MainActivity extends Activity {
       Student student = (Student) data;
       int index = facultyIds.indexOf(student.faculty == null ? null : student.faculty.trim());
       setFacultySelection(index);
-      selectedCourse = parseCourse(student.studyYear);      setDepartmentSelection(-1);
+      selectedCourse = parseCourse(student.studyYear);
+      selectedLessonSubgroup = student.subgroup;
+      setDepartmentSelection(-1);
       teacherField.setText(R.string.teacher_placeholder);
       setFieldEnabled(teacherField, false);
       if (index >= 0) {
@@ -2108,6 +2135,7 @@ public class MainActivity extends Activity {
     groupAdapter.notifyDataSetChanged();
     teacherAdapter.notifyDataSetChanged();
     updateCourseSelection(false);
+    updateLessonSubgroupSelection(false);
     updateRoleFields(false);
   }
 
@@ -2133,6 +2161,29 @@ public class MainActivity extends Activity {
       return;
     }
     courseIndicator.moveTo(courseButtons[selectedCourse - 1], animate);
+  }
+
+  /** Вибирає навчальну підгрупу 1–2; повторний клік по вибраній знімає вибір. */
+  private void selectLessonSubgroup(int subgroup) {
+    if (subgroup < 1 || subgroup > LESSON_SUBGROUP_VIEW_IDS.length) {
+      return;
+    }
+    selectedLessonSubgroup = selectedLessonSubgroup == subgroup ? 0 : subgroup;
+    updateLessonSubgroupSelection(true);
+  }
+
+  /** Підсвічує вибрану підгрупу; якщо вибору немає — індикатор ховається. */
+  private void updateLessonSubgroupSelection(boolean animate) {
+    for (int i = 0; i < lessonSubgroupButtons.length; i++) {
+      lessonSubgroupButtons[i].setSelected(selectedLessonSubgroup == i + 1);
+    }
+    if (selectedLessonSubgroup < 1
+        || selectedLessonSubgroup > lessonSubgroupButtons.length) {
+      lessonSubgroupIndicator.hide();
+      return;
+    }
+    lessonSubgroupIndicator.moveTo(
+        lessonSubgroupButtons[selectedLessonSubgroup - 1], animate);
   }
 
   /** Перетворює збережений курс у 1–6; некоректне значення означає «не вибрано». */
@@ -2184,8 +2235,8 @@ public class MainActivity extends Activity {
         toast(getString(R.string.msg_course_required));
         return;
       }
-      if (subgroupOptions.size() > 1 && selectedSubgroup == 0) {
-        toast(getString(R.string.msg_subgroup_required));
+      if (groupNumberOptions.size() > 1 && selectedGroupNumber == 0) {
+        toast(getString(R.string.msg_group_number_required));
         return;
       }
       if (group.isEmpty()) {
@@ -2193,7 +2244,7 @@ public class MainActivity extends Activity {
         return;
       }
       entered = new Student(facultyIds.get(position),
-          String.valueOf(selectedCourse), group);
+          String.valueOf(selectedCourse), group, selectedLessonSubgroup);
     }
 
     applyUserData(entered);

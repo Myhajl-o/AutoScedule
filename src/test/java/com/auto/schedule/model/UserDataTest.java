@@ -37,6 +37,32 @@ public class UserDataTest {
     assertTrue(restored instanceof Student);
     assertEquals(UserRole.STUDENT, restored.role);
     assertEquals("ІП-21", ((Student) restored).group);
+    assertEquals(Student.SUBGROUP_NONE, ((Student) restored).subgroup);
+  }
+
+  @Test
+  public void studentRoundTripKeepsOptionalSubgroup() {
+    Student student = new Student("1015", "2", "ІП-21", 2);
+
+    assertEquals(Arrays.asList("student", "1015", "2", "ІП-21", "2"),
+        student.toValues());
+
+    Student restored = (Student) UserData.fromValues(
+        Arrays.asList("student", "1015", "2", "ІП-21", "2"));
+    assertEquals(2, restored.subgroup);
+
+    Student legacy = (Student) UserData.fromValues(
+        Arrays.asList("1015", "2", "ІП-21", "1"));
+    assertEquals(1, legacy.subgroup);
+  }
+
+  @Test
+  public void studentIgnoresUnsupportedSubgroupValue() {
+    assertEquals(Student.SUBGROUP_NONE,
+        new Student("1015", "2", "ІП-21", 3).subgroup);
+    assertEquals(Student.SUBGROUP_NONE,
+        ((Student) UserData.fromValues(
+            Arrays.asList("student", "1015", "2", "ІП-21", "3"))).subgroup);
   }
 
   @Test
