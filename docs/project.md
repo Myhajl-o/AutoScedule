@@ -11,7 +11,7 @@ AutoSchedule (**Розклад ІФНТУНГ**) is a native Android app that di
 
 ## Main features
 
-- Bottom navigation with three tabs: **Розклад** (day schedule), **Календар** (calendar), and **Профіль** (profile).
+- Bottom navigation with three tabs: **Розклад** (day schedule), **Календар** (calendar), and **Профіль** (profile). A single `#DDA180` rounded pill smoothly moves and resizes under the active tab.
 - Day schedule with horizontal swipe navigation within the loaded date range, fixed time slots, and lesson statuses (past/ongoing/upcoming).
 - Calendar with week, day, and custom-period modes. Normal mode shows only months containing lessons; custom range picker shows the academic year (September–June) and allows picking an inclusive start/end range.
 - Profile form for student or teacher data; saving new profile data clears cached schedule and reminders, then refetches.
