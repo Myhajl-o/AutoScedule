@@ -1,15 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/screen_bg"
-    android:orientation="vertical">
+    android:background="@color/screen_bg">
 
-    <!-- Шапка дня: логотип ліворуч, день тижня по центру. -->
+    <!-- Дві сторінки денного розкладу, які свайпом змінюють одна одну. -->
+    <com.auto.schedule.ui.DayPager
+        android:id="@+id/day_pager"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <!-- Нерухома шапка: логотип ліворуч і кнопка оновлення праворуч. -->
     <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:minHeight="56dp"
+        android:layout_height="@dimen/day_header_height"
+        android:layout_gravity="top"
+        android:clickable="false"
+        android:focusable="false"
         android:paddingStart="20dp"
         android:paddingTop="8dp"
         android:paddingEnd="20dp">
@@ -23,16 +30,6 @@
             android:contentDescription="@string/header_logo_description"
             android:scaleType="fitCenter"
             android:src="@drawable/ifntung" />
-
-        <TextView
-            android:id="@+id/day_weekday"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:fontFamily="monospace"
-            android:textColor="@color/text_on_button"
-            android:textSize="22sp"
-            android:textStyle="bold" />
 
         <ImageView
             android:id="@+id/btn_refresh"
@@ -50,33 +47,4 @@
 
     </FrameLayout>
 
-    <TextView
-        android:id="@+id/day_number"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:fontFamily="monospace"
-        android:gravity="center"
-        android:paddingTop="4dp"
-        android:paddingBottom="16dp"
-        android:textColor="@color/text_on_button"
-        android:textSize="56sp"
-        android:textStyle="bold" />
-
-    <ScrollView
-        android:id="@+id/day_scroll"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:fillViewport="true"
-        android:scrollbars="vertical">
-
-        <LinearLayout
-            android:id="@+id/day_container"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingBottom="24dp" />
-
-    </ScrollView>
-
-</LinearLayout>
+</FrameLayout>

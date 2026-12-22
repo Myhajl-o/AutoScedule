@@ -36,6 +36,7 @@
 5. Parse failures/timeouts surface as `RuntimeException`; non-silent refresh shows a Ukrainian toast with `Storage.countScheduleDays()`.
 
 - **Selection indicators:** every selector uses one shared `SlidingIndicator` helper and a single indicator view behind its buttons: bottom navigation (`tab_indicator`), profile role (`profile_role_indicator`), course (`profile_course_indicator`), and subgroup (`profile_subgroup_indicator`). Moving to another item animates both `translationX` and width over `90ms` with `DecelerateInterpolator`; repeated taps cancel the running animator and continue from the current position, and placement after layout is instant. Button backgrounds are transparent; selected text/icons keep their selected-state colors.
+- **Day swiper:** `DayPager` holds two `view_day_page` pages (weekday, date number, `ScrollView` with lessons). Horizontal drags follow the finger while vertical drags remain with `ScrollView`; the neighbor day is loaded from `Storage.loadSchedule3Days()` and slides in from the side. Release commits if dragged past 30% width or flung, animating over `90ms` with `DecelerateInterpolator`; otherwise the page snaps back. The logo and refresh button sit in a static header overlay outside the pages.
 
 ## Profile flow
 

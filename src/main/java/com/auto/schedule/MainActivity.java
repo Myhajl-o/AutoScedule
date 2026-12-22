@@ -10,9 +10,7 @@ import android.content.res.Configuration;
 import android.graphics.Typeface;
 import android.os.Build;
 import android.os.Bundle;
-import android.view.GestureDetector;
 import android.view.Gravity;
-import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
@@ -49,6 +47,7 @@ import com.auto.schedule.settings.Language;
 import com.auto.schedule.settings.SettingsStore;
 import com.auto.schedule.settings.ThemeMode;
 import com.auto.schedule.ui.CalendarModel;
+import com.auto.schedule.ui.DayPager;
 import com.auto.schedule.ui.SlidingIndicator;
 
 import java.time.LocalDate;
@@ -128,9 +127,6 @@ public class MainActivity extends Activity {
   /** Тривалість переїзду будь-якої підсвітки вибору. */
   private static final long QUICK_ANIMATION_MS = 90L;
 
-  /** Мінімальна довжина горизонтального свайпу для зміни дня. */
-  private static final float SWIPE_MIN_DP = 60f;
-
   private static final String STATE_TAB = "tab";
   private static final String STATE_DATE = "date";
   private static final String STATE_PICKER_OPEN = "pickerOpen";
@@ -189,13 +185,14 @@ public class MainActivity extends Activity {
   private View screenSettings;
   private View bottomNav;
 
-  private LinearLayout dayContainer;
   private LinearLayout calendarContainer;
-  private ScrollView dayScroll;
   private ScrollView calendarScroll;
-  private TextView dayWeekday;
-  private TextView dayNumber;
   private TextView profileInfo;
+
+  /** Пагер денного розкладу та підготовлений сусідній день для свайпу. */
+  private DayPager dayPager;
+  private LocalDate preparedNeighborDate;
+  private Map<LocalDate, Schedule> preparedNeighborWindow = Collections.emptyMap();
 
   /** Шапка календаря: звичайний вигляд і вибір діапазону. */
   private View calendarNormalBar;
@@ -318,10 +315,7 @@ public class MainActivity extends Activity {
     screenSettings = findViewById(R.id.screen_settings);
     bottomNav = findViewById(R.id.bottom_nav);
 
-    dayScroll = findViewById(R.id.day_scroll);
-    dayContainer = findViewById(R.id.day_container);
-    dayWeekday = findViewById(R.id.day_weekday);
-    dayNumber = findViewById(R.id.day_number);
+    dayPager = findViewById(R.id.day_pager);
     calendarScroll = findViewById(R.id.calendar_scroll);
     calendarContainer = findViewById(R.id.calendar_container);
     calendarNormalBar = findViewById(R.id.calendar_normal_bar);
@@ -408,7 +402,7 @@ public class MainActivity extends Activity {
     });
 
     setupSettingsControls();
-    setupDaySwipe();
+    setupDayPager();
     setupCalendarPeriod();
 
     loader();
@@ -794,14 +788,20 @@ public class MainActivity extends Activity {
   }
 
   private void renderDay() {
-    dayWeekday.setText(capitalize(
-        DateTimeFormatter.ofPattern("EEEE", currentLocale()).format(dayDate)));
-    dayNumber.setText(DAY_NUMBER_FORMAT.format(dayDate));
+    renderDayPage(dayPager.getActive(), dayDate, window);
+  }
 
-    dayContainer.removeAllViews();
-    Schedule day = window.get(dayDate);
+  /** Малює один день у вказану сторінку пагера. */
+  private void renderDayPage(DayPager.Page page, LocalDate date,
+      Map<LocalDate, Schedule> dayWindow) {
+    page.weekday.setText(capitalize(
+        DateTimeFormatter.ofPattern("EEEE", currentLocale()).format(date)));
+    page.number.setText(DAY_NUMBER_FORMAT.format(date));
+
+    page.container.removeAllViews();
+    Schedule day = dayWindow.get(date);
     if (day == null) {
-      showEmptyState(dayContainer);
+      showEmptyState(page.container);
       return;
     }
 
@@ -811,7 +811,7 @@ public class MainActivity extends Activity {
     // Статуси фіксуються на момент малювання екрана.
     ZonedDateTime now = ZonedDateTime.now(Constants.UNIVERSITY_ZONE);
     for (LocalTime time : slotTimes(lessons)) {
-      dayContainer.addView(slotRow(dayContainer, time, byStart.get(time), now));
+      page.container.addView(slotRow(page.container, time, byStart.get(time), now));
     }
   }
 
@@ -1118,44 +1118,47 @@ public class MainActivity extends Activity {
 
   /**
    * Горизонтальний свайп по розкладу дня перемикає день у межах
-   * завантаженого діапазону. Вертикальний скрол обробляє сам ScrollView.
+   * завантаженого діапазону: активна сторінка рухається за пальцем,
+   * а сусідній день в'їжджає збоку.
    */
-  private void setupDaySwipe() {
-    final GestureDetector detector = new GestureDetector(this,
-        new GestureDetector.SimpleOnGestureListener() {
-          @Override
-          public boolean onDown(MotionEvent event) {
-            return true;
-          }
-
-          @Override
-          public boolean onFling(MotionEvent first, MotionEvent second,
-              float velocityX, float velocityY) {
-            if (first == null || second == null) {
-              return false;
-            }
-            float dx = second.getX() - first.getX();
-            float dy = second.getY() - first.getY();
-            if (Math.abs(dx) < dp(SWIPE_MIN_DP) || Math.abs(dx) < Math.abs(dy) * 1.5f) {
-              return false;
-            }
-            shiftDay(dx < 0 ? 1 : -1);
-            return true;
-          }
-        });
-
-    dayScroll.setOnTouchListener(new View.OnTouchListener() {
+  private void setupDayPager() {
+    dayPager.setAnimationDuration(QUICK_ANIMATION_MS);
+    dayPager.setListener(new DayPager.Listener() {
       @Override
-      public boolean onTouch(View view, MotionEvent event) {
-        detector.onTouchEvent(event);
-        // Подію не споживаємо — інакше ScrollView не прокрутиться.
-        return false;
+      public boolean hasNeighbor(int direction) {
+        return prepareNeighbor(direction);
+      }
+
+      @Override
+      public void bindPage(DayPager.Page page, int direction) {
+        if (preparedNeighborDate == null) {
+          return;
+        }
+        renderDayPage(page, preparedNeighborDate, preparedNeighborWindow);
+      }
+
+      @Override
+      public void onPageSelected(int direction) {
+        if (preparedNeighborDate == null) {
+          return;
+        }
+        dayDate = preparedNeighborDate;
+        window = preparedNeighborWindow;
+        preparedNeighborDate = null;
+        preparedNeighborWindow = Collections.emptyMap();
+        scrollDayToTop();
       }
     });
   }
 
-  /** Зсуває день на {@code delta} лише в межах активного періоду. */
-  private void shiftDay(int delta) {
+  /**
+   * Готує сусідній день для свайпу. Повертає {@code false}, якщо день
+   * виходить за межі активного періоду або для нього немає розкладу.
+   */
+  private boolean prepareNeighbor(int direction) {
+    preparedNeighborDate = null;
+    preparedNeighborWindow = Collections.emptyMap();
+
     ScheduleRange range = activeRange();
     LocalDate target;
     if (dayDate.isBefore(range.start)) {
@@ -1163,21 +1166,20 @@ public class MainActivity extends Activity {
     } else if (dayDate.isAfter(range.end)) {
       target = range.end;
     } else {
-      target = dayDate.plusDays(delta);
+      target = dayDate.plusDays(direction);
       if (target.isBefore(range.start) || target.isAfter(range.end)) {
-        return;
+        return false;
       }
     }
 
     Map<LocalDate, Schedule> nextWindow = Storage.loadSchedule3Days(this, target);
     if (!nextWindow.containsKey(target)) {
-      return;
+      return false;
     }
 
-    dayDate = target;
-    window = nextWindow;
-    renderDay();
-    scrollDayToTop();
+    preparedNeighborDate = target;
+    preparedNeighborWindow = nextWindow;
+    return true;
   }
 
   /**
@@ -1194,7 +1196,7 @@ public class MainActivity extends Activity {
   }
 
   private void scrollDayToTop() {
-    dayScroll.scrollTo(0, 0);
+    dayPager.getActive().scroll.scrollTo(0, 0);
   }
 
   /**
